@@ -4391,6 +4391,12 @@
       "date": "2026-09-19",
       "comment": "1.10.0+build4 chore: modify cleanup process",
       "hash": "4c5c02a18cf214826b14b2b81a80b65a3e2f0a57"
+    },
+    {
+      "version": "1.10.0+build5",
+      "date": "2026-09-19",
+      "comment": "1.10.0+build5 chore: modify cleanup process",
+      "hash": "217ef6e99b18e8bec5bdbb46a296cec2fe934a64"
     }
   ]
 }
