@@ -233,4 +233,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Clean up old Vercel deployments
-        run: npx vercel remove severitium-builds --safe --yes --scope ${{ secrets.VERCEL_SCOPE }} --token "${{ secrets.VERCEL_TOKEN }}"
+        continue-on-error: true
+        run: npx vercel remove severitium-builds --safe --yes --token "$VERCEL_TOKEN" --scope "$VERCEL_SCOPE"
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_SCOPE: ${{ secrets.VERCEL_SCOPE }}
