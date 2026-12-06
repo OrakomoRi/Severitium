@@ -4403,6 +4403,12 @@
       "date": "2026-12-06",
       "comment": "1.10.0+build6 feat: implement development hot reload and resource loading",
       "hash": "33068dd25cdfa3c82f0b63180c08a2bc9a133d00"
+    },
+    {
+      "version": "1.10.0+build7",
+      "date": "2026-12-06",
+      "comment": "1.10.0+build7 style: update modal content container styles",
+      "hash": "869e21103645dea58645063d973882a8250d87b9"
     }
   ]
 }
