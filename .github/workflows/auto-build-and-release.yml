@@ -53,14 +53,6 @@ jobs:
         with:
           node-version: "24"
 
-      - name: Cache npm downloads
-        uses: actions/cache@v4
-        with:
-          path: ~/.npm
-          key: ${{ runner.os }}-npm-${{ hashFiles('package.json') }}
-          restore-keys: |
-            ${{ runner.os }}-npm-
-
       - name: Find commits to build
         id: find
         run: |
