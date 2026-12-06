@@ -4451,6 +4451,12 @@
       "date": "2026-12-07",
       "comment": "1.10.0+build15 style: adjust margin in modal component",
       "hash": "95db3d9f5d362459a113a8212f44b461865e9a6d"
+    },
+    {
+      "version": "1.10.0+build16",
+      "date": "2026-12-07",
+      "comment": "1.10.0+build16 style: update button styles",
+      "hash": "6cda8c37aa8126abb6a1d938fc7bd6fcec84033c"
     }
   ]
 }
