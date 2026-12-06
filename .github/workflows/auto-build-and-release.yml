@@ -52,7 +52,14 @@ jobs:
         uses: actions/setup-node@v6
         with:
           node-version: "24"
-          cache: "npm"
+
+      - name: Cache npm downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-npm-${{ hashFiles('package.json') }}
+          restore-keys: |
+            ${{ runner.os }}-npm-
 
       - name: Find commits to build
         id: find
@@ -203,7 +210,7 @@ jobs:
             }' > "${WORKTREE}/vercel.json"
           fi
 
-          PREV_LOCK_HASH=""
+          PREV_DEPS_HASH=""
           ANY_COMMITTED=false
           semver_regex='^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
 
@@ -230,18 +237,10 @@ jobs:
               exit 1
             fi
 
-            LOCK_HASH=""
-            if [ -f package-lock.json ]; then
-              LOCK_HASH=$(sha256sum package-lock.json | awk '{print $1}')
-            fi
-
-            if [ -z "$PREV_LOCK_HASH" ] || [ "$LOCK_HASH" != "$PREV_LOCK_HASH" ] || [ ! -d node_modules ]; then
-              if [ -f package-lock.json ]; then
-                npm ci
-              else
-                npm install
-              fi
-              PREV_LOCK_HASH="$LOCK_HASH"
+            DEPS_HASH=$(jq -c '{dependencies,devDependencies}' package.json | sha256sum | awk '{print $1}')
+            if [ "$DEPS_HASH" != "$PREV_DEPS_HASH" ] || [ ! -d node_modules ]; then
+              npm install --no-audit --no-fund
+              PREV_DEPS_HASH="$DEPS_HASH"
             fi
 
             VERSION_DIR="${ARTIFACTS_ROOT}/${VERSION}"
