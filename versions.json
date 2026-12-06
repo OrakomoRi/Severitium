@@ -4427,6 +4427,12 @@
       "date": "2026-12-06",
       "comment": "1.10.0+build10 fix: refine modal button styles",
       "hash": "48ba87a3211ea4cc9ef338c760248747b2d5040f"
+    },
+    {
+      "version": "1.10.0+build12",
+      "date": "2026-12-06",
+      "comment": "1.10.0+build12 fix: enhance caching and dependency management",
+      "hash": "0b67a9740cadc459a7abb3ba9065973779fcc965"
     }
   ]
 }
