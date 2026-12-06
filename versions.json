@@ -4433,6 +4433,12 @@
       "date": "2026-12-06",
       "comment": "1.10.0+build12 fix: enhance caching and dependency management",
       "hash": "0b67a9740cadc459a7abb3ba9065973779fcc965"
+    },
+    {
+      "version": "1.10.0+build13",
+      "date": "2026-12-06",
+      "comment": "1.10.0+build13 chore: remove npm cache step",
+      "hash": "58ad2611d580288f022be4e990e1c4d9d294e1da"
     }
   ]
 }
