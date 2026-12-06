@@ -4457,6 +4457,12 @@
       "date": "2026-12-07",
       "comment": "1.10.0+build16 style: update button styles",
       "hash": "6cda8c37aa8126abb6a1d938fc7bd6fcec84033c"
+    },
+    {
+      "version": "1.10.0+build17",
+      "date": "2026-12-07",
+      "comment": "1.10.0+build17 feat: implement items list component",
+      "hash": "bdcec2e377a30cc26cf44759c9d3a1cad579f166"
     }
   ]
 }
