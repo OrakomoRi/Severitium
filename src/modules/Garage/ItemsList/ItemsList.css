@@ -1,0 +1,936 @@
+/* CAROUSEL CONTAINER & SCROLL ARROWS */
+
+/* Carousel container and all elements inside */
+
+.ListItemsComponentStyle-itemsListContainer,
+.ListItemsComponentStyle-itemsListContainer * {
+	box-sizing: border-box;
+}
+
+/* Carousel bottom backdrop */
+
+.ListItemsComponentStyle-itemsListContainer {
+	background: linear-gradient(180deg, transparent 0%, var(--severitium-dark-transparent-background1) 100%);
+}
+
+/* Left & right scroll arrow wrappers */
+
+.ListItemsComponentStyle-itemsListContainer > div:not(.ListItemsComponentStyle-itemsContainer) {
+	transition: opacity .2s ease;
+}
+
+/* Left scroll arrow wrapper */
+
+.ListItemsComponentStyle-itemsListContainer > div:has(+ div + .ListItemsComponentStyle-itemsContainer) {
+	background: radial-gradient(100% 50% at 0% 50%, var(--severitium-light-transparent-background3) 0%, transparent 100%);
+}
+
+/* Right scroll arrow wrapper */
+
+.ListItemsComponentStyle-itemsListContainer > div:has(+ .ListItemsComponentStyle-itemsContainer) {
+	background: radial-gradient(100% 50% at 100% 50%, var(--severitium-light-transparent-background3) 0%, transparent 100%);
+}
+
+/* Original scroll arrow icon */
+
+.ListItemsComponentStyle-itemsListContainer > div:not(.ListItemsComponentStyle-itemsContainer) > img {
+	display: none;
+}
+
+/* Custom scroll arrow icon */
+
+.ListItemsComponentStyle-itemsListContainer > div:not(.ListItemsComponentStyle-itemsContainer)::before {
+	content: '';
+	display: block;
+	width: 1.5em;
+	height: auto;
+	aspect-ratio: 1 / 1;
+	background-color: var(--severitium-light-gray-color);
+	-webkit-mask-size: contain;
+	        mask-size: contain;
+	-webkit-mask-position: center;
+	        mask-position: center;
+	-webkit-mask-repeat: no-repeat;
+	        mask-repeat: no-repeat;
+	transition: background-color .2s ease;
+}
+
+/* Custom scroll arrow icon on hover */
+
+.ListItemsComponentStyle-itemsListContainer > div:not(.ListItemsComponentStyle-itemsContainer):hover::before {
+	background-color: var(--severitium-white-color);
+}
+
+/* Left scroll arrow mask */
+
+.ListItemsComponentStyle-itemsListContainer > div:has(+ div + .ListItemsComponentStyle-itemsContainer)::before {
+	-webkit-mask-image: var(--severitium-general-nav-arrow-left-icon);
+	        mask-image: var(--severitium-general-nav-arrow-left-icon);
+}
+
+/* Right scroll arrow mask */
+
+.ListItemsComponentStyle-itemsListContainer > div:has(+ .ListItemsComponentStyle-itemsContainer)::before {
+	-webkit-mask-image: var(--severitium-general-nav-arrow-right-icon);
+	        mask-image: var(--severitium-general-nav-arrow-right-icon);
+}
+
+/* ITEMS GRID & CARD STATES */
+
+/* Base item card */
+
+.ListItemsComponentStyle-itemsContainer .garage-item {
+	position: relative;
+	box-shadow: none;
+	outline: none;
+	background: none;
+	background-color: var(--severitium-dark-transparent-background2);
+	border: .1em solid var(--severitium-gray-color);
+	border-radius: var(--severitium-border-radius);
+	-webkit-backdrop-filter: blur(.25em);
+	        backdrop-filter: blur(.25em);
+	transition: border-color .2s ease, background-color .2s ease;
+}
+
+/* Item card on hover */
+
+.ListItemsComponentStyle-itemsContainer .garage-item:hover {
+	box-shadow: none;
+	border-color: var(--severitium-white-color);
+}
+
+/* Item card on active */
+
+.ListItemsComponentStyle-itemsContainer .garage-item:active {
+	box-shadow: none;
+	background-color: var(--severitium-light-transparent-background3);
+	border-color: var(--severitium-light-gray-color);
+}
+
+/* Unavailable item card */
+
+.ListItemsComponentStyle-itemsContainer .garage-item:has(.GarageItemComponentStyle-unavailable) {
+	background-color: var(--severitium-dark-transparent-background2);
+	border-color: var(--severitium-dark-gray-color);
+}
+
+/* Unavailable item card on hover */
+
+.ListItemsComponentStyle-itemsContainer .garage-item:has(.GarageItemComponentStyle-unavailable):hover {
+	border-color: var(--severitium-gray-color);
+}
+
+/* Selected item card */
+
+.ListItemsComponentStyle-itemsContainer .garage-item[data-state='selected'],
+.ListItemsComponentStyle-itemsContainer .garage-item[data-state='selected']:hover,
+.ListItemsComponentStyle-itemsContainer .garage-item[data-state='selected']:active {
+	box-shadow: none;
+	opacity: 1;
+	background-color: var(--severitium-light-transparent-background3);
+	border-color: var(--severitium-white-color);
+}
+
+/* Mounted item card */
+
+.ListItemsComponentStyle-itemsContainer .garage-item[data-state='mounted'] {
+	box-shadow: none;
+	background-color: var(--severitium-green-button-background);
+	border-color: var(--severitium-green-button-border-color);
+}
+
+/* Mounted item card on hover and active */
+
+.ListItemsComponentStyle-itemsContainer .garage-item[data-state='mounted']:hover,
+.ListItemsComponentStyle-itemsContainer .garage-item[data-state='mounted']:active {
+	box-shadow: none;
+	background-color: var(--severitium-green-button-background);
+	border-color: var(--severitium-green-button-border-color-hover);
+}
+
+/* Mounted and selected item card */
+
+.ListItemsComponentStyle-itemsContainer .garage-item[data-state='mounted-selected'],
+.ListItemsComponentStyle-itemsContainer .garage-item[data-state='mounted-selected']:hover,
+.ListItemsComponentStyle-itemsContainer .garage-item[data-state='mounted-selected']:active {
+	box-shadow: none;
+	opacity: 1;
+	background-color: var(--severitium-green-button-background);
+	border-color: var(--severitium-white-color);
+}
+
+/* Unavailable original question mark icon */
+
+.ListItemsComponentStyle-itemsContainer .garage-item img.GarageItemComponentStyle-unavailable {
+	display: none;
+}
+
+/* Unavailable preview wrapper */
+
+.ListItemsComponentStyle-itemsContainer .garage-item .GarageItemComponentStyle-itemPreview:has(> img.GarageItemComponentStyle-unavailable) {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	margin: 0;
+	padding: 0;
+	pointer-events: none;
+}
+
+/* Unavailable custom question mark icon */
+
+.ListItemsComponentStyle-itemsContainer .garage-item .GarageItemComponentStyle-itemPreview:has(> img.GarageItemComponentStyle-unavailable)::before {
+	content: '';
+	display: block;
+	width: 3em;
+	height: auto;
+	aspect-ratio: 1 / 1;
+	background-color: var(--severitium-gray-color);
+	-webkit-mask-image: var(--severitium-game-items-unavailable-icon);
+	        mask-image: var(--severitium-game-items-unavailable-icon);
+	-webkit-mask-size: contain;
+	        mask-size: contain;
+	-webkit-mask-position: center;
+	        mask-position: center;
+	-webkit-mask-repeat: no-repeat;
+	        mask-repeat: no-repeat;
+	transition: background-color .2s ease;
+}
+
+/* Unavailable custom question mark icon on hover */
+
+.ListItemsComponentStyle-itemsContainer .garage-item:hover .GarageItemComponentStyle-itemPreview:has(> img.GarageItemComponentStyle-unavailable)::before {
+	background-color: var(--severitium-light-gray-color);
+}
+
+/* Unavailable custom question mark icon when selected */
+
+.ListItemsComponentStyle-itemsContainer .garage-item[data-state='selected'] .GarageItemComponentStyle-itemPreview:has(> img.GarageItemComponentStyle-unavailable)::before {
+	background-color: var(--severitium-extra-light-gray-color);
+}
+
+/* CARD HEADER & COUNT BADGE */
+
+/* Card header container */
+
+.ListItemsComponentStyle-itemsContainer .garage-item .GarageItemComponentStyle-descriptionDevice {
+	width: 100%;
+	height: auto;
+}
+
+/* Item name text */
+
+.ListItemsComponentStyle-itemsContainer .garage-item .GarageItemComponentStyle-descriptionDevice span {
+	color: var(--severitium-extra-light-gray-text-color);
+	transition: color .2s ease;
+}
+
+/* Item name text on hover and selected */
+
+.ListItemsComponentStyle-itemsContainer .garage-item:hover .GarageItemComponentStyle-descriptionDevice span,
+.ListItemsComponentStyle-itemsContainer .garage-item[data-state='selected'] .GarageItemComponentStyle-descriptionDevice span {
+	color: var(--severitium-white-text-color);
+}
+
+/* Item name text when mounted */
+
+.ListItemsComponentStyle-itemsContainer .garage-item[data-state='mounted'] .GarageItemComponentStyle-descriptionDevice span,
+.ListItemsComponentStyle-itemsContainer .garage-item[data-state='mounted-selected'] .GarageItemComponentStyle-descriptionDevice span {
+	color: var(--severitium-green-button-color);
+}
+
+/* Item upgrade tier text */
+
+.ListItemsComponentStyle-itemsContainer .garage-item .GarageItemComponentStyle-descriptionDevice > h2:not(.GarageItemComponentStyle-amountItemsScroll) {
+	color: var(--severitium-light-gray-text-color);
+	text-shadow: none;
+	transition: color .2s ease;
+}
+
+/* Maxed item tier text */
+
+.ListItemsComponentStyle-itemsContainer .garage-item .GarageItemComponentStyle-descriptionDevice > h2:not(.GarageItemComponentStyle-amountItemsScroll)[data-max='true'] {
+	color: var(--severitium-green-text-color);
+	text-shadow: none;
+}
+
+/* Mounted item tier text */
+
+.ListItemsComponentStyle-itemsContainer .garage-item[data-state='mounted'] .GarageItemComponentStyle-descriptionDevice > h2:not(.GarageItemComponentStyle-amountItemsScroll),
+.ListItemsComponentStyle-itemsContainer .garage-item[data-state='mounted-selected'] .GarageItemComponentStyle-descriptionDevice > h2:not(.GarageItemComponentStyle-amountItemsScroll) {
+	color: var(--severitium-green-button-color);
+	text-shadow: none;
+}
+
+/* Item quantity block */
+
+.ListItemsComponentStyle-itemsContainer .garage-item .GarageItemComponentStyle-amountItemsScroll {
+	position: absolute;
+	top: unset;
+	right: unset;
+	left: .75em;
+	bottom: .625em;
+	margin: 0;
+	padding: 0;
+	background: none;
+	border: none;
+	border-radius: 0;
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-content: flex-start;
+	gap: .15em;
+	font-family: BaseFontRegular, FallbackFontRegular;
+	font-size: 1em;
+	line-height: 1;
+	color: var(--severitium-extra-light-gray-text-color);
+	transition: color .2s ease;
+}
+
+/* Item quantity block on hover and selected */
+
+.ListItemsComponentStyle-itemsContainer .garage-item:hover .GarageItemComponentStyle-amountItemsScroll,
+.ListItemsComponentStyle-itemsContainer .garage-item[data-state='selected'] .GarageItemComponentStyle-amountItemsScroll {
+	color: var(--severitium-white-text-color);
+}
+
+/* Item quantity block when mounted */
+
+.ListItemsComponentStyle-itemsContainer .garage-item[data-state='mounted'] .GarageItemComponentStyle-amountItemsScroll,
+.ListItemsComponentStyle-itemsContainer .garage-item[data-state='mounted-selected'] .GarageItemComponentStyle-amountItemsScroll {
+	color: var(--severitium-green-button-color);
+}
+
+/* Item quantity multiplier icon */
+
+.ListItemsComponentStyle-itemsContainer .garage-item .GarageItemComponentStyle-amountItemsScroll::before {
+	content: '';
+	display: block;
+	width: auto;
+	height: .55em;
+	aspect-ratio: 1 / 1;
+	background-color: currentColor;
+	-webkit-mask-image: var(--severitium-general-action-multiply-icon);
+	        mask-image: var(--severitium-general-action-multiply-icon);
+	-webkit-mask-size: contain;
+	        mask-size: contain;
+	-webkit-mask-position: center;
+	        mask-position: center;
+	-webkit-mask-repeat: no-repeat;
+	        mask-repeat: no-repeat;
+}
+
+/* PAINT RARITY CORNERS & FAVORITE ICON */
+
+/* Original paint rarity triangle icon */
+
+.ListItemsComponentStyle-itemsContainer .garage-item img[src*='categoryrarities'i] {
+	display: none;
+}
+
+/* Favorite star container alignment */
+
+.ListItemsComponentStyle-itemsContainer .garage-item .PaintsCollectionComponentStyle-favoriteIconContainer {
+	margin-left: auto;
+}
+
+/* Paint rarity corner indicator */
+
+.ListItemsComponentStyle-itemsContainer .garage-item[data-rarity]::before {
+	content: '';
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: unset;
+	bottom: unset;
+	width: 1.5em;
+	height: auto;
+	aspect-ratio: 1 / 1;
+	border-radius: 0;
+	border-top-left-radius: max(0px, calc(var(--severitium-border-radius) - .1em));
+	pointer-events: none;
+	z-index: 2;
+}
+
+/* Common rarity corner */
+
+.ListItemsComponentStyle-itemsContainer .garage-item[data-rarity='common']::before {
+	background: linear-gradient(135deg, var(--severitium-common-color) 0%, var(--severitium-common-color) 50%, transparent 50%);
+}
+
+/* Uncommon rarity corner */
+
+.ListItemsComponentStyle-itemsContainer .garage-item[data-rarity='uncommon']::before {
+	background: linear-gradient(135deg, var(--severitium-uncommon-color) 0%, var(--severitium-uncommon-color) 50%, transparent 50%);
+}
+
+/* Rare rarity corner */
+
+.ListItemsComponentStyle-itemsContainer .garage-item[data-rarity='rare']::before {
+	background: linear-gradient(135deg, var(--severitium-rare-color) 0%, var(--severitium-rare-color) 50%, transparent 50%);
+}
+
+/* Epic rarity corner */
+
+.ListItemsComponentStyle-itemsContainer .garage-item[data-rarity='epic']::before {
+	background: linear-gradient(135deg, var(--severitium-epic-color) 0%, var(--severitium-epic-color) 50%, transparent 50%);
+}
+
+/* Legendary rarity corner */
+
+.ListItemsComponentStyle-itemsContainer .garage-item[data-rarity='legendary']::before {
+	background: linear-gradient(135deg, var(--severitium-legendary-color) 0%, var(--severitium-legendary-color) 50%, transparent 50%);
+}
+
+/* Mythical rarity corner */
+
+.ListItemsComponentStyle-itemsContainer .garage-item[data-rarity='mythical']::before {
+	background: linear-gradient(135deg, var(--severitium-mythical-color) 0%, var(--severitium-mythical-color) 50%, transparent 50%);
+}
+
+/* CARD PRICES, DISCOUNTS, UPGRADE ARROW & LOCK */
+
+/* Price containers */
+
+.ListItemsComponentStyle-itemsContainer .garage-item .GarageItemComponentStyle-itemPriceInCrystals,
+.ListItemsComponentStyle-itemsContainer .garage-item .GarageItemComponentStyle-itemPriceInRubies,
+.ListItemsComponentStyle-itemsContainer .garage-item .GarageItemComponentStyle-itemPriceInCoins {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-content: flex-start;
+	gap: .3em;
+}
+
+/* Original currency icons inside cards */
+
+.ListItemsComponentStyle-itemsContainer .garage-item .GarageItemComponentStyle-itemPriceInCrystals > img,
+.ListItemsComponentStyle-itemsContainer .garage-item .GarageItemComponentStyle-itemPriceInRubies > img,
+.ListItemsComponentStyle-itemsContainer .garage-item .GarageItemComponentStyle-itemPriceInCoins > img {
+	display: none;
+}
+
+/* Custom currency icons inside non-empty price containers */
+
+.ListItemsComponentStyle-itemsContainer .garage-item .GarageItemComponentStyle-itemPriceInCrystals:not(:empty)::before,
+.ListItemsComponentStyle-itemsContainer .garage-item .GarageItemComponentStyle-itemPriceInRubies:not(:empty)::before,
+.ListItemsComponentStyle-itemsContainer .garage-item .GarageItemComponentStyle-itemPriceInCoins:not(:empty)::before {
+	content: '';
+	display: block;
+	width: 1em;
+	height: auto;
+	aspect-ratio: 1 / 1;
+	-webkit-mask-size: contain;
+	        mask-size: contain;
+	-webkit-mask-position: center;
+	        mask-position: center;
+	-webkit-mask-repeat: no-repeat;
+	        mask-repeat: no-repeat;
+}
+
+/* Custom crystal icon */
+
+.ListItemsComponentStyle-itemsContainer .garage-item .GarageItemComponentStyle-itemPriceInCrystals:not(:empty)::before {
+	background-color: var(--severitium-crystal-color);
+	-webkit-mask-image: var(--severitium-game-currency-crystal-icon);
+	        mask-image: var(--severitium-game-currency-crystal-icon);
+}
+
+/* Crystal price text */
+
+.ListItemsComponentStyle-itemsContainer .garage-item .GarageItemComponentStyle-itemPriceInCrystals > span {
+	color: var(--severitium-crystal-color);
+}
+
+/* Custom ruby icon */
+
+.ListItemsComponentStyle-itemsContainer .garage-item .GarageItemComponentStyle-itemPriceInRubies:not(:empty)::before {
+	background-color: var(--severitium-ruby-color);
+	-webkit-mask-image: var(--severitium-game-currency-ruby-icon);
+	        mask-image: var(--severitium-game-currency-ruby-icon);
+}
+
+/* Ruby price text */
+
+.ListItemsComponentStyle-itemsContainer .garage-item .GarageItemComponentStyle-itemPriceInRubies > span {
+	color: var(--severitium-ruby-color);
+}
+
+/* Custom tancoin icon */
+
+.ListItemsComponentStyle-itemsContainer .garage-item .GarageItemComponentStyle-itemPriceInCoins:not(:empty)::before {
+	background-color: var(--severitium-tancoin-color);
+	-webkit-mask-image: var(--severitium-game-currency-tancoin-icon);
+	        mask-image: var(--severitium-game-currency-tancoin-icon);
+}
+
+/* Tancoin price text */
+
+.ListItemsComponentStyle-itemsContainer .garage-item .GarageItemComponentStyle-itemPriceInCoins > span {
+	color: var(--severitium-tancoin-color);
+}
+
+/* Card discount badge */
+
+.ListItemsComponentStyle-itemsContainer .garage-item .GarageCommonStyle-discountLabel {
+	padding: .1em .25em;
+	background-color: var(--severitium-red-color);
+	border: none;
+	border-radius: var(--severitium-border-radius);
+}
+
+/* Card discount badge text */
+
+.ListItemsComponentStyle-itemsContainer .garage-item .GarageCommonStyle-discountLabel > span {
+	color: var(--severitium-black-text-color);
+}
+
+/* Original upgrade arrow icon */
+
+.ListItemsComponentStyle-itemsContainer .garage-item > img.GarageItemComponentStyle-improvementArrow {
+	display: none;
+}
+
+/* Custom upgrade arrow icon */
+
+.ListItemsComponentStyle-itemsContainer .garage-item:has(> img.GarageItemComponentStyle-improvementArrow)::after {
+	content: '';
+	position: absolute;
+	right: .45em;
+	bottom: .45em;
+	width: 1.35em;
+	height: auto;
+	aspect-ratio: 1 / 1;
+	background-color: var(--severitium-orange-color);
+	-webkit-mask-image: var(--severitium-general-action-upgrade-icon);
+	        mask-image: var(--severitium-general-action-upgrade-icon);
+	-webkit-mask-size: contain;
+	        mask-size: contain;
+	-webkit-mask-position: center;
+	        mask-position: center;
+	-webkit-mask-repeat: no-repeat;
+	        mask-repeat: no-repeat;
+	pointer-events: none;
+}
+
+/* Original rank lock icon */
+
+.ListItemsComponentStyle-itemsContainer .garage-item .GarageItemComponentStyle-garageItemNotAvailable img.GarageItemComponentStyle-lock {
+	display: none;
+}
+
+/* Custom rank lock icon */
+
+.ListItemsComponentStyle-itemsContainer .garage-item .GarageItemComponentStyle-garageItemNotAvailable:has(> img.GarageItemComponentStyle-lock)::before {
+	content: '';
+	display: block;
+	width: 1.25em;
+	height: auto;
+	aspect-ratio: 1 / 1;
+	background-color: var(--severitium-light-gray-color);
+	-webkit-mask-image: var(--severitium-game-items-lock-icon);
+	        mask-image: var(--severitium-game-items-lock-icon);
+	-webkit-mask-size: contain;
+	        mask-size: contain;
+	-webkit-mask-position: center;
+	        mask-position: center;
+	-webkit-mask-repeat: no-repeat;
+	        mask-repeat: no-repeat;
+}
+
+/* PAINTS CATEGORY & FILTER BAR */
+
+/* Category and filters row */
+
+.PaintsCollectionComponentStyle-captionPaint {
+	gap: .5em;
+}
+
+/* Active category title */
+
+.PaintsCollectionComponentStyle-captionPaint > h3.PaintsCollectionComponentStyle-styleCategoryPaint {
+	color: var(--severitium-white-text-color);
+	padding: 0;
+}
+
+/* Active category title - common */
+
+.PaintsCollectionComponentStyle-captionPaint:has(.PaintsCollectionComponentStyle-commonBlockPaint > div[data-active='true'] > img[src*='iconcasualgray'i]) > h3.PaintsCollectionComponentStyle-styleCategoryPaint {
+	color: var(--severitium-common-text-color);
+}
+
+/* Active category title - uncommon */
+
+.PaintsCollectionComponentStyle-captionPaint:has(.PaintsCollectionComponentStyle-commonBlockPaint > div[data-active='true'] > img[src*='uncommon'i]) > h3.PaintsCollectionComponentStyle-styleCategoryPaint {
+	color: var(--severitium-uncommon-text-color);
+}
+
+/* Active category title - rare */
+
+.PaintsCollectionComponentStyle-captionPaint:has(.PaintsCollectionComponentStyle-commonBlockPaint > div[data-active='true'] > img[src*='iconrareblue'i]) > h3.PaintsCollectionComponentStyle-styleCategoryPaint {
+	color: var(--severitium-rare-text-color);
+}
+
+/* Active category title - epic */
+
+.PaintsCollectionComponentStyle-captionPaint:has(.PaintsCollectionComponentStyle-commonBlockPaint > div[data-active='true'] > img[src*='iconepicfiolet'i]) > h3.PaintsCollectionComponentStyle-styleCategoryPaint {
+	color: var(--severitium-epic-text-color);
+}
+
+/* Active category title - legendary */
+
+.PaintsCollectionComponentStyle-captionPaint:has(.PaintsCollectionComponentStyle-commonBlockPaint > div[data-active='true'] > img[src*='iconlegendarygold'i]) > h3.PaintsCollectionComponentStyle-styleCategoryPaint {
+	color: var(--severitium-legendary-text-color);
+}
+
+/* Active category title - mythical */
+
+.PaintsCollectionComponentStyle-captionPaint:has(.PaintsCollectionComponentStyle-commonBlockPaint > div[data-active='true'] > img[src*='iconcustomisered'i]) > h3.PaintsCollectionComponentStyle-styleCategoryPaint {
+	color: var(--severitium-mythical-text-color);
+}
+
+/* Active category title - favorite */
+
+.PaintsCollectionComponentStyle-captionPaint:has(.PaintsCollectionComponentStyle-commonBlockPaint > div[data-active='true'] > img[src*='favoritestar'i]) > h3.PaintsCollectionComponentStyle-styleCategoryPaint {
+	color: var(--severitium-yellow-text-color);
+}
+
+/* Paints counter text */
+
+.PaintsCollectionComponentStyle-captionPaint > h3.PaintsCollectionComponentStyle-colorH3 {
+	color: var(--severitium-light-gray-text-color);
+	padding: 0;
+}
+
+/* Paint filters group */
+
+.PaintsCollectionComponentStyle-commonBlockPaint {
+	width: auto;
+	gap: .25em;
+}
+
+/* Paint filter buttons */
+
+.PaintsCollectionComponentStyle-commonBlockPaint > div:not(:root) {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	margin-right: 0;
+	background: none;
+	background-color: transparent;
+	outline: none;
+	box-shadow: none;
+	border: .1em solid transparent;
+	border-radius: 50%;
+	cursor: pointer;
+	transition: background-color .2s ease, border-color .2s ease;
+}
+
+/* Paint filter buttons on hover */
+
+.PaintsCollectionComponentStyle-commonBlockPaint > div:not(:root):hover {
+	background: none;
+	box-shadow: none;
+	outline: none;
+	border-color: transparent;
+	border-radius: 50%;
+}
+
+/* Active paint filter button */
+
+.PaintsCollectionComponentStyle-commonBlockPaint > div[data-active='true']:not(:root),
+.PaintsCollectionComponentStyle-commonBlockPaint > div[data-active='true']:not(:root):hover {
+	background: none;
+	background-color: transparent;
+	box-shadow: none;
+	border-radius: 50%;
+	pointer-events: none;
+}
+
+/* Active filter border color - all */
+
+.PaintsCollectionComponentStyle-commonBlockPaint > div[data-active='true']:has(> img[src*='all'i]):not(:root) {
+	border-color: var(--severitium-white-color);
+}
+
+/* Active filter border color - common */
+
+.PaintsCollectionComponentStyle-commonBlockPaint > div[data-active='true']:has(> img[src*='casual'i]):not(:root) {
+	border-color: var(--severitium-common-color);
+}
+
+/* Active filter border color - uncommon */
+
+.PaintsCollectionComponentStyle-commonBlockPaint > div[data-active='true']:has(> img[src*='uncommon'i]):not(:root) {
+	border-color: var(--severitium-uncommon-color);
+}
+
+/* Active filter border color - rare */
+
+.PaintsCollectionComponentStyle-commonBlockPaint > div[data-active='true']:has(> img[src*='rare'i]):not(:root) {
+	border-color: var(--severitium-rare-color);
+}
+
+/* Active filter border color - epic */
+
+.PaintsCollectionComponentStyle-commonBlockPaint > div[data-active='true']:has(> img[src*='epic'i]):not(:root) {
+	border-color: var(--severitium-epic-color);
+}
+
+/* Active filter border color - legendary */
+
+.PaintsCollectionComponentStyle-commonBlockPaint > div[data-active='true']:has(> img[src*='legendary'i]):not(:root) {
+	border-color: var(--severitium-legendary-color);
+}
+
+/* Active filter border color - mythical */
+
+.PaintsCollectionComponentStyle-commonBlockPaint > div[data-active='true']:has(> img[src*='red'i]):not(:root) {
+	border-color: var(--severitium-mythical-color);
+}
+
+/* Active filter border color - favorite */
+
+.PaintsCollectionComponentStyle-commonBlockPaint > div[data-active='true']:has(> img[src*='favoritestar'i]):not(:root) {
+	border-color: var(--severitium-yellow-color);
+}
+
+/* Original paint filter icon */
+
+.PaintsCollectionComponentStyle-commonBlockPaint > div:not(:root) > img {
+	display: none;
+}
+
+/* Custom paint filter icon */
+
+.PaintsCollectionComponentStyle-commonBlockPaint > div:not(:root)::before {
+	content: '';
+	position: relative;
+	z-index: 1;
+	display: block;
+	width: 1.15em;
+	height: auto;
+	aspect-ratio: 1 / 1;
+	-webkit-mask-size: contain;
+	        mask-size: contain;
+	-webkit-mask-position: center;
+	        mask-position: center;
+	-webkit-mask-repeat: no-repeat;
+	        mask-repeat: no-repeat;
+}
+
+/* Custom filter icon - all */
+
+.PaintsCollectionComponentStyle-commonBlockPaint > div:has(> img[src*='all'i]):not(:root)::before {
+	width: 1.25em;
+	background-color: var(--severitium-white-color);
+	-webkit-mask-image: var(--severitium-game-icons-rarity-all-icon);
+	        mask-image: var(--severitium-game-icons-rarity-all-icon);
+}
+
+/* Custom filter icon - common */
+
+.PaintsCollectionComponentStyle-commonBlockPaint > div:has(> img[src*='casual'i]):not(:root)::before {
+	background-color: var(--severitium-common-color);
+	-webkit-mask-image: var(--severitium-game-icons-rarity-icon);
+	        mask-image: var(--severitium-game-icons-rarity-icon);
+}
+
+/* Custom filter icon - uncommon */
+
+.PaintsCollectionComponentStyle-commonBlockPaint > div:has(> img[src*='uncommon'i]):not(:root)::before {
+	background-color: var(--severitium-uncommon-color);
+	-webkit-mask-image: var(--severitium-game-icons-rarity-icon);
+	        mask-image: var(--severitium-game-icons-rarity-icon);
+}
+
+/* Custom filter icon - rare */
+
+.PaintsCollectionComponentStyle-commonBlockPaint > div:has(> img[src*='rare'i]):not(:root)::before {
+	background-color: var(--severitium-rare-color);
+	-webkit-mask-image: var(--severitium-game-icons-rarity-icon);
+	        mask-image: var(--severitium-game-icons-rarity-icon);
+}
+
+/* Custom filter icon - epic */
+
+.PaintsCollectionComponentStyle-commonBlockPaint > div:has(> img[src*='epic'i]):not(:root)::before {
+	background-color: var(--severitium-epic-color);
+	-webkit-mask-image: var(--severitium-game-icons-rarity-icon);
+	        mask-image: var(--severitium-game-icons-rarity-icon);
+}
+
+/* Custom filter icon - legendary */
+
+.PaintsCollectionComponentStyle-commonBlockPaint > div:has(> img[src*='legendary'i]):not(:root)::before {
+	background-color: var(--severitium-legendary-color);
+	-webkit-mask-image: var(--severitium-game-icons-rarity-icon);
+	        mask-image: var(--severitium-game-icons-rarity-icon);
+}
+
+/* Custom filter icon - mythical */
+
+.PaintsCollectionComponentStyle-commonBlockPaint > div:has(> img[src*='red'i]):not(:root)::before {
+	background-color: var(--severitium-mythical-color);
+	-webkit-mask-image: var(--severitium-game-icons-rarity-icon);
+	        mask-image: var(--severitium-game-icons-rarity-icon);
+}
+
+/* Custom filter icon - favorite */
+
+.PaintsCollectionComponentStyle-commonBlockPaint > div:has(> img[src*='favoritestar'i]):not(:root)::before {
+	width: 1.2em;
+	background-color: var(--severitium-yellow-color);
+	-webkit-mask-image: var(--severitium-game-icons-star-icon);
+	        mask-image: var(--severitium-game-icons-star-icon);
+}
+
+/* Paint filter circular fill layer */
+
+.PaintsCollectionComponentStyle-commonBlockPaint > div:not(:root)::after {
+	content: '';
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	border-radius: 50%;
+	background-color: transparent;
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity .2s ease;
+}
+
+/* Paint filter fill opacity on hover */
+
+.PaintsCollectionComponentStyle-commonBlockPaint > div:not(:root):hover::after {
+	opacity: .2;
+}
+
+/* Paint filter fill opacity when active */
+
+.PaintsCollectionComponentStyle-commonBlockPaint > div[data-active='true']:not(:root)::after,
+.PaintsCollectionComponentStyle-commonBlockPaint > div[data-active='true']:not(:root):hover::after {
+	opacity: .3;
+}
+
+/* Filter fill color - all */
+
+.PaintsCollectionComponentStyle-commonBlockPaint > div:has(> img[src*='all'i]):not(:root)::after {
+	background-color: var(--severitium-white-color);
+}
+
+/* Filter fill color - common */
+
+.PaintsCollectionComponentStyle-commonBlockPaint > div:has(> img[src*='casual'i]):not(:root)::after {
+	background-color: var(--severitium-common-color);
+}
+
+/* Filter fill color - uncommon */
+
+.PaintsCollectionComponentStyle-commonBlockPaint > div:has(> img[src*='uncommon'i]):not(:root)::after {
+	background-color: var(--severitium-uncommon-color);
+}
+
+/* Filter fill color - rare */
+
+.PaintsCollectionComponentStyle-commonBlockPaint > div:has(> img[src*='rare'i]):not(:root)::after {
+	background-color: var(--severitium-rare-color);
+}
+
+/* Filter fill color - epic */
+
+.PaintsCollectionComponentStyle-commonBlockPaint > div:has(> img[src*='epic'i]):not(:root)::after {
+	background-color: var(--severitium-epic-color);
+}
+
+/* Filter fill color - legendary */
+
+.PaintsCollectionComponentStyle-commonBlockPaint > div:has(> img[src*='legendary'i]):not(:root)::after {
+	background-color: var(--severitium-legendary-color);
+}
+
+/* Filter fill color - mythical */
+
+.PaintsCollectionComponentStyle-commonBlockPaint > div:has(> img[src*='red'i]):not(:root)::after {
+	background-color: var(--severitium-mythical-color);
+}
+
+/* Filter fill color - favorite */
+
+.PaintsCollectionComponentStyle-commonBlockPaint > div:has(> img[src*='favoritestar'i]):not(:root)::after {
+	background-color: var(--severitium-yellow-color);
+}
+
+/* Carousel rows toggle button */
+
+.PaintsCollectionComponentStyle-captionPaint > div:last-child:not(:root) {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	margin-left: 0;
+	background: none;
+	background-color: var(--severitium-dark-transparent-background2);
+	border: .1em solid var(--severitium-gray-color);
+	border-radius: var(--severitium-border-radius);
+	transition: border-color .2s ease, background-color .2s ease;
+}
+
+/* Carousel rows toggle button on hover */
+
+.PaintsCollectionComponentStyle-captionPaint > div:last-child:not(:root):hover {
+	background: none;
+	background-color: var(--severitium-light-transparent-background3);
+	border-color: var(--severitium-white-color);
+}
+
+/* Carousel rows toggle button on active */
+
+.PaintsCollectionComponentStyle-captionPaint > div:last-child:not(:root):active {
+	background: none;
+	background-color: var(--severitium-light-transparent-background3);
+	border-color: var(--severitium-light-gray-color);
+}
+
+/* Carousel rows toggle button custom icon */
+
+.PaintsCollectionComponentStyle-captionPaint > div:last-child:not(:root)::before {
+	content: '';
+	display: block;
+	width: 1.4em;
+	height: auto;
+	aspect-ratio: 1 / 1;
+	background-color: var(--severitium-light-gray-color);
+	-webkit-mask-size: contain;
+	        mask-size: contain;
+	-webkit-mask-position: center;
+	        mask-position: center;
+	-webkit-mask-repeat: no-repeat;
+	        mask-repeat: no-repeat;
+	transition: background-color .2s ease;
+}
+
+/* Carousel rows toggle button custom icon on hover */
+
+.PaintsCollectionComponentStyle-captionPaint > div:last-child:not(:root):hover::before {
+	background-color: var(--severitium-white-color);
+}
+
+/* Carousel rows toggle button one-row icon */
+
+.PaintsCollectionComponentStyle-captionPaint > div:last-child[data-layout='one-row']:not(:root)::before {
+	-webkit-mask-image: var(--severitium-game-icons-carousel-one-row-icon);
+	        mask-image: var(--severitium-game-icons-carousel-one-row-icon);
+}
+
+/* Carousel rows toggle button two-rows icon */
+
+.PaintsCollectionComponentStyle-captionPaint > div:last-child[data-layout='two-rows']:not(:root)::before {
+	-webkit-mask-image: var(--severitium-game-icons-carousel-two-rows-icon);
+	        mask-image: var(--severitium-game-icons-carousel-two-rows-icon);
+}
