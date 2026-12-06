@@ -4415,6 +4415,12 @@
       "date": "2026-12-06",
       "comment": "1.10.0+build8 feat: enhance upgrades block functionality",
       "hash": "22be1db6fdf9040516c3969222cc9282fcb6ec38"
+    },
+    {
+      "version": "1.10.0+build9",
+      "date": "2026-12-06",
+      "comment": "1.10.0+build9 style: adjust modal item description styles",
+      "hash": "5c15952d1047524f3b9ac1e9a30912872644e6e9"
     }
   ]
 }
