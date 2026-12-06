@@ -1937,8 +1937,7 @@
 
 /* Custom button hotkey */
 
-.ItemDescriptionComponentStyle-commonBlockModal:has(.HeadlineComponentStyle-popupHeadlineContent + .-commonBlockForHotKey) > div.TutorialModalComponentStyle-navigationButton::after,
-.ItemDescriptionComponentStyle-commonBlockModal:has(.HeadlineComponentStyle-popupHeadlineContent + .-commonBlockForHotKey) > div.MainQuestComponentStyle-buttonContainer::after {
+.ItemDescriptionComponentStyle-commonBlockModal:has(.HeadlineComponentStyle-popupHeadlineContent + .-commonBlockForHotKey) > div.TutorialModalComponentStyle-navigationButton::after {
 	content: 'Z';
 	position: absolute;
 	top: 50%;
