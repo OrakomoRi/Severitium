@@ -4409,6 +4409,12 @@
       "date": "2026-12-06",
       "comment": "1.10.0+build7 style: update modal content container styles",
       "hash": "869e21103645dea58645063d973882a8250d87b9"
+    },
+    {
+      "version": "1.10.0+build8",
+      "date": "2026-12-06",
+      "comment": "1.10.0+build8 feat: enhance upgrades block functionality",
+      "hash": "22be1db6fdf9040516c3969222cc9282fcb6ec38"
     }
   ]
 }
