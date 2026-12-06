@@ -4439,6 +4439,12 @@
       "date": "2026-12-06",
       "comment": "1.10.0+build13 chore: remove npm cache step",
       "hash": "58ad2611d580288f022be4e990e1c4d9d294e1da"
+    },
+    {
+      "version": "1.10.0+build14",
+      "date": "2026-12-06",
+      "comment": "1.10.0+build14 fix: improve Vercel API calls in deployment cleanup",
+      "hash": "50c7d14a07862822436d624c5df9e2b403eb915f"
     }
   ]
 }
