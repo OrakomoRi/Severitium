@@ -1962,7 +1962,7 @@
 .ItemDescriptionComponentStyle-commonBlockModal .MainQuestComponentStyle-needRank {
 	width: 100%;
 	height: auto;
-	margin: none;
+	margin: 0;
 	padding: 1em 0;
 	background: none;
 	box-shadow: none;
