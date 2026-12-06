@@ -1,6 +1,6 @@
 {
 	"name": "severitium",
-	"version": "1.10.0+build7",
+	"version": "1.10.0+build8",
 	"private": true,
 	"type": "module",
 	"scripts": {

@@ -1,0 +1,821 @@
+/* Upgrades container and all elements inside */
+
+.TanksPartComponentStyle-tankPartUpgrades,
+.TanksPartComponentStyle-tankPartUpgrades * {
+	box-sizing: border-box;
+}
+
+/* Outer right upgrades container */
+
+.TanksPartComponentStyle-tankPartUpgrades {
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+	justify-content: flex-start;
+	gap: .5em;
+	padding: 0;
+	background: none;
+	border: none;
+	outline: none;
+	box-shadow: none;
+	border-radius: 0;
+	-webkit-backdrop-filter: none;
+	        backdrop-filter: none;
+}
+
+/* STATS CARD */
+
+/* Stats & upgrade card container */
+
+.TanksPartComponentStyle-tankPartUpgrades > div:first-child:not(.TanksPartBaseComponentStyle-buttonsContainer):not(.-buttonsContainer):not(.SquarePriceButtonComponentStyle-commonBlockButton):not(:has(> .SquarePriceButtonComponentStyle-commonBlockButton)) {
+	width: 100%;
+	height: -webkit-fit-content;
+	height: -moz-fit-content;
+	height: fit-content;
+	max-width: none;
+	max-height: none;
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+	justify-content: center;
+	gap: .5em;
+	margin: 0;
+	padding: .5em;
+	background: none;
+	background-color: var(--severitium-dark-transparent-background2);
+	box-shadow: none;
+	border: .1em solid var(--severitium-dark-gray-color);
+	border-radius: var(--severitium-border-radius);
+	-webkit-backdrop-filter: blur(.5em);
+	        backdrop-filter: blur(.5em);
+}
+
+/* Card direct rows */
+
+.TanksPartComponentStyle-tankPartUpgrades > div:first-child:not(.TanksPartBaseComponentStyle-buttonsContainer):not(.-buttonsContainer):not(.SquarePriceButtonComponentStyle-commonBlockButton):not(:has(> .SquarePriceButtonComponentStyle-commonBlockButton)) > div {
+	width: 100%;
+	max-width: none;
+	margin: 0;
+}
+
+/* Tier & stats title block */
+
+.TanksPartComponentStyle-tankPartUpgrades > div:first-child:not(.TanksPartBaseComponentStyle-buttonsContainer):not(.-buttonsContainer):not(.SquarePriceButtonComponentStyle-commonBlockButton):not(:has(> .SquarePriceButtonComponentStyle-commonBlockButton)) h2 {
+	margin: 0;
+	font-size: 1.25em;
+	font-weight: normal;
+}
+
+/* Primary tier & stats title color */
+
+.TanksPartComponentStyle-tankPartUpgrades > div:first-child:not(.TanksPartBaseComponentStyle-buttonsContainer):not(.-buttonsContainer):not(.SquarePriceButtonComponentStyle-commonBlockButton):not(:has(> .SquarePriceButtonComponentStyle-commonBlockButton)) h2:first-of-type {
+	color: var(--severitium-white-text-color);
+}
+
+/* Tier title flex gap */
+
+.TanksPartComponentStyle-tankPartUpgrades div:has(> .TanksPartComponentStyle-nameUpgradeable) {
+	gap: .25em;
+}
+
+/* Next upgrade tier title */
+
+.TanksPartComponentStyle-tankPartUpgrades .TanksPartComponentStyle-nameUpgradeable + .TanksPartComponentStyle-nameUpgradeable[data-state='next-level'],
+.TanksPartComponentStyle-tankPartUpgrades .TanksPartComponentStyle-nameUpgradeable + .TanksPartComponentStyle-nameUpgradeable {
+	color: var(--severitium-green-text-color);
+}
+
+/* Next modification tier title */
+
+.TanksPartComponentStyle-tankPartUpgrades .TanksPartComponentStyle-nameUpgradeable + .TanksPartComponentStyle-nameUpgradeable[data-state='next-mod'] {
+	color: var(--severitium-gold-text-color);
+}
+
+/* Upgrade progress dots container */
+
+.TanksPartComponentStyle-tankPartUpgrades > div > div:has(.TanksPartComponentStyle-nameUpgradeable) + div {
+	width: 100%;
+	height: .25em;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	align-items: stretch;
+	gap: .2em;
+}
+
+/* Progress dots parent container */
+
+.TanksPartComponentStyle-tankPartUpgrades > div > div:has(.TanksPartComponentStyle-nameUpgradeable) + div > div[data-state='parent'] {
+	height: 100%;
+	margin: 0;
+	padding: 0;
+	background: transparent;
+	border-radius: var(--severitium-border-radius);
+	overflow: hidden;
+}
+
+/* Progress dot item */
+
+.TanksPartComponentStyle-tankPartUpgrades > div > div:has(.TanksPartComponentStyle-nameUpgradeable) + div div:not([data-state='parent']) {
+	height: 100%;
+	margin: 0;
+	border-radius: var(--severitium-border-radius);
+}
+
+/* Filled progress dot */
+
+.TanksPartComponentStyle-tankPartUpgrades > div > div:has(.TanksPartComponentStyle-nameUpgradeable) + div div[data-state='filled'] {
+	background: none;
+	background-color: var(--severitium-white-color);
+}
+
+/* Active next step dot */
+
+.TanksPartComponentStyle-tankPartUpgrades > div > div:has(.TanksPartComponentStyle-nameUpgradeable) + div div[data-state='active'] {
+	background: none;
+	background-color: var(--severitium-green-color);
+}
+
+/* Pending modification dot */
+
+.TanksPartComponentStyle-tankPartUpgrades > div > div:has(.TanksPartComponentStyle-nameUpgradeable) + div div[data-state='purchase'] {
+	background: none;
+	background-color: var(--severitium-gold-text-color);
+}
+
+/* Unfilled progress dot */
+
+.TanksPartComponentStyle-tankPartUpgrades > div > div:has(.TanksPartComponentStyle-nameUpgradeable) + div div[data-state='unfilled'] {
+	background: none;
+	background-color: var(--severitium-light-transparent-background3);
+}
+
+/* Stats list container */
+
+.TanksPartComponentStyle-tankPartUpgrades > div:first-child:not(.TanksPartBaseComponentStyle-buttonsContainer):not(.-buttonsContainer):not(.SquarePriceButtonComponentStyle-commonBlockButton):not(:has(> .SquarePriceButtonComponentStyle-commonBlockButton)):not(.GarageSuppliesComponentStyle-blockStats) > div:last-child {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	row-gap: .35em;
+	-webkit-column-gap: .5em;
+	   -moz-column-gap: .5em;
+	        column-gap: .5em;
+	padding: 0;
+	margin: 0;
+}
+
+/* Stats list container with upgrade delta column */
+
+.TanksPartComponentStyle-tankPartUpgrades > div:first-child:not(.TanksPartBaseComponentStyle-buttonsContainer):not(.-buttonsContainer):not(.SquarePriceButtonComponentStyle-commonBlockButton):not(:has(> .SquarePriceButtonComponentStyle-commonBlockButton)):not(.GarageSuppliesComponentStyle-blockStats) > div:last-child:has(> div > span:nth-of-type(2)) {
+	grid-template-columns: minmax(0, 1fr) auto auto;
+}
+
+/* Single upgradeable stat row */
+
+.TanksPartComponentStyle-tankPartUpgrades > div:first-child:not(.TanksPartBaseComponentStyle-buttonsContainer):not(.-buttonsContainer):not(.SquarePriceButtonComponentStyle-commonBlockButton):not(:has(> .SquarePriceButtonComponentStyle-commonBlockButton)):not(.GarageSuppliesComponentStyle-blockStats) > div:last-child > div {
+	width: 100%;
+	height: auto;
+	min-height: auto;
+	display: grid;
+	grid-template-columns: subgrid;
+	grid-column: 1 / -1;
+	align-items: center;
+	margin: 0;
+	padding: 0;
+}
+
+/* Supplies single stat row */
+
+.TanksPartComponentStyle-tankPartUpgrades .GarageSuppliesComponentStyle-blockStats .GarageSuppliesComponentStyle-parameters {
+	width: 100%;
+	height: auto;
+	min-height: auto;
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-content: space-between;
+	gap: .5em;
+	margin: 0;
+	padding: 0;
+}
+
+/* Upgradeable stat parameter name column */
+
+.TanksPartComponentStyle-tankPartUpgrades > div:first-child:not(.TanksPartBaseComponentStyle-buttonsContainer):not(.-buttonsContainer):not(.SquarePriceButtonComponentStyle-commonBlockButton):not(:has(> .SquarePriceButtonComponentStyle-commonBlockButton)):not(.GarageSuppliesComponentStyle-blockStats) > div:last-child > div > div:first-child {
+	grid-column: 1;
+	width: 100%;
+	min-width: 0;
+	max-width: none;
+	height: auto;
+	min-height: auto;
+	max-height: none;
+	line-height: 1.25;
+	margin: 0;
+}
+
+/* Supplies stat parameter name wrapper */
+
+.TanksPartComponentStyle-tankPartUpgrades .GarageSuppliesComponentStyle-blockStats .GarageSuppliesComponentStyle-parameters > div:first-child,
+.TanksPartComponentStyle-tankPartUpgrades .GarageSuppliesComponentStyle-blockStats .GarageSuppliesComponentStyle-parameters > div:first-child div {
+	width: auto;
+	min-width: 0;
+	max-width: none;
+	height: auto;
+	min-height: auto;
+	max-height: none;
+	line-height: 1.25;
+	flex: 1 1 auto;
+	margin: 0;
+}
+
+/* Stat parameter name text */
+
+.TanksPartComponentStyle-tankPartUpgrades > div:first-child:not(.TanksPartBaseComponentStyle-buttonsContainer):not(.-buttonsContainer):not(.SquarePriceButtonComponentStyle-commonBlockButton):not(:has(> .SquarePriceButtonComponentStyle-commonBlockButton)):not(.GarageSuppliesComponentStyle-blockStats) > div:last-child > div > div:first-child span,
+.TanksPartComponentStyle-tankPartUpgrades .GarageSuppliesComponentStyle-blockStats .GarageSuppliesComponentStyle-parameters > div:first-child span {
+	width: 100%;
+	min-width: 0;
+	max-width: none;
+	height: auto;
+	min-height: auto;
+	max-height: none;
+	line-height: 1.25;
+	white-space: nowrap;
+	display: block;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	font-size: 1em;
+	font-weight: normal;
+	color: var(--severitium-light-gray-text-color);
+}
+
+/* Stat parameter current value */
+
+.TanksPartComponentStyle-tankPartUpgrades > div:first-child:not(.TanksPartBaseComponentStyle-buttonsContainer):not(.-buttonsContainer):not(.SquarePriceButtonComponentStyle-commonBlockButton):not(:has(> .SquarePriceButtonComponentStyle-commonBlockButton)):not(.GarageSuppliesComponentStyle-blockStats) > div:last-child > div > span:first-of-type {
+	grid-column: 2;
+	justify-self: end;
+	text-align: right;
+	white-space: nowrap;
+	width: auto;
+	min-width: auto;
+	max-width: none;
+	margin: 0;
+	font-size: 1em;
+	font-weight: normal;
+	color: var(--severitium-white-text-color);
+}
+
+/* Supplies stats value text */
+
+.TanksPartComponentStyle-tankPartUpgrades .GarageSuppliesComponentStyle-blockStats .GarageSuppliesComponentStyle-parameters > span {
+	width: auto;
+	min-width: auto;
+	max-width: none;
+	white-space: nowrap;
+	flex-shrink: 0;
+	margin: 0;
+	font-size: 1em;
+	font-weight: normal;
+	color: var(--severitium-green-text-color);
+}
+
+/* Stat parameter upgrade delta */
+
+.TanksPartComponentStyle-tankPartUpgrades > div:first-child:not(.TanksPartBaseComponentStyle-buttonsContainer):not(.-buttonsContainer):not(.SquarePriceButtonComponentStyle-commonBlockButton):not(:has(> .SquarePriceButtonComponentStyle-commonBlockButton)):not(.GarageSuppliesComponentStyle-blockStats) > div:last-child > div > span:nth-of-type(2) {
+	grid-column: 3;
+	justify-self: end;
+	text-align: right;
+	white-space: nowrap;
+	width: auto;
+	min-width: auto;
+	max-width: none;
+	margin: 0;
+	font-size: 1em;
+	font-weight: normal;
+	color: var(--severitium-green-text-color);
+}
+
+/* ACTION BUTTONS */
+
+/* Buttons container */
+
+.TanksPartComponentStyle-tankPartUpgrades .TanksPartBaseComponentStyle-buttonsContainer {
+	width: 100%;
+	height: -webkit-fit-content;
+	height: -moz-fit-content;
+	height: fit-content;
+	max-width: none;
+	max-height: none;
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+	justify-content: flex-start;
+	gap: .5em;
+	margin: 0;
+	padding: 0;
+	background: none;
+	-webkit-backdrop-filter: none;
+	        backdrop-filter: none;
+}
+
+/* Button outer wrappers */
+
+.TanksPartComponentStyle-tankPartUpgrades .TanksPartBaseComponentStyle-buttonsContainer > div,
+.TanksPartComponentStyle-tankPartUpgrades .TanksPartBaseComponentStyle-marginTop {
+	width: 100%;
+	min-width: auto;
+	max-width: none;
+	height: -webkit-fit-content;
+	height: -moz-fit-content;
+	height: fit-content;
+	min-height: auto;
+	max-height: none;
+	margin: 0;
+	padding: 0;
+}
+
+/* Action button template */
+
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton {
+	position: relative;
+	width: 100%;
+	height: 5em;
+	min-width: auto;
+	min-height: auto;
+	max-width: none;
+	max-height: none;
+	margin: 0;
+	-webkit-animation: none;
+	        animation: none;
+	background: none;
+	background-color: var(--severitium-gray-button-background);
+	box-shadow: none;
+	outline: none;
+	border: var(--severitium-gray-button-border-color) solid .1em;
+	border-radius: var(--severitium-border-radius);
+	-webkit-backdrop-filter: blur(.5em);
+	        backdrop-filter: blur(.5em);
+	transition: border-color .2s ease;
+}
+
+/* Override original button height, animation and shadow */
+
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton:not(:root):not(:root) {
+	height: 5em;
+	-webkit-animation: none;
+	        animation: none;
+	box-shadow: none;
+}
+
+/* Disable inline tutorial highlight animation */
+
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[style*='animation'i] {
+	-webkit-animation: none !important;
+	        animation: none !important;
+}
+
+/* Button on hover and active */
+
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton:hover,
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton:active {
+	-webkit-animation: none;
+	        animation: none;
+	background: none;
+	box-shadow: none;
+	border-color: var(--severitium-gray-button-border-color-hover);
+}
+
+/* Crystal button */
+
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='crystal'] {
+	background-color: var(--severitium-crystal-button-background);
+	border-color: var(--severitium-crystal-button-border-color);
+}
+
+/* Crystal button on hover and active */
+
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='crystal']:hover,
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='crystal']:active {
+	background-color: var(--severitium-crystal-button-background);
+	border-color: var(--severitium-crystal-button-border-color-hover);
+}
+
+/* Ruby button */
+
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='ruby'] {
+	background-color: var(--severitium-ruby-button-background);
+	border-color: var(--severitium-ruby-button-border-color);
+}
+
+/* Ruby button on hover and active */
+
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='ruby']:hover,
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='ruby']:active {
+	background-color: var(--severitium-ruby-button-background);
+	border-color: var(--severitium-ruby-button-border-color-hover);
+}
+
+/* Tancoin button */
+
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='tancoin'] {
+	background-color: var(--severitium-tancoin-button-background);
+	border-color: var(--severitium-tancoin-button-border-color);
+}
+
+/* Tancoin button on hover and active */
+
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='tancoin']:hover,
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='tancoin']:active {
+	background-color: var(--severitium-tancoin-button-background);
+	border-color: var(--severitium-tancoin-button-border-color-hover);
+}
+
+/* Equip button */
+
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='equip'] {
+	background-color: var(--severitium-green-button-background);
+	border-color: var(--severitium-green-button-border-color);
+}
+
+/* Equip button on hover and active */
+
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='equip']:hover,
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='equip']:active {
+	background-color: var(--severitium-green-button-background);
+	border-color: var(--severitium-green-button-border-color-hover);
+}
+
+/* Unequip button */
+
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='unequip'] {
+	background-color: var(--severitium-gray-button-background);
+	border-color: var(--severitium-gray-button-border-color);
+}
+
+/* Unequip button on hover and active */
+
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='unequip']:hover,
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='unequip']:active {
+	background-color: var(--severitium-gray-button-background);
+	border-color: var(--severitium-gray-button-border-color-hover);
+}
+
+/* Inactive state blocks */
+
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='equipped'],
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='completed'],
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='rank'],
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='rank-lock'],
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='locked'],
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='disabled'] {
+	background-color: var(--severitium-light-transparent-background3);
+	border-color: transparent;
+	pointer-events: none;
+}
+
+/* Button icon holder */
+
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton:not([data-state='rank']) > div > [class*='backgroundimage'i] {
+	position: relative;
+	width: -webkit-fit-content;
+	width: -moz-fit-content;
+	width: fit-content;
+	height: -webkit-fit-content;
+	height: -moz-fit-content;
+	height: fit-content;
+	background: none;
+}
+
+/* Button custom icon mask */
+
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton:not([data-state='rank']) > div > [class*='backgroundimage'i]::before {
+	content: '';
+	width: 2.5em;
+	aspect-ratio: 1 / 1;
+	display: block;
+	background-color: var(--severitium-gray-button-color);
+	-webkit-mask-size: contain;
+	        mask-size: contain;
+	-webkit-mask-position: center;
+	        mask-position: center;
+	-webkit-mask-repeat: no-repeat;
+	        mask-repeat: no-repeat;
+}
+
+/* Cart icon */
+
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='crystal']:not(.-widthHeightButtonGarage) > div > [class*='backgroundimage'i]::before,
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='ruby']:not(.-widthHeightButtonGarage) > div > [class*='backgroundimage'i]::before,
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='tancoin']:not(.-widthHeightButtonGarage) > div > [class*='backgroundimage'i]::before {
+	-webkit-mask-image: var(--severitium-game-items-cart-icon);
+	        mask-image: var(--severitium-game-items-cart-icon);
+}
+
+/* Upgrade & completed arrow icon */
+
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='crystal'].-widthHeightButtonGarage > div > [class*='backgroundimage'i]::before,
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='ruby'].-widthHeightButtonGarage > div > [class*='backgroundimage'i]::before,
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='tancoin'].-widthHeightButtonGarage > div > [class*='backgroundimage'i]::before,
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='completed'] > div > [class*='backgroundimage'i]::before {
+	-webkit-mask-image: var(--severitium-general-action-upgrade-icon);
+	        mask-image: var(--severitium-general-action-upgrade-icon);
+}
+
+/* Mount icon */
+
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='equip'] > div > [class*='backgroundimage'i]::before,
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='equipped'] > div > [class*='backgroundimage'i]::before {
+	-webkit-mask-image: var(--severitium-general-action-mount-icon);
+	        mask-image: var(--severitium-general-action-mount-icon);
+}
+
+/* Unmount icon */
+
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='unequip'] > div > [class*='backgroundimage'i]::before {
+	-webkit-mask-image: var(--severitium-general-action-cross-icon);
+	        mask-image: var(--severitium-general-action-cross-icon);
+}
+
+/* Lock & disabled icon */
+
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='locked'] > div > [class*='backgroundimage'i]::before,
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='disabled'] > div > [class*='backgroundimage'i]::before,
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='rank-lock'] > div > [class*='backgroundimage'i]::before {
+	-webkit-mask-image: var(--severitium-game-items-lock-icon);
+	        mask-image: var(--severitium-game-items-lock-icon);
+}
+
+/* Crystal button icon color */
+
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='crystal'] > div > [class*='backgroundimage'i]::before {
+	background-color: var(--severitium-crystal-button-color);
+}
+
+/* Ruby button icon color */
+
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='ruby'] > div > [class*='backgroundimage'i]::before {
+	background-color: var(--severitium-ruby-button-color);
+}
+
+/* Tancoin button icon color */
+
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='tancoin'] > div > [class*='backgroundimage'i]::before {
+	background-color: var(--severitium-tancoin-button-color);
+}
+
+/* Equip button icon color */
+
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='equip'] > div > [class*='backgroundimage'i]::before {
+	background-color: var(--severitium-green-button-color);
+}
+
+/* Inactive button icon */
+
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='equipped'] > div > [class*='backgroundimage'i]::before,
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='completed'] > div > [class*='backgroundimage'i]::before,
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='rank-lock'] > div > [class*='backgroundimage'i]::before,
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='locked'] > div > [class*='backgroundimage'i]::before,
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='disabled'] > div > [class*='backgroundimage'i]::before,
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='rank'] > div > [class*='backgroundimage'i] {
+	opacity: .5;
+}
+
+/* Rank badge original icon size */
+
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='rank'] > div > [class*='backgroundimage'i] {
+	width: 4.25em;
+	height: 4.25em;
+	margin-bottom: .5em;
+}
+
+/* Button label text */
+
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton > div span.-bold {
+	margin: 0;
+	padding: .25em .5em;
+	font-size: 1em;
+	font-weight: normal;
+	text-transform: uppercase;
+	text-shadow: none;
+	color: var(--severitium-gray-button-color);
+}
+
+/* Crystal button label color */
+
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='crystal'] > div span.-bold {
+	color: var(--severitium-crystal-button-color);
+}
+
+/* Ruby button label color */
+
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='ruby'] > div span.-bold {
+	color: var(--severitium-ruby-button-color);
+}
+
+/* Tancoin button label color */
+
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='tancoin'] > div span.-bold {
+	color: var(--severitium-tancoin-button-color);
+}
+
+/* Equip button label color */
+
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='equip'] > div span.-bold {
+	color: var(--severitium-green-button-color);
+}
+
+/* Inactive button label */
+
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='equipped'] > div span.-bold,
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='completed'] > div span.-bold,
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='rank'] > div span.-bold,
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='rank-lock'] > div span.-bold,
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='locked'] > div span.-bold,
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='disabled'] > div span.-bold {
+	opacity: .5;
+}
+
+/* Button hotkey */
+
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton h3[class*='hotkey'i] {
+	width: -webkit-fit-content;
+	width: -moz-fit-content;
+	width: fit-content;
+	height: -webkit-fit-content;
+	height: -moz-fit-content;
+	height: fit-content;
+	margin: 0;
+	padding: .1em .25em;
+	background: transparent;
+	font-size: 1em;
+	color: var(--severitium-extra-light-gray-text-color);
+	border: var(--severitium-gray-color) dashed .1em;
+	border-radius: var(--severitium-border-radius);
+}
+
+/* Price & discount wrapper */
+
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton div:has(> .SquarePriceButtonComponentStyle-paddingPriceStyleButton) {
+	position: relative;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	padding: .25em .5em;
+	display: flex;
+	flex-direction: column-reverse;
+	justify-content: space-between;
+	align-items: flex-end;
+}
+
+/* Price container */
+
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton .SquarePriceButtonComponentStyle-paddingPriceStyleButton {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-content: center;
+	gap: .25em;
+	opacity: 1;
+	margin: 0;
+	padding: 0;
+}
+
+/* Price original currency icon */
+
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton .GarageCommonStyle-iconCoinSmall {
+	width: -webkit-fit-content;
+	width: -moz-fit-content;
+	width: fit-content;
+	height: -webkit-fit-content;
+	height: -moz-fit-content;
+	height: fit-content;
+	background: none;
+	margin: 0;
+	padding: 0;
+}
+
+/* Price custom currency icon */
+
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton .GarageCommonStyle-iconCoinSmall::before {
+	content: '';
+	width: 1em;
+	aspect-ratio: 1 / 1;
+	display: block;
+	background-color: var(--severitium-gray-button-color);
+	-webkit-mask-image: var(--severitium-general-status-question-mark-icon);
+	        mask-image: var(--severitium-general-status-question-mark-icon);
+	-webkit-mask-size: cover;
+	        mask-size: cover;
+	-webkit-mask-position: center;
+	        mask-position: center;
+	-webkit-mask-repeat: no-repeat;
+	        mask-repeat: no-repeat;
+}
+
+/* Price crystal icon */
+
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='crystal'] .GarageCommonStyle-iconCoinSmall::before {
+	background-color: var(--severitium-crystal-button-color);
+	-webkit-mask-image: var(--severitium-game-currency-crystal-icon);
+	        mask-image: var(--severitium-game-currency-crystal-icon);
+}
+
+/* Price ruby icon */
+
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='ruby'] .GarageCommonStyle-iconCoinSmall::before {
+	background-color: var(--severitium-ruby-button-color);
+	-webkit-mask-image: var(--severitium-game-currency-ruby-icon);
+	        mask-image: var(--severitium-game-currency-ruby-icon);
+}
+
+/* Price tancoin icon */
+
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='tancoin'] .GarageCommonStyle-iconCoinSmall::before {
+	background-color: var(--severitium-tancoin-button-color);
+	-webkit-mask-image: var(--severitium-game-currency-tancoin-icon);
+	        mask-image: var(--severitium-game-currency-tancoin-icon);
+}
+
+/* Price text */
+
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton .SquarePriceButtonComponentStyle-paddingPriceStyleButton span {
+	width: -webkit-fit-content;
+	width: -moz-fit-content;
+	width: fit-content;
+	height: -webkit-fit-content;
+	height: -moz-fit-content;
+	height: fit-content;
+	margin: 0;
+	padding: 0;
+	font-size: 1em;
+	color: var(--severitium-gray-button-color);
+}
+
+/* Crystal price text */
+
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='crystal'] .SquarePriceButtonComponentStyle-paddingPriceStyleButton span {
+	color: var(--severitium-crystal-button-color);
+}
+
+/* Ruby price text */
+
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='ruby'] .SquarePriceButtonComponentStyle-paddingPriceStyleButton span {
+	color: var(--severitium-ruby-button-color);
+}
+
+/* Tancoin price text */
+
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='tancoin'] .SquarePriceButtonComponentStyle-paddingPriceStyleButton span {
+	color: var(--severitium-tancoin-button-color);
+}
+
+/* Button discount container */
+
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton .SquarePriceButtonComponentStyle-paddingPriceStyleButton + div {
+	position: relative;
+	width: auto;
+	height: auto;
+	top: unset;
+	right: unset;
+	left: unset;
+	bottom: unset;
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-content: center;
+	gap: .25em;
+	margin: 0;
+}
+
+/* Discount timer text */
+
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton .DisplayPriceComponentStyle-discountTimer span {
+	margin: 0;
+	padding: 0;
+	background: none;
+	font-size: 1em;
+	color: var(--severitium-extra-light-gray-text-color);
+	border: none;
+}
+
+/* Discount badge label */
+
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton .SquarePriceButtonComponentStyle-discountLabel {
+	position: relative;
+	top: unset;
+	right: unset;
+	left: unset;
+	bottom: unset;
+	width: auto;
+	height: auto;
+	margin: 0;
+	padding: .1em .25em;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	text-align: center;
+	font-family: BaseFontMedium, FallbackFontMedium;
+	font-size: 1em;
+	color: var(--severitium-black-text-color);
+	background-color: var(--severitium-red-color);
+	border: none;
+	border-radius: var(--severitium-border-radius);
+}
