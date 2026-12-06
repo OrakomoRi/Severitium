@@ -4397,6 +4397,12 @@
       "date": "2026-09-19",
       "comment": "1.10.0+build5 chore: modify cleanup process",
       "hash": "217ef6e99b18e8bec5bdbb46a296cec2fe934a64"
+    },
+    {
+      "version": "1.10.0+build6",
+      "date": "2026-12-06",
+      "comment": "1.10.0+build6 feat: implement development hot reload and resource loading",
+      "hash": "33068dd25cdfa3c82f0b63180c08a2bc9a133d00"
     }
   ]
 }
