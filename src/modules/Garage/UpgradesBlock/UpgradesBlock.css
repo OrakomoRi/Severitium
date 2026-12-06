@@ -346,14 +346,13 @@
 	-webkit-animation: none;
 	        animation: none;
 	background: none;
-	background-color: var(--severitium-gray-button-background);
+	background-color: var(--severitium-light-transparent-background3);
 	box-shadow: none;
 	outline: none;
-	border: var(--severitium-gray-button-border-color) solid .1em;
+	border: transparent solid .1em;
 	border-radius: var(--severitium-border-radius);
 	-webkit-backdrop-filter: blur(.5em);
 	        backdrop-filter: blur(.5em);
-	transition: border-color .2s ease;
 }
 
 /* Override original button height, animation and shadow */
@@ -380,7 +379,16 @@
 	        animation: none;
 	background: none;
 	box-shadow: none;
-	border-color: var(--severitium-gray-button-border-color-hover);
+}
+
+/* Active action buttons border transition */
+
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='crystal'],
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='ruby'],
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='tancoin'],
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='equip'],
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state='unequip'] {
+	transition: border-color .2s ease;
 }
 
 /* Crystal button */
