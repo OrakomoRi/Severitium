@@ -17,6 +17,8 @@
 	justify-content: center;
 	gap: .5em;
 	margin: 0 .25em;
+	background: none;
+	background-color: transparent;
 	border: none;
 	outline: none;
 	box-shadow: none;
@@ -37,13 +39,6 @@
 	outline: none;
 	box-shadow: none;
 	/* background-color: var(--severitium-light-transparent-background3); */
-}
-
-/* Single menu item */
-
-.ContainerInfoComponentStyle-rewardsMenu > div:not([class*='hotkey'i]) {
-	background: none;
-	background-color: transparent;
 }
 
 /* Active/selected menu item */
@@ -83,6 +78,75 @@
 	border-color: var(--severitium-mythical-color);
 }
 
+/* Original rarity icon */
+
+.ContainerInfoComponentStyle-rewardsMenu > div:not([class*='hotkey'i]) > img {
+	display: none;
+}
+
+/* Custom rarity icon */
+
+.ContainerInfoComponentStyle-rewardsMenu > div:not([class*='hotkey'i])::before {
+	content: '';
+	position: relative;
+	z-index: 1;
+	display: block;
+	width: 1.25em;
+	height: auto;
+	aspect-ratio: 1 / 1;
+	-webkit-mask-size: contain;
+	        mask-size: contain;
+	-webkit-mask-position: center;
+	        mask-position: center;
+	-webkit-mask-repeat: no-repeat;
+	        mask-repeat: no-repeat;
+}
+
+/* Custom rarity icon based on item type */
+/* Icon can be: all, common, uncommon, rare, epic, legendary, mythical */
+
+.ContainerInfoComponentStyle-rewardsMenu > div:not([class*='hotkey'i]):has(img[src*='all'i])::before {
+	background-color: var(--severitium-white-color);
+	-webkit-mask-image: var(--severitium-game-icons-rarity-all-icon);
+	        mask-image: var(--severitium-game-icons-rarity-all-icon);
+}
+
+.ContainerInfoComponentStyle-rewardsMenu > div:not([class*='hotkey'i]):has(img[src*='casual'i])::before {
+	background-color: var(--severitium-common-color);
+	-webkit-mask-image: var(--severitium-game-icons-rarity-icon);
+	        mask-image: var(--severitium-game-icons-rarity-icon);
+}
+
+.ContainerInfoComponentStyle-rewardsMenu > div:not([class*='hotkey'i]):has(img[src*='uncommon'i])::before {
+	background-color: var(--severitium-uncommon-color);
+	-webkit-mask-image: var(--severitium-game-icons-rarity-icon);
+	        mask-image: var(--severitium-game-icons-rarity-icon);
+}
+
+.ContainerInfoComponentStyle-rewardsMenu > div:not([class*='hotkey'i]):has(img[src*='rare'i])::before {
+	background-color: var(--severitium-rare-color);
+	-webkit-mask-image: var(--severitium-game-icons-rarity-icon);
+	        mask-image: var(--severitium-game-icons-rarity-icon);
+}
+
+.ContainerInfoComponentStyle-rewardsMenu > div:not([class*='hotkey'i]):has(img[src*='epic'i])::before {
+	background-color: var(--severitium-epic-color);
+	-webkit-mask-image: var(--severitium-game-icons-rarity-icon);
+	        mask-image: var(--severitium-game-icons-rarity-icon);
+}
+
+.ContainerInfoComponentStyle-rewardsMenu > div:not([class*='hotkey'i]):has(img[src*='legendary'i])::before {
+	background-color: var(--severitium-legendary-color);
+	-webkit-mask-image: var(--severitium-game-icons-rarity-icon);
+	        mask-image: var(--severitium-game-icons-rarity-icon);
+}
+
+.ContainerInfoComponentStyle-rewardsMenu > div:not([class*='hotkey'i]):has(img[src*='red'i])::before {
+	background-color: var(--severitium-mythical-color);
+	-webkit-mask-image: var(--severitium-game-icons-rarity-icon);
+	        mask-image: var(--severitium-game-icons-rarity-icon);
+}
+
 /* Pseudo-element for hover animation */
 
 .ContainerInfoComponentStyle-rewardsMenu > div:not([class*='hotkey'i])::after {
@@ -95,6 +159,7 @@
 	border-radius: 50%;
 	background-color: transparent;
 	opacity: 0;
+	pointer-events: none;
 	transition: opacity .2s ease;
 }
 

@@ -273,7 +273,7 @@
 	top: unset;
 	right: unset;
 	left: .75em;
-	bottom: .625em;
+	bottom: .5em;
 	margin: 0;
 	padding: 0;
 	background: none;
@@ -283,7 +283,7 @@
 	flex-direction: row;
 	align-items: center;
 	justify-content: flex-start;
-	gap: .15em;
+	gap: .1em;
 	font-family: BaseFontRegular, FallbackFontRegular;
 	font-size: 1em;
 	line-height: 1;
@@ -311,7 +311,7 @@
 	content: '';
 	display: block;
 	width: auto;
-	height: .55em;
+	height: .5em;
 	aspect-ratio: 1 / 1;
 	background-color: currentColor;
 	-webkit-mask-image: var(--severitium-general-action-multiply-icon);
@@ -403,7 +403,7 @@
 	flex-direction: row;
 	align-items: center;
 	justify-content: flex-start;
-	gap: .3em;
+	gap: .25em;
 }
 
 /* Original currency icons inside cards */
@@ -500,9 +500,9 @@
 .ListItemsComponentStyle-itemsContainer .garage-item:has(> img.GarageItemComponentStyle-improvementArrow)::after {
 	content: '';
 	position: absolute;
-	right: .45em;
-	bottom: .45em;
-	width: 1.35em;
+	right: .5em;
+	bottom: .5em;
+	width: 1.25em;
 	height: auto;
 	aspect-ratio: 1 / 1;
 	background-color: var(--severitium-orange-color);
@@ -713,7 +713,7 @@
 	position: relative;
 	z-index: 1;
 	display: block;
-	width: 1.15em;
+	width: 1.25em;
 	height: auto;
 	aspect-ratio: 1 / 1;
 	-webkit-mask-size: contain;
@@ -727,7 +727,6 @@
 /* Custom filter icon - all */
 
 .PaintsCollectionComponentStyle-commonBlockPaint > div:has(> img[src*='all'i]):not(:root)::before {
-	width: 1.25em;
 	background-color: var(--severitium-white-color);
 	-webkit-mask-image: var(--severitium-game-icons-rarity-all-icon);
 	        mask-image: var(--severitium-game-icons-rarity-all-icon);
@@ -784,7 +783,6 @@
 /* Custom filter icon - favorite */
 
 .PaintsCollectionComponentStyle-commonBlockPaint > div:has(> img[src*='favoritestar'i]):not(:root)::before {
-	width: 1.2em;
 	background-color: var(--severitium-yellow-color);
 	-webkit-mask-image: var(--severitium-game-icons-star-icon);
 	        mask-image: var(--severitium-game-icons-star-icon);
@@ -902,7 +900,7 @@
 .PaintsCollectionComponentStyle-captionPaint > div:last-child:not(:root)::before {
 	content: '';
 	display: block;
-	width: 1.4em;
+	width: 1.5em;
 	height: auto;
 	aspect-ratio: 1 / 1;
 	background-color: var(--severitium-light-gray-color);
