@@ -4445,6 +4445,12 @@
       "date": "2026-12-06",
       "comment": "1.10.0+build14 fix: improve Vercel API calls in deployment cleanup",
       "hash": "50c7d14a07862822436d624c5df9e2b403eb915f"
+    },
+    {
+      "version": "1.10.0+build15",
+      "date": "2026-12-07",
+      "comment": "1.10.0+build15 style: adjust margin in modal component",
+      "hash": "95db3d9f5d362459a113a8212f44b461865e9a6d"
     }
   ]
 }
