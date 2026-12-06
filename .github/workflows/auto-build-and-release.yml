@@ -388,20 +388,25 @@ jobs:
             exit 0
           fi
 
-          SCOPE_QS=""
+          CURL_ARGS=(--http1.1 --connect-timeout 10 --max-time 15 -fsS -H "Authorization: Bearer ${VERCEL_TOKEN}")
+          SCOPE_FIRST=""
+          SCOPE_NEXT=""
           if [ -n "${VERCEL_SCOPE:-}" ]; then
             if [[ "$VERCEL_SCOPE" == team_* ]]; then
-              SCOPE_QS="&teamId=${VERCEL_SCOPE}"
+              TEAM_ID="$VERCEL_SCOPE"
             else
-              TEAM_JSON=$(curl -fsS -H "Authorization: Bearer ${VERCEL_TOKEN}" \
+              TEAM_JSON=$(curl "${CURL_ARGS[@]}" \
                 "https://api.vercel.com/v2/teams?slug=${VERCEL_SCOPE}" || echo "{}")
               TEAM_ID=$(echo "$TEAM_JSON" | jq -r '.teams[0].id // empty')
-              [ -n "$TEAM_ID" ] && SCOPE_QS="&teamId=${TEAM_ID}"
+            fi
+            if [ -n "${TEAM_ID:-}" ]; then
+              SCOPE_FIRST="?teamId=${TEAM_ID}"
+              SCOPE_NEXT="&teamId=${TEAM_ID}"
             fi
           fi
 
-          PROJECT_ID=$(curl -fsS -H "Authorization: Bearer ${VERCEL_TOKEN}" \
-            "https://api.vercel.com/v9/projects/${VERCEL_PROJECT}?_=1${SCOPE_QS}" | jq -r '.id // empty')
+          PROJECT_ID=$(curl "${CURL_ARGS[@]}" \
+            "https://api.vercel.com/v9/projects/${VERCEL_PROJECT}${SCOPE_FIRST}" | jq -r '.id // empty')
           if [ -z "$PROJECT_ID" ]; then
             echo "Project ${VERCEL_PROJECT} not found, skipping cleanup"
             exit 0
@@ -414,8 +419,8 @@ jobs:
           DEPLOYMENTS="{}"
 
           while [ "$(date +%s)" -lt "$DEADLINE" ]; do
-            DEPLOYMENTS=$(curl -fsS -H "Authorization: Bearer ${VERCEL_TOKEN}" \
-              "https://api.vercel.com/v6/deployments?projectId=${PROJECT_ID}&limit=50${SCOPE_QS}")
+            DEPLOYMENTS=$(curl "${CURL_ARGS[@]}" \
+              "https://api.vercel.com/v6/deployments?projectId=${PROJECT_ID}&limit=50${SCOPE_NEXT}")
 
             MATCH=$(echo "$DEPLOYMENTS" | jq -c --arg sha "$BUILDS_SHA" \
               '[.deployments[] | select(.meta.githubCommitSha == $sha)] | sort_by(.createdAt) | last // empty')
@@ -473,6 +478,6 @@ jobs:
 
           for uid in $TO_DELETE; do
             echo "Deleting old deployment: ${uid}"
-            curl -fsS -X DELETE -H "Authorization: Bearer ${VERCEL_TOKEN}" \
-              "https://api.vercel.com/v13/deployments/${uid}?_=1${SCOPE_QS}" >/dev/null || true
+            curl "${CURL_ARGS[@]}" -X DELETE \
+              "https://api.vercel.com/v13/deployments/${uid}${SCOPE_FIRST}" >/dev/null || true
           done
