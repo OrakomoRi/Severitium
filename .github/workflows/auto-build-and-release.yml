@@ -7,234 +7,481 @@ on:
     paths:
       - "package.json"
   workflow_dispatch:
+    inputs:
+      keep_ready:
+        description: "How many latest READY deployments to keep"
+        required: false
+        default: "2"
+        type: string
+      keep_new_seconds:
+        description: "Never delete deployments newer than N seconds"
+        required: false
+        default: "180"
+        type: string
+      delete_failed:
+        description: "Delete old ERROR / CANCELED deployments"
+        required: false
+        default: true
+        type: boolean
+      skip_cleanup:
+        description: "Skip Vercel cleanup after deploy"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
 
+concurrency:
+  group: auto-build-and-release
+  cancel-in-progress: false
+
 jobs:
-  prepare:
+  build-and-release:
     runs-on: ubuntu-latest
     outputs:
-      commits: ${{ steps.find.outputs.commits }}
+      builds_sha: ${{ steps.publish.outputs.builds_sha }}
+      pushed: ${{ steps.publish.outputs.pushed }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
         with:
           fetch-depth: 0
-
-      - name: Find commits that changed package.json
-        id: find
-        run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            COMMITS=$(git rev-parse HEAD)
-          else
-            BEFORE="${{ github.event.before }}"
-            AFTER="${{ github.event.after }}"
-            if [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
-              COMMITS=$(git log --reverse --format="%H" "$AFTER" -- package.json | head -1)
-            else
-              COMMITS=$(git log --reverse --format="%H" "${BEFORE}..${AFTER}" -- package.json)
-            fi
-            if [ -z "$COMMITS" ]; then
-              COMMITS=$(git rev-parse HEAD)
-            fi
-          fi
-          COMMITS_JSON=$(echo "$COMMITS" | jq -R -s -c 'split("\n") | map(select(length > 0))')
-          echo "commits=$COMMITS_JSON" >> $GITHUB_OUTPUT
-
-  build-and-release:
-    needs: prepare
-    runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        commit: ${{ fromJson(needs.prepare.outputs.commits) }}
-      max-parallel: 1
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v6
-        with:
-          ref: ${{ matrix.commit }}
-          fetch-depth: 0
-
-      - name: Extract version
-        run: |
-          VERSION=$(jq -r .version package.json)
-          if [ -z "$VERSION" ] || [ "$VERSION" == "null" ]; then
-            echo "Version not found in package.json"
-            exit 1
-          fi
-          echo "VERSION=$VERSION" >> $GITHUB_ENV
-
-          semver_regex='^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
-          if [[ "$VERSION" =~ $semver_regex ]]; then
-            echo "IS_STABLE=true" >> $GITHUB_ENV
-          else
-            echo "IS_STABLE=false" >> $GITHUB_ENV
-          fi
 
       - name: Set up Node.js
         uses: actions/setup-node@v6
         with:
           node-version: "24"
+          cache: "npm"
 
-      - name: Install dependencies
-        run: npm install
-
-      - name: Build JS
+      - name: Find commits to build
+        id: find
         run: |
-          npx rollup -c
-          mkdir -p /tmp/build-artifacts
-          cp dist/loader.min.js /tmp/build-artifacts/loader.min.js
-          cp dist/script.release.min.js /tmp/build-artifacts/script.release.min.js
+          set -euo pipefail
 
-      - name: Build CSS
-        run: node scripts/build-css/build-css.cjs
+          version_of() {
+            local rev="$1"
+            git show "${rev}:package.json" 2>/dev/null | jq -r '.version // empty' || true
+          }
+
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            CANDIDATES=$(git rev-parse HEAD)
+          else
+            BEFORE="${{ github.event.before }}"
+            AFTER="${{ github.event.after }}"
+            if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then
+              CANDIDATES="$AFTER"
+            else
+              CANDIDATES=$(git log --reverse --format="%H" "${BEFORE}..${AFTER}" -- package.json)
+              if [ -z "$CANDIDATES" ]; then
+                CANDIDATES="$AFTER"
+              fi
+            fi
+          fi
+
+          SELECTED=""
+          for commit in $CANDIDATES; do
+            NEW_VERSION=$(version_of "$commit")
+            if [ -z "$NEW_VERSION" ]; then
+              echo "Skipping commit ${commit}: package.json has no version"
+              continue
+            fi
+
+            if [ "${{ github.event_name }}" != "workflow_dispatch" ]; then
+              PARENT=$(git rev-parse "${commit}^" 2>/dev/null || true)
+              if [ -n "$PARENT" ]; then
+                OLD_VERSION=$(version_of "$PARENT")
+                if [ "$NEW_VERSION" = "$OLD_VERSION" ]; then
+                  echo "Skipping commit ${commit}: version stayed ${NEW_VERSION}"
+                  continue
+                fi
+              fi
+            fi
+
+            SELECTED="${SELECTED}${commit}"$'\t'"${NEW_VERSION}"$'\n'
+          done
+
+          # Deduplicate by version while preserving the order of latest occurrence
+          COMMITS_JSON=$(printf '%s' "$SELECTED" | jq -R -s -c '
+            split("\n")
+            | map(select(length > 0) | split("\t") | { commit: .[0], version: .[1] })
+            | reverse
+            | reduce .[] as $item (
+                { seen: {}, items: [] };
+                if .seen[$item.version] then .
+                else .seen[$item.version] = true | .items += [$item.commit]
+                end
+              )
+            | .items
+            | reverse
+          ')
+          COUNT=$(echo "$COMMITS_JSON" | jq 'length')
+          echo "Commits to build (${COUNT}): ${COMMITS_JSON}"
+          echo "commits=$COMMITS_JSON" >> "$GITHUB_OUTPUT"
+          echo "count=$COUNT" >> "$GITHUB_OUTPUT"
+
+      - name: Build all versions and push builds branch
+        id: publish
+        if: steps.find.outputs.count != '0'
         env:
-          OUTPUT_DIR: /tmp/build-artifacts
-
-      - name: Build variables
-        run: node scripts/build-variables/build-variables.cjs
-        env:
-          OUTPUT_DIR: /tmp/build-artifacts
-          VERSION: ${{ env.VERSION }}
-
-      - name: Build icons
-        run: node scripts/build-icons/build-icons.cjs
-        env:
-          OUTPUT_DIR: /tmp/build-artifacts
-
-      - name: Publish to builds branch
+          COMMITS_JSON: ${{ steps.find.outputs.commits }}
         run: |
-          [ -f release/severitium.client.js ] && cp release/severitium.client.js /tmp/build-artifacts/severitium.client.js
+          set -euo pipefail
 
-          COMMIT_HASH=$(git rev-parse HEAD)
-          echo "COMMIT_HASH=$COMMIT_HASH" >> $GITHUB_ENV
-          STABLE_BASE=$(echo "$VERSION" | grep -oP '^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)')
-          echo "STABLE_BASE=$STABLE_BASE" >> $GITHUB_ENV
-          COMMIT_DATE=$(git log -1 --format=%ad --date=short)
-          COMMIT_MESSAGE=$(git log -1 --format=%B | sed '/^[[:space:]]*-/,$d' | tr '\n' ' ' | sed 's/  */ /g' | sed 's/^ *//;s/ *$//')
+          WORKTREE="/tmp/builds-worktree"
+          ARTIFACTS_ROOT="/tmp/build-artifacts"
+          RELEASES_LIST="/tmp/stable-releases.jsonl"
 
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
+          rm -rf "$WORKTREE" "$ARTIFACTS_ROOT" "$RELEASES_LIST"
+          mkdir -p "$ARTIFACTS_ROOT"
+          : > "$RELEASES_LIST"
 
           git fetch origin builds 2>/dev/null || true
-          if git ls-remote --heads origin builds | grep -q builds; then
-            git checkout builds
-            git pull --rebase origin builds
+          if git show-ref --verify --quiet refs/remotes/origin/builds; then
+            git worktree add --force -B builds "$WORKTREE" origin/builds
           else
-            git checkout --orphan builds
-            git rm -rf . 2>/dev/null || true
+            git worktree add --orphan -B builds "$WORKTREE"
           fi
 
-          [ ! -f versions.json ] && echo '{"versions":[]}' > versions.json
-          [ ! -f stable.json ]   && echo '{"versions":[]}' > stable.json
+          cleanup_worktree() {
+            git worktree remove --force "$WORKTREE" 2>/dev/null || true
+          }
+          trap cleanup_worktree EXIT
 
-          if [ -z "$STABLE_BASE" ]; then
-            echo "STABLE_BASE is empty, VERSION=$VERSION is not a valid semver"
-            exit 1
-          fi
+          git -C "$WORKTREE" config user.name "github-actions[bot]"
+          git -C "$WORKTREE" config user.email "github-actions[bot]@users.noreply.github.com"
 
-          mkdir -p "versions/$STABLE_BASE/$VERSION"
+          [ ! -f "${WORKTREE}/versions.json" ] && echo '{"versions":[]}' > "${WORKTREE}/versions.json"
+          [ ! -f "${WORKTREE}/stable.json" ]   && echo '{"versions":[]}' > "${WORKTREE}/stable.json"
 
-          cp /tmp/build-artifacts/loader.min.js "loader.min.js"
-          cp /tmp/build-artifacts/script.release.min.js "versions/$STABLE_BASE/$VERSION/"
-          cp /tmp/build-artifacts/style.release.min.css "versions/$STABLE_BASE/$VERSION/"
-          [ -f /tmp/build-artifacts/variables.css ]  && cp /tmp/build-artifacts/variables.css  "versions/$STABLE_BASE/$VERSION/"
-          [ -f /tmp/build-artifacts/variables.min.css ] && cp /tmp/build-artifacts/variables.min.css "versions/$STABLE_BASE/$VERSION/"
-          [ -f /tmp/build-artifacts/variables.json ] && cp /tmp/build-artifacts/variables.json "versions/$STABLE_BASE/$VERSION/"
-          [ -f /tmp/build-artifacts/icons.release.css ]     && cp /tmp/build-artifacts/icons.release.css     "versions/$STABLE_BASE/$VERSION/"
-          [ -f /tmp/build-artifacts/icons.release.min.css ] && cp /tmp/build-artifacts/icons.release.min.css "versions/$STABLE_BASE/$VERSION/"
-
-          if ! grep -q "\"version\": \"$VERSION\"" versions.json; then
-            /usr/bin/jq \
-              --arg version "$VERSION" \
-              --arg date    "$COMMIT_DATE" \
-              --arg comment "$COMMIT_MESSAGE" \
-              --arg hash    "$COMMIT_HASH" \
-              '.versions += [{"version":$version,"date":$date,"comment":$comment,"hash":$hash}]' \
-              versions.json > versions_tmp.json && mv versions_tmp.json versions.json
-          fi
-
-          if [ "$IS_STABLE" == "true" ] && ! grep -q "\"version\": \"$VERSION\"" stable.json; then
-            /usr/bin/jq \
-              --arg version "$VERSION" \
-              --arg date    "$COMMIT_DATE" \
-              --arg hash    "$COMMIT_HASH" \
-              '.versions += [{"version":$version,"date":$date,"hash":$hash}]' \
-              stable.json > stable_tmp.json && mv stable_tmp.json stable.json
-          fi
-
-          if [ ! -f vercel.json ]; then
+          if [ ! -f "${WORKTREE}/vercel.json" ]; then
             jq -n '{
               version: 2,
               headers: [
                 {
-                  source: "loader.min.js",
+                  source: "/api/(.*)",
                   headers: [
                     { key: "Cache-Control", value: "public, max-age=0, must-revalidate" },
                     { key: "Access-Control-Allow-Origin", value: "*" }
                   ]
                 },
                 {
-                  source: "stable.json",
+                  source: "/loader.min.js",
+                  headers: [
+                    { key: "Cache-Control", value: "no-store" },
+                    { key: "Access-Control-Allow-Origin", value: "*" }
+                  ]
+                },
+                {
+                  source: "/stable.json",
                   headers: [
                     { key: "Cache-Control", value: "public, max-age=0, must-revalidate" },
                     { key: "Access-Control-Allow-Origin", value: "*" }
                   ]
                 },
                 {
-                  source: "versions.json",
+                  source: "/versions.json",
                   headers: [
                     { key: "Cache-Control", value: "public, max-age=0, must-revalidate" },
                     { key: "Access-Control-Allow-Origin", value: "*" }
                   ]
                 },
                 {
-                  source: "versions/(.*)",
+                  source: "/versions/(.*)",
                   headers: [
                     { key: "Cache-Control", value: "public, max-age=300, must-revalidate" },
                     { key: "Access-Control-Allow-Origin", value: "*" }
                   ]
                 }
+              ],
+              rewrites: [
+                {
+                  source: "/versions/(.*)",
+                  destination: "/versions/$1"
+                }
               ]
-            }' > vercel.json
+            }' > "${WORKTREE}/vercel.json"
           fi
 
-          git add -A
-          git commit -m "$VERSION" || echo "No changes for $VERSION"
-          git push origin builds
+          PREV_LOCK_HASH=""
+          ANY_COMMITTED=false
+          semver_regex='^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
 
-      - name: Create GitHub release
-        if: env.IS_STABLE == 'true'
-        uses: softprops/action-gh-release@v3
-        with:
-          tag_name: ${{ env.VERSION }}
-          name: ${{ env.VERSION }}
-          body: |
-            ## Severitium ${{ env.VERSION }}
+          for COMMIT in $(echo "$COMMITS_JSON" | jq -r '.[]'); do
+            echo "=== Building commit ${COMMIT} ==="
+            git checkout --force "$COMMIT"
+            rm -rf dist
 
-            Stable release built automatically.
+            VERSION=$(jq -r '.version // empty' package.json)
+            if [ -z "$VERSION" ]; then
+              echo "Version not found in package.json for ${COMMIT}"
+              exit 1
+            fi
 
-            **Download:**
-            - [severitium.user.js](https://statically.io/gh/OrakomoRi/Severitium@${{ env.COMMIT_HASH }}/release/severitium.user.js)
-            - [severitium.client.js](https://github.com/OrakomoRi/Severitium/releases/download/${{ env.VERSION }}/severitium.client.js)
-            - [loader.min.js](https://severitium-builds-server.onrender.com/loader.min.js)
-            - [script.release.min.js](https://severitium-builds-server.onrender.com/versions/${{ env.STABLE_BASE }}/${{ env.VERSION }}/script.release.min.js)
-            - [style.release.min.css](https://severitium-builds-server.onrender.com/versions/${{ env.STABLE_BASE }}/${{ env.VERSION }}/style.release.min.css)
-          files: |
-            /tmp/build-artifacts/severitium.client.js
+            if [[ "$VERSION" =~ $semver_regex ]]; then
+              IS_STABLE=true
+            else
+              IS_STABLE=false
+            fi
+
+            STABLE_BASE=$(echo "$VERSION" | grep -oE '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)' || true)
+            if [ -z "$STABLE_BASE" ]; then
+              echo "STABLE_BASE is empty, VERSION=${VERSION} is not a valid semver"
+              exit 1
+            fi
+
+            LOCK_HASH=""
+            if [ -f package-lock.json ]; then
+              LOCK_HASH=$(sha256sum package-lock.json | awk '{print $1}')
+            fi
+
+            if [ -z "$PREV_LOCK_HASH" ] || [ "$LOCK_HASH" != "$PREV_LOCK_HASH" ] || [ ! -d node_modules ]; then
+              if [ -f package-lock.json ]; then
+                npm ci
+              else
+                npm install
+              fi
+              PREV_LOCK_HASH="$LOCK_HASH"
+            fi
+
+            VERSION_DIR="${ARTIFACTS_ROOT}/${VERSION}"
+            rm -rf "$VERSION_DIR"
+            mkdir -p "$VERSION_DIR"
+
+            npx rollup -c
+            cp dist/loader.min.js "${VERSION_DIR}/loader.min.js"
+            cp dist/script.release.min.js "${VERSION_DIR}/script.release.min.js"
+
+            OUTPUT_DIR="$VERSION_DIR" node scripts/build-css/build-css.cjs
+            OUTPUT_DIR="$VERSION_DIR" VERSION="$VERSION" node scripts/build-variables/build-variables.cjs
+            OUTPUT_DIR="$VERSION_DIR" node scripts/build-icons/build-icons.cjs
+
+            CLIENT_JS=""
+            if [ -f release/severitium.client.js ]; then
+              cp release/severitium.client.js "${VERSION_DIR}/severitium.client.js"
+              CLIENT_JS="${VERSION_DIR}/severitium.client.js"
+            fi
+
+            COMMIT_DATE=$(git log -1 --format=%ad --date=short "$COMMIT")
+            COMMIT_MESSAGE=$(git log -1 --format=%B "$COMMIT" | sed '/^[[:space:]]*-/,$d' | tr '\n' ' ' | sed 's/  */ /g' | sed 's/^ *//;s/ *$//')
+
+            TARGET_DIR="${WORKTREE}/versions/${STABLE_BASE}/${VERSION}"
+            mkdir -p "$TARGET_DIR"
+
+            cp "${VERSION_DIR}/loader.min.js" "${WORKTREE}/loader.min.js"
+            cp "${VERSION_DIR}/script.release.min.js" "${TARGET_DIR}/script.release.min.js"
+            cp "${VERSION_DIR}/style.release.min.css" "${TARGET_DIR}/style.release.min.css"
+            [ -f "${VERSION_DIR}/variables.css" ]     && cp "${VERSION_DIR}/variables.css"     "${TARGET_DIR}/variables.css"
+            [ -f "${VERSION_DIR}/variables.min.css" ] && cp "${VERSION_DIR}/variables.min.css" "${TARGET_DIR}/variables.min.css"
+            [ -f "${VERSION_DIR}/variables.json" ]    && cp "${VERSION_DIR}/variables.json"    "${TARGET_DIR}/variables.json"
+            [ -f "${VERSION_DIR}/icons.release.css" ]     && cp "${VERSION_DIR}/icons.release.css"     "${TARGET_DIR}/icons.release.css"
+            [ -f "${VERSION_DIR}/icons.release.min.css" ] && cp "${VERSION_DIR}/icons.release.min.css" "${TARGET_DIR}/icons.release.min.css"
+
+            jq \
+              --arg version "$VERSION" \
+              --arg date    "$COMMIT_DATE" \
+              --arg comment "$COMMIT_MESSAGE" \
+              --arg hash    "$COMMIT" \
+              '.versions |= (
+                if any(.[]; .version == $version) then
+                  map(if .version == $version then {"version":$version,"date":$date,"comment":$comment,"hash":$hash} else . end)
+                else
+                  . + [{"version":$version,"date":$date,"comment":$comment,"hash":$hash}]
+                end
+              )' \
+              "${WORKTREE}/versions.json" > "${WORKTREE}/versions_tmp.json" && mv "${WORKTREE}/versions_tmp.json" "${WORKTREE}/versions.json"
+
+            if [ "$IS_STABLE" = "true" ]; then
+              jq \
+                --arg version "$VERSION" \
+                --arg date    "$COMMIT_DATE" \
+                --arg hash    "$COMMIT" \
+                '.versions |= (
+                  if any(.[]; .version == $version) then
+                    map(if .version == $version then {"version":$version,"date":$date,"hash":$hash} else . end)
+                  else
+                    . + [{"version":$version,"date":$date,"hash":$hash}]
+                  end
+                )' \
+                "${WORKTREE}/stable.json" > "${WORKTREE}/stable_tmp.json" && mv "${WORKTREE}/stable_tmp.json" "${WORKTREE}/stable.json"
+
+              jq -n -c \
+                --arg version "$VERSION" \
+                --arg stable_base "$STABLE_BASE" \
+                --arg hash "$COMMIT" \
+                --arg client_js "$CLIENT_JS" \
+                '{version:$version,stable_base:$stable_base,hash:$hash,client_js:$client_js}' >> "$RELEASES_LIST"
+            fi
+
+            git -C "$WORKTREE" add -A
+            if ! git -C "$WORKTREE" diff --cached --quiet; then
+              git -C "$WORKTREE" commit -m "$VERSION"
+              ANY_COMMITTED=true
+            else
+              echo "No artifact changes for ${VERSION}"
+            fi
+          done
+
+          if [ "$ANY_COMMITTED" = "true" ]; then
+            git -C "$WORKTREE" push origin builds
+          fi
+
+          BUILDS_SHA=$(git -C "$WORKTREE" rev-parse HEAD)
+          echo "builds_sha=$BUILDS_SHA" >> "$GITHUB_OUTPUT"
+          echo "pushed=$ANY_COMMITTED" >> "$GITHUB_OUTPUT"
+
+      - name: Create GitHub releases
+        if: steps.publish.outputs.pushed == 'true'
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          RELEASES_LIST="/tmp/stable-releases.jsonl"
+          [ -s "$RELEASES_LIST" ] || exit 0
+
+          while IFS= read -r row; do
+            [ -n "$row" ] || continue
+            VERSION=$(echo "$row" | jq -r '.version')
+            STABLE_BASE=$(echo "$row" | jq -r '.stable_base')
+            COMMIT_HASH=$(echo "$row" | jq -r '.hash')
+            CLIENT_JS=$(echo "$row" | jq -r '.client_js')
+
+            NOTES=$(printf '%s\n' \
+              "## Severitium ${VERSION}" \
+              "" \
+              "Stable release built automatically." \
+              "" \
+              "**Download:**" \
+              "- [severitium.user.js](https://statically.io/gh/${{ github.repository }}@${COMMIT_HASH}/release/severitium.user.js)" \
+              "- [severitium.client.js](https://github.com/${{ github.repository }}/releases/download/${VERSION}/severitium.client.js)" \
+              "- [loader.min.js](https://severitium-builds.vercel.app/loader.min.js)" \
+              "- [script.release.min.js](https://severitium-builds.vercel.app/versions/${STABLE_BASE}/${VERSION}/script.release.min.js)" \
+              "- [style.release.min.css](https://severitium-builds.vercel.app/versions/${STABLE_BASE}/${VERSION}/style.release.min.css)")
+
+            if gh release view "$VERSION" >/dev/null 2>&1; then
+              gh release edit "$VERSION" --title "$VERSION" --notes "$NOTES"
+              if [ -n "$CLIENT_JS" ] && [ -f "$CLIENT_JS" ]; then
+                gh release upload "$VERSION" "$CLIENT_JS" --clobber
+              fi
+            else
+              if [ -n "$CLIENT_JS" ] && [ -f "$CLIENT_JS" ]; then
+                gh release create "$VERSION" "$CLIENT_JS" --title "$VERSION" --notes "$NOTES" --target "$COMMIT_HASH"
+              else
+                gh release create "$VERSION" --title "$VERSION" --notes "$NOTES" --target "$COMMIT_HASH"
+              fi
+            fi
+          done < "$RELEASES_LIST"
 
   cleanup:
     needs: build-and-release
-    if: always() && needs.build-and-release.result == 'success'
+    if: always() && needs.build-and-release.result == 'success' && needs.build-and-release.outputs.pushed == 'true' && inputs.skip_cleanup != true
     runs-on: ubuntu-latest
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_SCOPE: ${{ secrets.VERCEL_SCOPE }}
+      VERCEL_PROJECT: severitium-builds
+      BUILDS_SHA: ${{ needs.build-and-release.outputs.builds_sha }}
+      KEEP_READY: ${{ inputs.keep_ready || '2' }}
+      KEEP_NEW_SECONDS: ${{ inputs.keep_new_seconds || '180' }}
+      DELETE_FAILED: ${{ inputs.delete_failed == false && 'false' || 'true' }}
+      WAIT_TIMEOUT_SECONDS: 180
+      POLL_INTERVAL_SECONDS: 5
     steps:
-      - name: Clean up old Vercel deployments
+      - name: Wait for latest builds deployment & clean up old ones
         continue-on-error: true
-        run: npx vercel remove severitium-builds --safe --yes --token "$VERCEL_TOKEN" --scope "$VERCEL_SCOPE"
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-          VERCEL_SCOPE: ${{ secrets.VERCEL_SCOPE }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "${VERCEL_TOKEN:-}" ] || [ -z "${BUILDS_SHA:-}" ]; then
+            echo "Missing VERCEL_TOKEN or BUILDS_SHA, skipping cleanup"
+            exit 0
+          fi
+
+          SCOPE_QS=""
+          if [ -n "${VERCEL_SCOPE:-}" ]; then
+            if [[ "$VERCEL_SCOPE" == team_* ]]; then
+              SCOPE_QS="&teamId=${VERCEL_SCOPE}"
+            else
+              TEAM_JSON=$(curl -fsS -H "Authorization: Bearer ${VERCEL_TOKEN}" \
+                "https://api.vercel.com/v2/teams?slug=${VERCEL_SCOPE}" || echo "{}")
+              TEAM_ID=$(echo "$TEAM_JSON" | jq -r '.teams[0].id // empty')
+              [ -n "$TEAM_ID" ] && SCOPE_QS="&teamId=${TEAM_ID}"
+            fi
+          fi
+
+          PROJECT_ID=$(curl -fsS -H "Authorization: Bearer ${VERCEL_TOKEN}" \
+            "https://api.vercel.com/v9/projects/${VERCEL_PROJECT}?_=1${SCOPE_QS}" | jq -r '.id // empty')
+          if [ -z "$PROJECT_ID" ]; then
+            echo "Project ${VERCEL_PROJECT} not found, skipping cleanup"
+            exit 0
+          fi
+
+          echo "Waiting for Vercel deployment of builds@${BUILDS_SHA}"
+          DEADLINE=$(( $(date +%s) + WAIT_TIMEOUT_SECONDS ))
+          CURRENT_UID=""
+          CURRENT_CREATED=""
+          DEPLOYMENTS="{}"
+
+          while [ "$(date +%s)" -lt "$DEADLINE" ]; do
+            DEPLOYMENTS=$(curl -fsS -H "Authorization: Bearer ${VERCEL_TOKEN}" \
+              "https://api.vercel.com/v6/deployments?projectId=${PROJECT_ID}&limit=50${SCOPE_QS}")
+
+            MATCH=$(echo "$DEPLOYMENTS" | jq -c --arg sha "$BUILDS_SHA" \
+              '[.deployments[] | select(.meta.githubCommitSha == $sha)] | sort_by(.createdAt) | last // empty')
+
+            if [ -n "$MATCH" ]; then
+              STATE=$(echo "$MATCH" | jq -r '.readyState // .state')
+              UID_FOUND=$(echo "$MATCH" | jq -r '.uid')
+              echo "Deployment ${UID_FOUND} state: ${STATE}"
+              if [ "$STATE" = "READY" ]; then
+                CURRENT_UID="$UID_FOUND"
+                CURRENT_CREATED=$(echo "$MATCH" | jq -r '.createdAt')
+                break
+              elif [ "$STATE" = "ERROR" ] || [ "$STATE" = "CANCELED" ]; then
+                echo "Latest deployment ended with ${STATE}, aborting cleanup"
+                exit 0
+              fi
+            else
+              echo "Deployment for ${BUILDS_SHA} not visible yet..."
+            fi
+
+            sleep "$POLL_INTERVAL_SECONDS"
+          done
+
+          if [ -z "$CURRENT_UID" ]; then
+            echo "Timed out waiting for READY; skipping cleanup to stay safe"
+            exit 0
+          fi
+
+          NOW_MS=$(( $(date +%s) * 1000 ))
+          MIN_AGE_MS=$(( KEEP_NEW_SECONDS * 1000 ))
+          KEEP_OLDER_READY=$(( KEEP_READY > 1 ? KEEP_READY - 1 : 0 ))
+
+          TO_DELETE=$(echo "$DEPLOYMENTS" | jq -r \
+            --arg current "$CURRENT_UID" \
+            --argjson currentCreated "$CURRENT_CREATED" \
+            --argjson nowMs "$NOW_MS" \
+            --argjson minAgeMs "$MIN_AGE_MS" \
+            --argjson keepOlderReady "$KEEP_OLDER_READY" \
+            --arg deleteFailed "$DELETE_FAILED" '
+            .deployments
+            | map(select((.readyState // .state) as $s | ($s == "BUILDING" or $s == "QUEUED" or $s == "INITIALIZING") | not))
+            | map(select(.uid != $current and .createdAt < $currentCreated and ($nowMs - .createdAt) > $minAgeMs))
+            | (
+                ([.[] | select((.readyState // .state) == "READY")] | sort_by(.createdAt) | reverse | .[$keepOlderReady:])
+                + (if $deleteFailed == "true" then [.[] | select((.readyState // .state) == "ERROR" or (.readyState // .state) == "CANCELED")] else [] end)
+              )
+            | unique_by(.uid)
+            | .[].uid
+          ')
+
+          if [ -z "$TO_DELETE" ]; then
+            echo "Nothing to clean up (keeping current ${CURRENT_UID} + up to ${KEEP_OLDER_READY} older READY deployments)"
+            exit 0
+          fi
+
+          for uid in $TO_DELETE; do
+            echo "Deleting old deployment: ${uid}"
+            curl -fsS -X DELETE -H "Authorization: Bearer ${VERCEL_TOKEN}" \
+              "https://api.vercel.com/v13/deployments/${uid}?_=1${SCOPE_QS}" >/dev/null || true
+          done
