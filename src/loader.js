@@ -3,6 +3,7 @@ import './libs/loader/**/*.js';
 
 // Core modules
 import { Bridge } from './core/Bridge.js';
+import { DevHotReload } from './core/DevHotReload.js';
 import { Logger } from './core/Logger.js';
 import { ResourceLoader } from './core/ResourceLoader.js';
 import { SeveritiumInjector } from './core/SeveritiumInjector.js';
@@ -23,7 +24,12 @@ import { CONFIG } from './config/config.js';
 		logger.enableLogging();
 	});
 
+	if (CONFIG.DEVELOPMENT_SOURCE) {
+		logger.enableLogging();
+	}
+
 	const currentSeason = _getPeriod();
+	let hotReload = null;
 
 	try {
 		const resourceLoader = new ResourceLoader(CONFIG.SCRIPT_VERSION, currentSeason, logger);
@@ -48,12 +54,17 @@ import { CONFIG } from './config/config.js';
 			logger.log('No valid images to apply', 'warn');
 		}
 
+		if (CONFIG.HOT_RELOAD_ENABLED) {
+			hotReload = new DevHotReload(CONFIG.DEVELOPMENT_SOURCE, severitium, injector, logger);
+			hotReload.start();
+		}
+
 		logger.log('Severitium initialized successfully', 'success');
 	} catch (error) {
 		logger.log(`Fatal error: ${error}`, 'error');
 	}
 
-	if (CONFIG.UPDATE_CHECK_ENABLED) {
+	if (CONFIG.UPDATE_CHECK_ENABLED && !CONFIG.DEVELOPMENT_SOURCE) {
 		const updateChecker = new UpdateChecker(logger);
 		updateChecker.check().catch(err =>
 			logger.log(`Update check failed: ${err}`, 'warn')
@@ -61,7 +72,12 @@ import { CONFIG } from './config/config.js';
 	}
 
 	window.Severitium = {
+		hotReload,
 		reloadResources: async () => {
+			if (CONFIG.DEVELOPMENT_SOURCE) {
+				location.reload();
+				return;
+			}
 			await Bridge.setValue('SeveritiumVersion', '');
 			location.reload();
 		}

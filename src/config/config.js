@@ -5,6 +5,20 @@ export const CONFIG = {
 		return window.__SEVERITIUM__?.version || null;
 	},
 
+	get DEVELOPMENT_SOURCE() {
+		const src = window.__SEVERITIUM__?.source;
+		if (typeof src !== 'string' || !src.trim()) return null;
+		return src.endsWith('/') ? src : `${src}/`;
+	},
+
+	get HOT_RELOAD_ENABLED() {
+		return Boolean(
+			this.DEVELOPMENT_SOURCE &&
+			window.__SEVERITIUM__?.hotReload !== false &&
+			/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//i.test(this.DEVELOPMENT_SOURCE)
+		);
+	},
+
 	getStableBase(version) {
 		return version.match(/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)/)?.[0] ?? version;
 	},

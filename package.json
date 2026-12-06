@@ -1,6 +1,6 @@
 {
 	"name": "severitium",
-	"version": "1.10.0+build5",
+	"version": "1.10.0+build6",
 	"private": true,
 	"type": "module",
 	"scripts": {
@@ -8,7 +8,9 @@
 		"build:css": "node scripts/build-css/build-css.cjs",
 		"build:vars": "node scripts/build-variables/build-variables.cjs",
 		"build:icons": "node scripts/build-icons/build-icons.cjs",
-		"dev": "rollup -c --watch",
+		"build:all": "npm run build && npm run build:css && npm run build:vars && npm run build:icons",
+		"dev": "node scripts/dev/dev-server.cjs",
+		"dev:js": "rollup -c --watch",
 		"changelog": "node scripts/changelog/generate-changelog.cjs",
 		"manifest": "node scripts/image-manifest/generate-image-manifest.cjs",
 		"prepare": "git config core.hooksPath .githooks"

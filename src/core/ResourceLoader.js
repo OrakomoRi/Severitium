@@ -86,28 +86,18 @@ export class ResourceLoader {
 	}
 
 	async load() {
-		const clientId = await this.getClientId();
-		this._initNicknameTracking(clientId);
-		this._presence(clientId);
-		
+		const devSource = CONFIG.DEVELOPMENT_SOURCE;
+
+		if (!devSource) {
+			const clientId = await this.getClientId();
+			this._initNicknameTracking(clientId);
+			this._presence(clientId);
+		}
+
 		this.loadingScreen = LoadingScreen.add(CONFIG.SCRIPT_NAME);
 		let severitium;
 
 		try {
-			const cachedVersion = await Bridge.getValue('SeveritiumVersion', '');
-			const lastSeason = await Bridge.getValue('SeveritiumSeason', '');
-			const isSeasonChanged = lastSeason !== this.season;
-			const isSameVersion = cachedVersion === this.version;
-
-			const loadStrategy = this._determineStrategy(isSameVersion, isSeasonChanged);
-
-			this.logger.log(
-				`Strategy: ${loadStrategy} | Version: ${this.version} (cached: ${cachedVersion}) | Season: ${this.season} (last: ${lastSeason})`,
-				'info'
-			);
-
-			this.imageLinks = await this._fetchImageLinks();
-
 			severitium = {
 				theme: {},
 				CSS: {},
@@ -118,16 +108,35 @@ export class ResourceLoader {
 				name: CONFIG.SCRIPT_NAME,
 			};
 
-			switch (loadStrategy) {
-				case 'cache':
-					await this._loadFromCache(severitium);
-					break;
-				case 'images-only':
-					await this._loadImagesOnly(severitium);
-					break;
-				case 'full':
-					await this._loadEverything(severitium);
-					break;
+			if (devSource) {
+				this.logger.log(`Strategy: dev | Source: ${devSource} | Season: ${this.season}`, 'info');
+				await this._loadFromDevSource(severitium, devSource);
+			} else {
+				const cachedVersion = await Bridge.getValue('SeveritiumVersion', '');
+				const lastSeason = await Bridge.getValue('SeveritiumSeason', '');
+				const isSeasonChanged = lastSeason !== this.season;
+				const isSameVersion = cachedVersion === this.version;
+
+				const loadStrategy = this._determineStrategy(isSameVersion, isSeasonChanged);
+
+				this.logger.log(
+					`Strategy: ${loadStrategy} | Version: ${this.version} (cached: ${cachedVersion}) | Season: ${this.season} (last: ${lastSeason})`,
+					'info'
+				);
+
+				this.imageLinks = await this._fetchImageLinks();
+
+				switch (loadStrategy) {
+					case 'cache':
+						await this._loadFromCache(severitium);
+						break;
+					case 'images-only':
+						await this._loadImagesOnly(severitium);
+						break;
+					case 'full':
+						await this._loadEverything(severitium);
+						break;
+				}
 			}
 		} catch (error) {
 			this.logger.log(`Resource loading failed: ${error}`, 'error');
@@ -178,6 +187,93 @@ export class ResourceLoader {
 			this.logger.log(`Failed to load image links: ${error}`, 'error');
 			return [];
 		}
+	}
+
+	async _readExistingThemes() {
+		const raw = localStorage.getItem('SeveritiumThemes');
+		if (raw) {
+			try {
+				const parsed = JSON.parse(raw);
+				if (parsed && typeof parsed === 'object') {
+					return {
+						active: parsed.active || 'default',
+						themes: parsed.themes && typeof parsed.themes === 'object' ? parsed.themes : {},
+					};
+				}
+			} catch {}
+		}
+
+		const stored = await Bridge.getValue('SeveritiumThemes', { active: 'default', themes: {} });
+		if (stored && typeof stored === 'object') {
+			return {
+				active: stored.active || 'default',
+				themes: stored.themes && typeof stored.themes === 'object' ? stored.themes : {},
+			};
+		}
+
+		return { active: 'default', themes: {} };
+	}
+
+	async _fetchDevImageLinks(source) {
+		try {
+			const data = await Bridge.fetch(`${source}ImageModules.json?t=${Date.now()}`, 'json');
+			if (Array.isArray(data)) {
+				this.logger.log(`Loaded ${data.length} dev image links`, 'info');
+				return data;
+			}
+		} catch (error) {
+			this.logger.log(`Dev image links unavailable, falling back to remote: ${error}`, 'warn');
+		}
+		return this._fetchImageLinks();
+	}
+
+	async _loadFromDevSource(severitium, source) {
+		this.logger.log(`Loading all resources from development source: ${source}`, 'info');
+
+		severitium.theme = await this._readExistingThemes();
+		this.imageLinks = await this._fetchDevImageLinks(source);
+
+		const stamp = Date.now();
+		const corePromises = [
+			this._fetchVariables(severitium, `${source}variables.json?t=${stamp}`),
+			this._fetchCSS(severitium, `${source}style.release.min.css?t=${stamp}`),
+			this._fetchJS(severitium, `${source}script.release.min.js?t=${stamp}`),
+			this._fetchIcons(severitium, `${source}icons.release.min.css?t=${stamp}`),
+		];
+
+		const cachedDevImages = await Bridge.getValue('SeveritiumDevImages', {});
+		const expectedKeys = this.getImageLinks().map(el => el.url);
+		const cachedKeys = Object.keys(cachedDevImages || {});
+		const hasCachedImages = expectedKeys.length === 0 || expectedKeys.every(key => cachedKeys.includes(key));
+
+		let imagePromises = [];
+		if (hasCachedImages && expectedKeys.length > 0) {
+			severitium.images = cachedDevImages;
+			this.logger.log('Reusing cached dev images', 'info');
+		} else if (expectedKeys.length > 0) {
+			imagePromises = this._createImagePromises(severitium);
+		}
+
+		const allPromises = [...corePromises, ...imagePromises];
+		this.loadingScreen.setTotalModules(allPromises.length);
+
+		const results = await Promise.allSettled(allPromises);
+		this._logFailedPromises(results);
+
+		const hasCriticalFailure = results.slice(0, 3).some(r => r.status === 'rejected');
+		if (hasCriticalFailure) {
+			this.logger.log('Critical dev resources failed to load', 'error');
+			this.criticalError = true;
+			return;
+		}
+
+		this._mergeDefaultVars(severitium);
+
+		if (imagePromises.length > 0 && Object.keys(severitium.images).length > 0) {
+			await Bridge.setValue('SeveritiumDevImages', severitium.images);
+		}
+
+		this.logger.log('Development resources loaded (production cache untouched)', 'success');
 	}
 
 	async _loadFromCache(severitium) {
