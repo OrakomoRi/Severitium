@@ -1,6 +1,6 @@
 {
 	"name": "severitium",
-	"version": "1.10.0+build19",
+	"version": "1.10.0+build20",
 	"private": true,
 	"type": "module",
 	"scripts": {
@@ -13,7 +13,11 @@
 		"dev:js": "rollup -c --watch",
 		"changelog": "node scripts/changelog/generate-changelog.cjs",
 		"manifest": "node scripts/image-manifest/generate-image-manifest.cjs",
-		"prepare": "git config core.hooksPath .githooks"
+		"prepare": "git config core.hooksPath .githooks",
+		"test": "node tests/run.js contracts",
+		"test:contracts": "node tests/run.js contracts",
+		"test:bench": "node tests/run.js bench",
+		"test:compare": "node tests/run.js bench --refs=HEAD~1,worktree"
 	},
 	"devDependencies": {
 		"@rollup/plugin-replace": "^6.0.3",
