@@ -147,33 +147,95 @@
 	background-color: var(--severitium-light-transparent-background3);
 }
 
-/* Group button old icon */
+/* Group button icons container (2-slot layout) */
 
-.UserInfoContainerStyle-userTitleContainer > div > [class*='user'i][class*='group'i] > div,
-.BreadcrumbsComponentStyle-headerContainer > div > div > [class*='user'i][class*='group'i] > div {
-	/* display: none; */
-	width: 1.5em;
+.UserInfoContainerStyle-userTitleContainer > div > .UserGroupTitleButtonComponentStyle-commonUserIconsBlockGroup,
+.BreadcrumbsComponentStyle-headerContainer > div > div > .UserGroupTitleButtonComponentStyle-commonUserIconsBlockGroup {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: .25em;
+	gap: round(nearest, .25em, 1px);
+	width: auto;
 	height: 1.5em;
+	height: round(nearest, 1.5em, 1px);
 }
 
-/* Group button new icon */
+/* Group button silhouettes */
 
-/* .UserInfoContainerStyle-userTitleContainer > div > [class*='user'i][class*='group'i],
-.BreadcrumbsComponentStyle-headerContainer > div > div > [class*='user'i][class*='group'i] {
-	width: 1.5em;
-	height: 1.5em;
+.UserInfoContainerStyle-userTitleContainer > div > .UserGroupTitleButtonComponentStyle-commonUserIconsBlockGroup > div,
+.BreadcrumbsComponentStyle-headerContainer > div > div > .UserGroupTitleButtonComponentStyle-commonUserIconsBlockGroup > div {
 	position: relative;
-	-webkit-mask-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 12c6.627 0 12 5.373 12 12H0c0-6.627 5.373-12 12-12m0-12a5.25 5.25 0 1 1 0 10.5A5.25 5.25 0 0 1 12 0"/></svg>');
-			mask-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 12c6.627 0 12 5.373 12 12H0c0-6.627 5.373-12 12-12m0-12a5.25 5.25 0 1 1 0 10.5A5.25 5.25 0 0 1 12 0"/></svg>');
+	top: auto;
+	right: auto;
+	bottom: auto;
+	left: auto;
+	width: 1.5em;
+	width: round(nearest, 1.5em, 1px);
+	height: 1.5em;
+	height: round(nearest, 1.5em, 1px);
+	-webkit-mask-image: var(--severitium-game-icons-user-icon);
+			mask-image: var(--severitium-game-icons-user-icon);
 	-webkit-mask-size: contain;
 			mask-size: contain;
 	-webkit-mask-position: center;
 			mask-position: center;
 	-webkit-mask-repeat: no-repeat;
 			mask-repeat: no-repeat;
-	background-image: none;
+	background-color: var(--sv-group-slot-color, var(--sv-group-offline-color, var(--severitium-light-gray-color)));
+	transition: background-color .2s ease;
+}
+
+/* Group button silhouettes on button hover */
+
+.UserInfoContainerStyle-userTitleContainer > div:has(> .UserGroupTitleButtonComponentStyle-commonUserIconsBlockGroup):hover > .UserGroupTitleButtonComponentStyle-commonUserIconsBlockGroup > div,
+.BreadcrumbsComponentStyle-headerContainer > div > div:has(> .UserGroupTitleButtonComponentStyle-commonUserIconsBlockGroup):hover > .UserGroupTitleButtonComponentStyle-commonUserIconsBlockGroup > div {
+	background-color: var(--sv-group-slot-color, var(--sv-group-offline-hover-color, var(--severitium-white-color)));
+}
+
+/* Fallback for 3- or 4-slot group icon container */
+
+.UserInfoContainerStyle-userTitleContainer > div > .UserGroupTitleButtonComponentStyle-commonBlockGroup > div > img,
+.BreadcrumbsComponentStyle-headerContainer > div > div > .UserGroupTitleButtonComponentStyle-commonBlockGroup > div > img {
+	display: none;
+}
+
+.UserInfoContainerStyle-userTitleContainer > div > .UserGroupTitleButtonComponentStyle-commonBlockGroup > div,
+.BreadcrumbsComponentStyle-headerContainer > div > div > .UserGroupTitleButtonComponentStyle-commonBlockGroup > div {
+	width: .6em;
+	height: .6em;
+	position: absolute;
+	-webkit-mask-image: var(--severitium-general-decorative-filled-circle-icon);
+			mask-image: var(--severitium-general-decorative-filled-circle-icon);
+	-webkit-mask-size: contain;
+			mask-size: contain;
+	-webkit-mask-position: center;
+			mask-position: center;
+	-webkit-mask-repeat: no-repeat;
+			mask-repeat: no-repeat;
 	background-color: var(--severitium-light-gray-color);
-} */
+	transition: background-color .2s ease;
+}
+
+.UserInfoContainerStyle-userTitleContainer > div:has(> .UserGroupTitleButtonComponentStyle-commonBlockGroup):hover > .UserGroupTitleButtonComponentStyle-commonBlockGroup > div:has(> img[src*='offline'i]),
+.BreadcrumbsComponentStyle-headerContainer > div > div:has(> .UserGroupTitleButtonComponentStyle-commonBlockGroup):hover > .UserGroupTitleButtonComponentStyle-commonBlockGroup > div:has(> img[src*='offline'i]) {
+	background-color: var(--severitium-white-color);
+}
+
+.UserInfoContainerStyle-userTitleContainer > div > .UserGroupTitleButtonComponentStyle-commonBlockGroup > div:has(> img[src*='lead'i]),
+.BreadcrumbsComponentStyle-headerContainer > div > div > .UserGroupTitleButtonComponentStyle-commonBlockGroup > div:has(> img[src*='lead'i]) {
+	background-color: var(--severitium-main-color);
+}
+
+.UserInfoContainerStyle-userTitleContainer > div > .UserGroupTitleButtonComponentStyle-commonBlockGroup > div:has(> img[src*='ready'i]),
+.BreadcrumbsComponentStyle-headerContainer > div > div > .UserGroupTitleButtonComponentStyle-commonBlockGroup > div:has(> img[src*='ready'i]) {
+	background-color: var(--severitium-green-color);
+}
+
+.UserInfoContainerStyle-userTitleContainer > div > .UserGroupTitleButtonComponentStyle-commonBlockGroup > div:has(> img[src*='inbattle'i]),
+.BreadcrumbsComponentStyle-headerContainer > div > div > .UserGroupTitleButtonComponentStyle-commonBlockGroup > div:has(> img[src*='inbattle'i]) {
+	background-color: var(--severitium-light-blue-color);
+}
 
 /* Rank button */
 

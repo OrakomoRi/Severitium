@@ -56,25 +56,40 @@
 	background-color: var(--severitium-main-color);
 }
 
+/* In-battle icon of group leader (3-/4-slot fallback) */
+
+body:has(.UserInfoContainerStyle-userTitleContainer .UserGroupTitleButtonComponentStyle-commonBlockGroup > div:nth-of-type(1) > img[src*='inbattle'i]) .InvitationWindowsComponentStyle-commonItem > div:nth-of-type(1) > div:nth-of-type(1) > div,
+body:has(.BreadcrumbsComponentStyle-headerContainer .UserGroupTitleButtonComponentStyle-commonBlockGroup > div:nth-of-type(1) > img[src*='inbattle'i]) .InvitationWindowsComponentStyle-commonItem > div:nth-of-type(1) > div:nth-of-type(1) > div {
+	background-color: var(--severitium-light-blue-color);
+}
+
 /* Icon of common player */
 
 .InvitationWindowsComponentStyle-commonItem > div:nth-of-type(n+2) > div:nth-of-type(1) > div {
 	-webkit-mask-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 30"><circle cx="15" cy="15" r="8" fill="white"/><circle cx="15" cy="15" r="11.5" stroke="white" stroke-opacity="0.25" stroke-width="7"/></svg>');
 			mask-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 30"><circle cx="15" cy="15" r="8" fill="white"/><circle cx="15" cy="15" r="11.5" stroke="white" stroke-opacity="0.25" stroke-width="7"/></svg>');
+	background-color: var(--severitium-light-gray-color);
 }
 
-/* Offline icon of common player (2 place in group) */
+/* Offline icon of common player (2 place in group, 3-/4-slot fallback) */
 
 body:has(.UserInfoContainerStyle-userTitleContainer .UserGroupTitleButtonComponentStyle-commonBlockGroup > div:nth-of-type(2) > img[src*='offline'i]) .InvitationWindowsComponentStyle-commonItem > div:nth-of-type(2) > div:nth-of-type(1) > div,
 body:has(.BreadcrumbsComponentStyle-headerContainer .UserGroupTitleButtonComponentStyle-commonBlockGroup > div:nth-of-type(2) > img[src*='offline'i]) .InvitationWindowsComponentStyle-commonItem > div:nth-of-type(2) > div:nth-of-type(1) > div {
 	background-color: var(--severitium-light-gray-color);
 }
 
-/* Online icon of common player (2 place in group) */
+/* Online icon of common player (2 place in group, 3-/4-slot fallback) */
 
 body:has(.UserInfoContainerStyle-userTitleContainer .UserGroupTitleButtonComponentStyle-commonBlockGroup > div:nth-of-type(2) > img[src*='ready'i]) .InvitationWindowsComponentStyle-commonItem > div:nth-of-type(2) > div:nth-of-type(1) > div,
 body:has(.BreadcrumbsComponentStyle-headerContainer .UserGroupTitleButtonComponentStyle-commonBlockGroup > div:nth-of-type(2) > img[src*='ready'i]) .InvitationWindowsComponentStyle-commonItem > div:nth-of-type(2) > div:nth-of-type(1) > div {
 	background-color: var(--severitium-green-color);
+}
+
+/* In-battle icon of common player (2 place in group, 3-/4-slot fallback) */
+
+body:has(.UserInfoContainerStyle-userTitleContainer .UserGroupTitleButtonComponentStyle-commonBlockGroup > div:nth-of-type(2) > img[src*='inbattle'i]) .InvitationWindowsComponentStyle-commonItem > div:nth-of-type(2) > div:nth-of-type(1) > div,
+body:has(.BreadcrumbsComponentStyle-headerContainer .UserGroupTitleButtonComponentStyle-commonBlockGroup > div:nth-of-type(2) > img[src*='inbattle'i]) .InvitationWindowsComponentStyle-commonItem > div:nth-of-type(2) > div:nth-of-type(1) > div {
+	background-color: var(--severitium-light-blue-color);
 }
 
 /* Offline icon of common player (3 place in group) */
