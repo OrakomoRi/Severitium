@@ -9,10 +9,13 @@ import { watchElement } from '../MutationHandler/MutationHandler.js';
  */
 export function continuousClearInlineStyle(selector, properties) {
 	function clear(el) {
-		for (const prop of properties) el.style.removeProperty(prop);
-		if (!el.style.length) el.removeAttribute('style');
+		if (!el.hasAttribute('style')) return;
+		for (const prop of properties) {
+			if (el.style.getPropertyValue(prop)) el.style.removeProperty(prop);
+		}
+		if (el.style.length === 0) el.removeAttribute('style');
 	}
-	watchElement(selector, clear, { attributeFilter: ['class', 'style'] });
+	watchElement(selector, clear, { attributeFilter: ['style'] });
 }
 
 /**
@@ -22,7 +25,9 @@ export function continuousClearInlineStyle(selector, properties) {
  * @param {string} selector - CSS selector for target elements
  */
 export function continuousClearAllInlineStyle(selector) {
-	watchElement(selector, el => el.removeAttribute('style'), { attributeFilter: ['class', 'style'] });
+	watchElement(selector, el => {
+		if (el.hasAttribute('style')) el.removeAttribute('style');
+	}, { attributeFilter: ['style'] });
 }
 
 /**
@@ -31,5 +36,5 @@ export function continuousClearAllInlineStyle(selector) {
  * @param {HTMLElement} el - Root element to clear
  */
 export function singleClearAllInlineStyle(el) {
-	el.removeAttribute('style');
+	if (el.hasAttribute('style')) el.removeAttribute('style');
 }

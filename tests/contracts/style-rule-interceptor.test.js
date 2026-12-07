@@ -125,4 +125,68 @@ describe('StyleRuleInterceptor — behavioral contracts', () => {
 			]);
 		});
 	});
+
+	it('resolves simple classes, compound/grouped selectors, and preserves values priority order', async t => {
+		const moduleUrl = suite.requireModule(t, MODULE_PATH);
+		if (!moduleUrl) return;
+
+		await suite.withSandbox(async sandbox => {
+			const res = await sandbox.evaluate(async (mUrl, dUrl) => {
+				const { createRuleWatcher } = await import(mUrl);
+				const { createDynamicStyleSheet } = await import(dUrl);
+
+				createDynamicStyleSheet([
+					'.hash-fast { background-color: rgb(11, 22, 33); }',
+					'.t-wrap > .hash-deep { background-color: rgb(44, 55, 66); }',
+					'.hash-g1, .hash-g2 { background-color: rgb(77, 88, 99); }',
+					'.hash-prio { background-image: radial-gradient(at 50% 0%, rgba(118, 255, 51, 0.4), rgb(118, 255, 51)); }',
+				]);
+
+				const watcher = createRuleWatcher({
+					values: [
+						'50% 0%, rgba(118, 255, 51',
+						'rgb(118, 255, 51)',
+						'rgb(11, 22, 33)',
+						'rgb(44, 55, 66)',
+						'rgb(77, 88, 99)',
+					],
+					properties: ['background-image', 'background-color'],
+				});
+
+				const fastEl = document.createElement('div');
+				fastEl.className = 'other hash-fast';
+
+				const wrap = document.createElement('div');
+				wrap.className = 't-wrap';
+				const deepEl = document.createElement('div');
+				deepEl.className = 'hash-deep';
+				wrap.appendChild(deepEl);
+
+				const detachedDeepEl = document.createElement('div');
+				detachedDeepEl.className = 'hash-deep';
+
+				const groupEl = document.createElement('div');
+				groupEl.className = 'hash-g2';
+
+				const prioEl = document.createElement('div');
+				prioEl.className = 'hash-prio';
+
+				return {
+					fast: watcher.resolveElement(fastEl),
+					deep: watcher.resolveElement(deepEl),
+					detachedDeep: watcher.resolveElement(detachedDeepEl),
+					group: watcher.resolveElement(groupEl),
+					prio: watcher.resolveElement(prioEl),
+				};
+			}, moduleUrl, sandbox.runtimeUrl('dom.js'));
+
+			assert.deepEqual(res, {
+				fast: 'rgb(11, 22, 33)',
+				deep: 'rgb(44, 55, 66)',
+				detachedDeep: '',
+				group: 'rgb(77, 88, 99)',
+				prio: '50% 0%, rgba(118, 255, 51',
+			});
+		});
+	});
 });

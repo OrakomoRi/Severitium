@@ -1,4 +1,5 @@
-﻿let _proxyInstalled = false;
+﻿const _simpleClassRe = /^\.([\w-]+)$/;
+let _proxyInstalled = false;
 const _watchers = new Set();
 
 // Wraps CSSStyleSheet.prototype.insertRule once regardless of how many watchers are created.
@@ -52,8 +53,11 @@ export function createRuleWatcher({
 	properties = ['background', 'background-color'],
 	scope = null,
 }) {
-	// selector -> value: all known selectors and their associated watched value
-	const cache = new Map();
+	const seen = new Set();
+	// Simple single-class rules (.ksc-123 -> value) resolved in O(classList.length)
+	const classCache = new Map();
+	// Compound/complex selectors (selector -> value) resolved via element.matches()
+	const complexCache = new Map();
 	const insertListeners = [];
 
 	function _matchesScope(selector) {
@@ -66,16 +70,32 @@ export function createRuleWatcher({
 	}
 
 	function _process(selector, style) {
-		if (cache.has(selector)) return;
+		if (seen.has(selector)) return;
 
-		const value = values.find(v => properties.some(p => style.getPropertyValue(p).includes(v)));
+		let propValues = null;
+		for (const prop of properties) {
+			const raw = style.getPropertyValue(prop);
+			if (!raw) continue;
+			if (!propValues) propValues = [raw];
+			else propValues.push(raw);
+		}
+		if (!propValues) return;
+
+		const value = values.find(v => propValues.some(raw => raw.includes(v)));
 		if (!value) return;
 
 		// When scope is set: only cache selector if it matches at least one scoped element.
 		// If scope elements aren't in DOM yet, the caller's onInsert handles late arrivals.
 		if (scope && !_matchesScope(selector)) return;
 
-		cache.set(selector, value);
+		seen.add(selector);
+
+		const simpleMatch = selector.match(_simpleClassRe);
+		if (simpleMatch) {
+			classCache.set(simpleMatch[1], value);
+		} else {
+			complexCache.set(selector, value);
+		}
 
 		for (const cb of insertListeners) cb({ value, selector });
 	}
@@ -104,7 +124,14 @@ export function createRuleWatcher({
 		 * @returns {string}
 		 */
 		resolveElement(element) {
-			for (const [selector, value] of cache) {
+			if (classCache.size > 0) {
+				for (const cls of element.classList) {
+					const hit = classCache.get(cls);
+					if (hit !== undefined) return hit;
+				}
+			}
+
+			for (const [selector, value] of complexCache) {
 				try {
 					if (element.matches(selector)) return value;
 				} catch (e) {

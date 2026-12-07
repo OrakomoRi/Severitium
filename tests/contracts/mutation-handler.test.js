@@ -438,4 +438,155 @@ describe('MutationHandler — resource & optimization invariants', () => {
 			assert.equal(retainedCount, 0, `Expected 0 retained detached elements, found ${retainedCount}`);
 		});
 	});
+
+	it('runs onMutation handlers before watchElement on newly added nodes regardless of registration order', async t => {
+		const moduleUrl = suite.requireModule(t, MODULE_PATH);
+		if (!moduleUrl) return;
+
+		await suite.withSandbox(async sandbox => {
+			const res = await sandbox.evaluate(async (mUrl, dUrl) => {
+				const { onMutation, watchElement } = await import(mUrl);
+				const { flushMutationFrame } = await import(dUrl);
+
+				watchElement('.t-early', () => {});
+
+				let observedColorInOnMutation = '';
+				onMutation(mutations => {
+					for (const { addedNodes } of mutations) {
+						for (const node of addedNodes) {
+							if (node.nodeType !== Node.ELEMENT_NODE) continue;
+							if (node.matches('.t-ordered')) {
+								observedColorInOnMutation = node.style.getPropertyValue('color');
+							}
+						}
+					}
+				});
+
+				watchElement('.t-ordered', el => {
+					el.style.removeProperty('color');
+				}, { attributeFilter: ['style'] });
+
+				const target = document.createElement('div');
+				target.className = 't-ordered';
+				target.style.color = 'rgb(12, 34, 56)';
+				document.body.appendChild(target);
+				await flushMutationFrame();
+
+				return {
+					observedColorInOnMutation,
+					colorAfterWatch: target.style.getPropertyValue('color'),
+				};
+			}, moduleUrl, sandbox.runtimeUrl('dom.js'));
+
+			assert.equal(res.observedColorInOnMutation, 'rgb(12, 34, 56)');
+			assert.equal(res.colorAfterWatch, '');
+		});
+	});
+
+	it('does not re-trigger per-element style observers on their own style cleanup', async t => {
+		const moduleUrl = suite.requireModule(t, MODULE_PATH);
+		if (!moduleUrl) return;
+
+		await suite.withSandbox(async sandbox => {
+			const res = await sandbox.evaluate(async (mUrl, dUrl) => {
+				const { watchElement } = await import(mUrl);
+				const { settleFrames } = await import(dUrl);
+
+				let calls = 0;
+				watchElement('.t-qty-self', el => {
+					calls += 1;
+					el.style.removeProperty('color');
+				}, { attributeFilter: ['style'] });
+
+				const el = document.createElement('span');
+				el.className = 't-qty-self';
+				el.style.color = 'red';
+				document.body.appendChild(el);
+				await settleFrames(2);
+				const afterAppear = calls;
+
+				el.style.color = 'blue';
+				await settleFrames(2);
+				const afterReapply = calls;
+
+				return { afterAppear, afterReapply };
+			}, moduleUrl, sandbox.runtimeUrl('dom.js'));
+
+			assert.equal(res.afterAppear, 1);
+			assert.equal(res.afterReapply, 2);
+		});
+	});
+
+	it('does not leak observers for elements added and removed synchronously in the same tick', async t => {
+		const moduleUrl = suite.requireModule(t, MODULE_PATH);
+		if (!moduleUrl) return;
+
+		await suite.withSandbox(async sandbox => {
+			const res = await sandbox.evaluate(async (mUrl, dUrl) => {
+				const { watchElement } = await import(mUrl);
+				const { flushMutationFrame } = await import(dUrl);
+
+				watchElement('.t-transient', el => {
+					el.dataset.seen = '1';
+				}, { attributeFilter: ['style'] });
+
+				const baselineActive = window.__probe.snapshot().activeObservers;
+
+				const el = document.createElement('div');
+				el.className = 't-transient';
+				document.body.appendChild(el);
+				el.remove();
+				await flushMutationFrame();
+
+				return {
+					baselineActive,
+					afterTransient: window.__probe.snapshot().activeObservers,
+					seenAttr: el.dataset.seen || null,
+				};
+			}, moduleUrl, sandbox.runtimeUrl('dom.js'));
+
+			assert.equal(res.afterTransient, res.baselineActive);
+			assert.equal(res.seenAttr, null);
+		});
+	});
+
+	it('skips querySelectorAll on leaf additions and inactive removedNodes', async t => {
+		const moduleUrl = suite.requireModule(t, MODULE_PATH);
+		if (!moduleUrl) return;
+
+		await suite.withSandbox(async sandbox => {
+			const res = await sandbox.evaluate(async (mUrl, dUrl) => {
+				const { watchElement } = await import(mUrl);
+				const { flushMutationFrame } = await import(dUrl);
+
+				for (let i = 0; i < 10; i += 1) {
+					watchElement(`.t-inactive-${i}`, () => {});
+				}
+				watchElement('.t-inactive-style', () => {}, { attributeFilter: ['style'] });
+
+				const root = document.createElement('div');
+				document.body.appendChild(root);
+				await flushMutationFrame();
+
+				window.__probe.reset();
+				const leaves = [];
+				for (let i = 0; i < 50; i += 1) {
+					const leaf = document.createElement('span');
+					leaf.className = 't-leaf';
+					root.appendChild(leaf);
+					leaves.push(leaf);
+				}
+				await flushMutationFrame();
+
+				for (const leaf of leaves) leaf.remove();
+				await flushMutationFrame();
+
+				return {
+					querySelectorAllCalls: window.__probe.snapshot().querySelectorAllCalls,
+				};
+			}, moduleUrl, sandbox.runtimeUrl('dom.js'));
+
+			assert.equal(res.querySelectorAllCalls, 0);
+		});
+	});
 });
