@@ -4,6 +4,7 @@ This is where all the logic and styling for garage or garage-related elements is
 
 ## :file_folder: Modules
 
+- [Customization screen](./CustomizationScreen/README.md)
 - [Description block](./DescriptionBlock/README.md)
 - [Items list](./ItemsList/README.md)
 - [Preview screen](./PreviewScreen/README.md)

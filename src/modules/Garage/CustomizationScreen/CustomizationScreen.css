@@ -1,0 +1,1194 @@
+/* LAYOUT CONTAINER*/
+
+/* Customization screen and all elements inside */
+
+.GarageCommonStyle-positionContentAlteration,
+.GarageCommonStyle-positionContentAlteration * {
+	box-sizing: border-box;
+}
+
+/* Customization screen outer flex container */
+
+.GarageCommonStyle-positionContentAlteration.GarageCommonStyle-subMenu:not(:root) {
+	width: 100%;
+	height: calc(100% - 4em);
+	flex: 1 1 0;
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: row;
+	align-items: stretch;
+	justify-content: flex-start;
+}
+
+/* LEFT SIDEBAR PANEL */
+
+/* Left sidebar panel container */
+
+.GarageCommonStyle-positionContentAlteration > div:first-child:not(:root) {
+	width: 22em;
+	min-width: 22em;
+	max-width: 22em;
+	height: 100%;
+	margin: 0;
+	padding: 1.5em;
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+	justify-content: space-between;
+	gap: 1em;
+	background: none;
+	background-color: var(--severitium-dark-transparent-background1);
+	border-right: .1em solid var(--severitium-gray-color);
+	-webkit-backdrop-filter: blur(.5em);
+	        backdrop-filter: blur(.5em);
+}
+
+/* Sidebar upper preview & description wrapper */
+
+.GarageCommonStyle-positionContentAlteration > div:first-child > div:first-child {
+	width: 100%;
+	min-width: 0;
+	height: auto;
+	flex: 1 1 auto;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+	justify-content: flex-start;
+	gap: 1em;
+	margin: 0;
+	padding: 0;
+}
+
+/* Sidebar preview icon */
+
+.GarageCommonStyle-positionContentAlteration > div:first-child > div:first-child > div.-backgroundImageContain {
+	width: 100%;
+	height: 10em;
+	flex-shrink: 0;
+	margin: 0;
+	filter: none;
+}
+
+/* Unavailable sidebar preview icon */
+
+.GarageCommonStyle-positionContentAlteration > div:first-child > div:first-child > div.-backgroundImageContain[data-unavailable='true'] {
+	background-image: none;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+/* Unavailable sidebar custom question mark */
+
+.GarageCommonStyle-positionContentAlteration > div:first-child > div:first-child > div.-backgroundImageContain[data-unavailable='true']::before {
+	content: '';
+	display: block;
+	width: 6em;
+	height: auto;
+	aspect-ratio: 1 / 1;
+	background-color: var(--severitium-gray-color);
+	-webkit-mask-image: var(--severitium-game-items-unavailable-icon);
+	        mask-image: var(--severitium-game-items-unavailable-icon);
+	-webkit-mask-size: contain;
+	        mask-size: contain;
+	-webkit-mask-position: center;
+	        mask-position: center;
+	-webkit-mask-repeat: no-repeat;
+	        mask-repeat: no-repeat;
+}
+
+/* Sidebar scrollable info container */
+
+.GarageCommonStyle-positionContentAlteration > div:first-child > div:first-child > div.-scrollBarVisible {
+	width: 100%;
+	min-width: 0;
+	flex: 1 1 auto;
+	min-height: 0;
+	margin: 0;
+	padding-right: .25em;
+	overflow: hidden auto;
+}
+
+/* Sidebar selected item title */
+
+.GarageCommonStyle-positionContentAlteration > div:first-child > div:first-child > div.-scrollBarVisible > div:first-child span {
+	font-family: BaseFontBold, FallbackFontBold;
+	font-size: 1.35em;
+	line-height: 1.2;
+	text-transform: uppercase;
+	color: var(--severitium-white-text-color);
+}
+
+/* Sidebar selected item description */
+
+.GarageCommonStyle-positionContentAlteration > div:first-child > div:first-child > div.-scrollBarVisible h4 {
+	margin: .5em 0 0;
+	font-family: BaseFontRegular, FallbackFontRegular;
+	font-size: .95em;
+	font-weight: normal;
+	line-height: 1.4;
+	color: var(--severitium-light-gray-text-color);
+}
+
+/* Sidebar action button wrapper */
+
+.GarageCommonStyle-positionContentAlteration > div:first-child > div:last-child:not(:root) {
+	position: relative;
+	top: unset;
+	right: unset;
+	bottom: unset;
+	left: unset;
+	width: 100%;
+	min-width: 0;
+	max-width: none;
+	height: auto;
+	flex-shrink: 0;
+	margin: 0;
+	padding: 0;
+}
+
+/* Rank-locked tooltip wrapper inside sidebar action area */
+
+.GarageCommonStyle-positionContentAlteration > div:first-child > div:last-child > div:has(> .SquarePriceButtonComponentStyle-commonBlockButton):not(:root) {
+	width: 100%;
+	min-width: 0;
+	max-width: none;
+	height: auto;
+	margin: 0;
+	padding: 0;
+	display: block;
+}
+
+/* Hide empty sidebar button placeholder */
+
+.GarageCommonStyle-positionContentAlteration > div:first-child > div:last-child:empty {
+	display: none;
+}
+
+/* SIDEBAR ACTION BUTTON */
+
+/* Action button template */
+
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton:not(:root):not(:root) {
+	position: relative;
+	width: 100%;
+	height: 5em;
+	min-width: auto;
+	min-height: auto;
+	max-width: none;
+	max-height: none;
+	margin: 0;
+	-webkit-animation: none;
+	        animation: none;
+	background: none;
+	background-color: var(--severitium-light-transparent-background3);
+	box-shadow: none;
+	outline: none;
+	border: transparent solid .1em;
+	border-radius: var(--severitium-border-radius);
+	-webkit-backdrop-filter: blur(.5em);
+	        backdrop-filter: blur(.5em);
+}
+
+/* Button on hover and active */
+
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton:hover,
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton:active {
+	-webkit-animation: none;
+	        animation: none;
+	background: none;
+	box-shadow: none;
+}
+
+/* Interactive button border transitions */
+
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton[data-state='crystal'],
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton[data-state='ruby'],
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton[data-state='tancoin'],
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton[data-state='equip'],
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton[data-state='unequip'] {
+	transition: border-color .2s ease;
+}
+
+/* Crystal button */
+
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton[data-state='crystal']:not(:root):not(:root) {
+	background-color: var(--severitium-crystal-button-background);
+	border-color: var(--severitium-crystal-button-border-color);
+}
+
+/* Crystal button on hover and active */
+
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton[data-state='crystal']:not(:root):not(:root):hover,
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton[data-state='crystal']:not(:root):not(:root):active {
+	background-color: var(--severitium-crystal-button-background);
+	border-color: var(--severitium-crystal-button-border-color-hover);
+}
+
+/* Ruby button */
+
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton[data-state='ruby']:not(:root):not(:root) {
+	background-color: var(--severitium-ruby-button-background);
+	border-color: var(--severitium-ruby-button-border-color);
+}
+
+/* Ruby button on hover and active */
+
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton[data-state='ruby']:not(:root):not(:root):hover,
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton[data-state='ruby']:not(:root):not(:root):active {
+	background-color: var(--severitium-ruby-button-background);
+	border-color: var(--severitium-ruby-button-border-color-hover);
+}
+
+/* Tancoin button */
+
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton[data-state='tancoin']:not(:root):not(:root) {
+	background-color: var(--severitium-tancoin-button-background);
+	border-color: var(--severitium-tancoin-button-border-color);
+}
+
+/* Tancoin button on hover and active */
+
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton[data-state='tancoin']:not(:root):not(:root):hover,
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton[data-state='tancoin']:not(:root):not(:root):active {
+	background-color: var(--severitium-tancoin-button-background);
+	border-color: var(--severitium-tancoin-button-border-color-hover);
+}
+
+/* Equip button */
+
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton[data-state='equip']:not(:root):not(:root) {
+	background-color: var(--severitium-green-button-background);
+	border-color: var(--severitium-green-button-border-color);
+}
+
+/* Equip button on hover and active */
+
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton[data-state='equip']:not(:root):not(:root):hover,
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton[data-state='equip']:not(:root):not(:root):active {
+	background-color: var(--severitium-green-button-background);
+	border-color: var(--severitium-green-button-border-color-hover);
+}
+
+/* Unequip button */
+
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton[data-state='unequip']:not(:root):not(:root) {
+	background-color: var(--severitium-gray-button-background);
+	border-color: var(--severitium-gray-button-border-color);
+}
+
+/* Unequip button on hover and active */
+
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton[data-state='unequip']:not(:root):not(:root):hover,
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton[data-state='unequip']:not(:root):not(:root):active {
+	background-color: var(--severitium-gray-button-background);
+	border-color: var(--severitium-gray-button-border-color-hover);
+}
+
+/* Inactive action buttons */
+
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton[data-state='rank']:not(:root):not(:root),
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton[data-state='rank-lock']:not(:root):not(:root),
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton[data-state='locked']:not(:root):not(:root),
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton[data-state='disabled']:not(:root):not(:root) {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: .3em;
+	padding: .45em .75em;
+	background-color: var(--severitium-light-transparent-background3);
+	border-color: transparent;
+	pointer-events: none;
+}
+
+/* Inactive button inner layers reset to flow layout */
+
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton[data-state='rank'] > div:not(:root),
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton[data-state='rank-lock'] > div:not(:root),
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton[data-state='locked'] > div:not(:root),
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton[data-state='disabled'] > div:not(:root) {
+	position: relative;
+	top: unset;
+	right: unset;
+	bottom: unset;
+	left: unset;
+	width: auto;
+	height: auto;
+	padding: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	text-align: center;
+}
+
+/* Button hotkey and label overlays inset padding */
+
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton > div:has(> h3[class*='hotkey'i]),
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton > div:has(> span.-bold) {
+	padding: .35em .5em;
+}
+
+/* Button icon holder */
+
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton:not([data-state='rank']) > div > [class*='backgroundimage'i] {
+	position: relative;
+	width: -webkit-fit-content;
+	width: -moz-fit-content;
+	width: fit-content;
+	height: -webkit-fit-content;
+	height: -moz-fit-content;
+	height: fit-content;
+	background: none;
+}
+
+/* Button custom icon mask */
+
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton:not([data-state='rank']) > div > [class*='backgroundimage'i]::before {
+	content: '';
+	width: 2.5em;
+	aspect-ratio: 1 / 1;
+	display: block;
+	background-color: var(--severitium-gray-button-color);
+	-webkit-mask-size: contain;
+	        mask-size: contain;
+	-webkit-mask-position: center;
+	        mask-position: center;
+	-webkit-mask-repeat: no-repeat;
+	        mask-repeat: no-repeat;
+}
+
+/* Cart icon */
+
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton[data-state='crystal'] > div > [class*='backgroundimage'i]::before,
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton[data-state='ruby'] > div > [class*='backgroundimage'i]::before,
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton[data-state='tancoin'] > div > [class*='backgroundimage'i]::before {
+	-webkit-mask-image: var(--severitium-game-items-cart-icon);
+	        mask-image: var(--severitium-game-items-cart-icon);
+}
+
+/* Equip mount icon */
+
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton[data-state='equip'] > div > [class*='backgroundimage'i]::before {
+	-webkit-mask-image: var(--severitium-general-action-mount-icon);
+	        mask-image: var(--severitium-general-action-mount-icon);
+}
+
+/* Unequip cross icon */
+
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton[data-state='unequip'] > div > [class*='backgroundimage'i]::before {
+	-webkit-mask-image: var(--severitium-general-action-cross-icon);
+	        mask-image: var(--severitium-general-action-cross-icon);
+}
+
+/* Lock and disabled icon */
+
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton[data-state='locked'] > div > [class*='backgroundimage'i]::before,
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton[data-state='disabled'] > div > [class*='backgroundimage'i]::before,
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton[data-state='rank-lock'] > div > [class*='backgroundimage'i]::before {
+	width: 1.75em;
+	-webkit-mask-image: var(--severitium-game-items-lock-icon);
+	        mask-image: var(--severitium-game-items-lock-icon);
+}
+
+/* Equip & unequip icon sizing */
+
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton[data-state='equip'] > div > [class*='backgroundimage'i]::before,
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton[data-state='unequip'] > div > [class*='backgroundimage'i]::before {
+	width: 2.15em;
+}
+
+/* Crystal button icon color */
+
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton[data-state='crystal'] > div > [class*='backgroundimage'i]::before {
+	background-color: var(--severitium-crystal-button-color);
+}
+
+/* Ruby button icon color */
+
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton[data-state='ruby'] > div > [class*='backgroundimage'i]::before {
+	background-color: var(--severitium-ruby-button-color);
+}
+
+/* Tancoin button icon color */
+
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton[data-state='tancoin'] > div > [class*='backgroundimage'i]::before {
+	background-color: var(--severitium-tancoin-button-color);
+}
+
+/* Equip button icon color */
+
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton[data-state='equip'] > div > [class*='backgroundimage'i]::before {
+	background-color: var(--severitium-green-button-color);
+}
+
+/* Inactive button icon opacity */
+
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton[data-state='rank-lock'] > div > [class*='backgroundimage'i]::before,
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton[data-state='locked'] > div > [class*='backgroundimage'i]::before,
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton[data-state='disabled'] > div > [class*='backgroundimage'i]::before,
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton[data-state='rank'] > div > [class*='backgroundimage'i] {
+	opacity: .5;
+}
+
+/* Rank badge original icon size */
+
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton[data-state='rank'] > div > [class*='backgroundimage'i] {
+	width: 2.5em;
+	height: 2.5em;
+	margin: 0;
+}
+
+/* Button label text */
+
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton > div span.-bold:not(:root):not(:root) {
+	margin: 0;
+	padding: 0;
+	font-size: 1em;
+	font-weight: normal;
+	line-height: 1.2;
+	text-transform: uppercase;
+	text-shadow: none;
+	color: var(--severitium-gray-button-color);
+}
+
+/* Equip button label color */
+
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton[data-state='equip'] > div span.-bold:not(:root):not(:root) {
+	color: var(--severitium-green-button-color);
+}
+
+/* Inactive button label styling */
+
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton[data-state='rank'] > div span.-bold:not(:root):not(:root),
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton[data-state='rank-lock'] > div span.-bold:not(:root):not(:root),
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton[data-state='locked'] > div span.-bold:not(:root):not(:root),
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton[data-state='disabled'] > div span.-bold:not(:root):not(:root) {
+	font-size: .85em;
+	text-align: center;
+	opacity: .5;
+}
+
+/* Button hotkey badge */
+
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton h3[class*='hotkey'i] {
+	width: -webkit-fit-content;
+	width: -moz-fit-content;
+	width: fit-content;
+	height: -webkit-fit-content;
+	height: -moz-fit-content;
+	height: fit-content;
+	margin: 0;
+	padding: .1em .25em;
+	background: transparent;
+	font-size: 1em;
+	color: var(--severitium-extra-light-gray-text-color);
+	border: var(--severitium-gray-color) dashed .1em;
+	border-radius: var(--severitium-border-radius);
+}
+
+/* Price & discount wrapper inside button */
+
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton div:has(> .SquarePriceButtonComponentStyle-paddingPriceStyleButton) {
+	position: relative;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	padding: .35em .5em;
+	display: flex;
+	flex-direction: column-reverse;
+	justify-content: space-between;
+	align-items: flex-end;
+}
+
+/* Price container inside button */
+
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton .SquarePriceButtonComponentStyle-paddingPriceStyleButton {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-content: center;
+	gap: .25em;
+	opacity: 1;
+	margin: 0;
+	padding: 0;
+}
+
+/* Price original currency icon inside button */
+
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton .GarageCommonStyle-iconCoinSmall {
+	width: -webkit-fit-content;
+	width: -moz-fit-content;
+	width: fit-content;
+	height: -webkit-fit-content;
+	height: -moz-fit-content;
+	height: fit-content;
+	background: none;
+	margin: 0;
+	padding: 0;
+}
+
+/* Price custom currency icon inside button */
+
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton .GarageCommonStyle-iconCoinSmall::before {
+	content: '';
+	width: 1em;
+	aspect-ratio: 1 / 1;
+	display: block;
+	background-color: var(--severitium-gray-button-color);
+	-webkit-mask-image: var(--severitium-general-status-question-mark-icon);
+	        mask-image: var(--severitium-general-status-question-mark-icon);
+	-webkit-mask-size: contain;
+	        mask-size: contain;
+	-webkit-mask-position: center;
+	        mask-position: center;
+	-webkit-mask-repeat: no-repeat;
+	        mask-repeat: no-repeat;
+}
+
+/* Price crystal icon inside button */
+
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton[data-state='crystal'] .GarageCommonStyle-iconCoinSmall::before {
+	background-color: var(--severitium-crystal-button-color);
+	-webkit-mask-image: var(--severitium-game-currency-crystal-icon);
+	        mask-image: var(--severitium-game-currency-crystal-icon);
+}
+
+/* Price ruby icon inside button */
+
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton[data-state='ruby'] .GarageCommonStyle-iconCoinSmall::before {
+	background-color: var(--severitium-ruby-button-color);
+	-webkit-mask-image: var(--severitium-game-currency-ruby-icon);
+	        mask-image: var(--severitium-game-currency-ruby-icon);
+}
+
+/* Price tancoin icon inside button */
+
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton[data-state='tancoin'] .GarageCommonStyle-iconCoinSmall::before {
+	background-color: var(--severitium-tancoin-button-color);
+	-webkit-mask-image: var(--severitium-game-currency-tancoin-icon);
+	        mask-image: var(--severitium-game-currency-tancoin-icon);
+}
+
+/* Price text inside button */
+
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton .SquarePriceButtonComponentStyle-paddingPriceStyleButton span {
+	width: -webkit-fit-content;
+	width: -moz-fit-content;
+	width: fit-content;
+	height: -webkit-fit-content;
+	height: -moz-fit-content;
+	height: fit-content;
+	margin: 0;
+	padding: 0;
+	font-size: 1em;
+	color: var(--severitium-gray-button-color);
+}
+
+/* Crystal price text inside button */
+
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton[data-state='crystal'] .SquarePriceButtonComponentStyle-paddingPriceStyleButton span {
+	color: var(--severitium-crystal-button-color);
+}
+
+/* Ruby price text inside button */
+
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton[data-state='ruby'] .SquarePriceButtonComponentStyle-paddingPriceStyleButton span {
+	color: var(--severitium-ruby-button-color);
+}
+
+/* Tancoin price text inside button */
+
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton[data-state='tancoin'] .SquarePriceButtonComponentStyle-paddingPriceStyleButton span {
+	color: var(--severitium-tancoin-button-color);
+}
+
+/* Discount row inside button */
+
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton .SquarePriceButtonComponentStyle-paddingPriceStyleButton + div:not(:root):not(:root) {
+	position: relative;
+	width: auto;
+	height: auto;
+	top: unset;
+	right: unset;
+	left: unset;
+	bottom: unset;
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-content: center;
+	gap: .25em;
+	margin: 0;
+}
+
+/* Discount timer container inside button */
+
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton .DisplayPriceComponentStyle-discountTimer {
+	margin: 0;
+	padding: 0;
+	display: flex;
+	align-items: center;
+}
+
+/* Discount timer text inside button */
+
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton .DisplayPriceComponentStyle-discountTimer span {
+	margin: 0;
+	padding: 0;
+	background: none;
+	font-size: 1em;
+	line-height: 1.1;
+	white-space: nowrap;
+	color: var(--severitium-extra-light-gray-text-color);
+	border: none;
+}
+
+/* Discount badge inside button */
+
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton .SquarePriceButtonComponentStyle-discountLabel:not(:root):not(:root),
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton .GarageCommonStyle-discountLabel:not(:root):not(:root) {
+	position: relative;
+	top: unset;
+	right: unset;
+	left: unset;
+	bottom: unset;
+	align-self: center;
+	width: auto;
+	height: auto;
+	min-width: auto;
+	min-height: auto;
+	margin: 0;
+	padding: .1em .25em;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	text-align: center;
+	white-space: nowrap;
+	font-family: BaseFontMedium, FallbackFontMedium;
+	font-size: 1em;
+	line-height: 1.1;
+	color: var(--severitium-black-text-color);
+	background: none;
+	background-color: var(--severitium-red-color);
+	box-shadow: none;
+	border: none;
+	border-radius: var(--severitium-border-radius);
+}
+
+/* RIGHT ITEMS GRID */
+
+/* Grid container */
+
+.GarageCommonStyle-positionContentAlteration .SkinsAndAlterationsStyle-SkinsVerticalComponent:not(:root):not(:root) {
+	flex: 1 1 auto;
+	min-width: 0;
+	width: auto;
+	height: 100%;
+	max-height: 100%;
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(13.5em, 1fr));
+	grid-auto-rows: max-content;
+	align-content: start;
+	justify-content: start;
+	gap: .75em;
+	margin: 0;
+	padding: 1.25em 1.5em;
+	overflow-y: auto;
+}
+
+/* UNIFIED CARD TEMPLATE (3-ZONE GRID) */
+
+/* Base customization card */
+
+.GarageCommonStyle-positionContentAlteration .SkinsAndAlterationsStyle-SkinsVerticalComponent > div:not(:root):not(:root) {
+	position: relative;
+	width: 100%;
+	height: auto;
+	aspect-ratio: 1 / 1;
+	margin: 0;
+	padding: .6em .7em .55em;
+	display: grid;
+	grid-template-rows: 2.85em minmax(0, 1fr) 1.75em;
+	grid-template-columns: minmax(0, 1fr);
+	justify-items: center;
+	align-items: center;
+	gap: .3em;
+	opacity: 1;
+	cursor: pointer;
+	overflow: hidden;
+	box-shadow: none;
+	outline: none;
+	background: none;
+	background-color: var(--severitium-dark-transparent-background2);
+	border: .1em solid var(--severitium-gray-color);
+	border-radius: var(--severitium-border-radius);
+	-webkit-backdrop-filter: blur(.25em);
+	        backdrop-filter: blur(.25em);
+	transition: border-color .2s ease, background-color .2s ease;
+}
+
+/* Card on hover */
+
+.GarageCommonStyle-positionContentAlteration .SkinsAndAlterationsStyle-SkinsVerticalComponent > div:not(:root):not(:root):hover {
+	box-shadow: none;
+	border-color: var(--severitium-white-color);
+}
+
+/* Card on active */
+
+.GarageCommonStyle-positionContentAlteration .SkinsAndAlterationsStyle-SkinsVerticalComponent > div:not(:root):not(:root):active {
+	box-shadow: none;
+	background-color: var(--severitium-light-transparent-background3);
+	border-color: var(--severitium-light-gray-color);
+}
+
+/* Unavailable card */
+
+.GarageCommonStyle-positionContentAlteration .SkinsAndAlterationsStyle-SkinsVerticalComponent > div:not([data-state='selected']):has(> img.SkinCellStyle-iconCell[src*='unavailable'i]):not(:root):not(:root) {
+	background-color: var(--severitium-dark-transparent-background2);
+	border-color: var(--severitium-dark-gray-color);
+}
+
+/* Unavailable card on hover */
+
+.GarageCommonStyle-positionContentAlteration .SkinsAndAlterationsStyle-SkinsVerticalComponent > div:not([data-state='selected']):has(> img.SkinCellStyle-iconCell[src*='unavailable'i]):not(:root):not(:root):hover {
+	border-color: var(--severitium-gray-color);
+}
+
+/* Selected card */
+
+.GarageCommonStyle-positionContentAlteration .SkinsAndAlterationsStyle-SkinsVerticalComponent > div[data-state='selected']:not(:root):not(:root),
+.GarageCommonStyle-positionContentAlteration .SkinsAndAlterationsStyle-SkinsVerticalComponent > div[data-state='selected']:not(:root):not(:root):hover,
+.GarageCommonStyle-positionContentAlteration .SkinsAndAlterationsStyle-SkinsVerticalComponent > div[data-state='selected']:not(:root):not(:root):active {
+	box-shadow: none;
+	opacity: 1;
+	background-color: var(--severitium-light-transparent-background3);
+	border-color: var(--severitium-white-color);
+}
+
+/* Mounted card */
+
+.GarageCommonStyle-positionContentAlteration .SkinsAndAlterationsStyle-SkinsVerticalComponent > div:has(> img.SkinCellStyle-mountIcon):not(:root):not(:root) {
+	box-shadow: none;
+	background-color: var(--severitium-green-button-background);
+	border-color: var(--severitium-green-button-border-color);
+}
+
+/* Mounted card on hover and active */
+
+.GarageCommonStyle-positionContentAlteration .SkinsAndAlterationsStyle-SkinsVerticalComponent > div:has(> img.SkinCellStyle-mountIcon):not(:root):not(:root):hover,
+.GarageCommonStyle-positionContentAlteration .SkinsAndAlterationsStyle-SkinsVerticalComponent > div:has(> img.SkinCellStyle-mountIcon):not(:root):not(:root):active {
+	box-shadow: none;
+	background-color: var(--severitium-green-button-background);
+	border-color: var(--severitium-green-button-border-color-hover);
+}
+
+/* Mounted and selected card */
+
+.GarageCommonStyle-positionContentAlteration .SkinsAndAlterationsStyle-SkinsVerticalComponent > div[data-state='selected']:has(> img.SkinCellStyle-mountIcon):not(:root):not(:root),
+.GarageCommonStyle-positionContentAlteration .SkinsAndAlterationsStyle-SkinsVerticalComponent > div[data-state='selected']:has(> img.SkinCellStyle-mountIcon):not(:root):not(:root):hover,
+.GarageCommonStyle-positionContentAlteration .SkinsAndAlterationsStyle-SkinsVerticalComponent > div[data-state='selected']:has(> img.SkinCellStyle-mountIcon):not(:root):not(:root):active {
+	box-shadow: none;
+	opacity: 1;
+	background-color: var(--severitium-green-button-background);
+	border-color: var(--severitium-green-button-color);
+}
+
+/* CARD ZONE 1 — TITLE */
+
+/* Card item name */
+
+.GarageCommonStyle-positionContentAlteration .SkinsAndAlterationsStyle-SkinsVerticalComponent > div > p.SkinCellStyle-nameDevices:not(:root) {
+	position: relative;
+	top: unset;
+	right: unset;
+	bottom: unset;
+	left: unset;
+	grid-row: 1;
+	align-self: center;
+	width: 100%;
+	margin: 0;
+	padding: 0 .85em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 3;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	word-break: break-word;
+	text-align: center;
+	font-family: BaseFontMedium, FallbackFontMedium;
+	font-size: .82em;
+	font-weight: normal;
+	line-height: 1.15;
+	max-height: 2.85em;
+	color: var(--severitium-extra-light-gray-text-color);
+	transition: color .2s ease;
+}
+
+/* Card item name on hover and selected */
+
+.GarageCommonStyle-positionContentAlteration .SkinsAndAlterationsStyle-SkinsVerticalComponent > div:hover > p.SkinCellStyle-nameDevices:not(:root),
+.GarageCommonStyle-positionContentAlteration .SkinsAndAlterationsStyle-SkinsVerticalComponent > div[data-state='selected'] > p.SkinCellStyle-nameDevices:not(:root) {
+	color: var(--severitium-white-text-color);
+}
+
+/* Card item name when mounted */
+
+.GarageCommonStyle-positionContentAlteration .SkinsAndAlterationsStyle-SkinsVerticalComponent > div:has(> img.SkinCellStyle-mountIcon) > p.SkinCellStyle-nameDevices:not(:root) {
+	color: var(--severitium-green-button-color);
+}
+
+/* CARD ZONE 2 — ICON & UNAVAILABLE STATE */
+
+/* Card central item icon */
+
+.GarageCommonStyle-positionContentAlteration .SkinsAndAlterationsStyle-SkinsVerticalComponent > div > img.SkinCellStyle-iconCell {
+	grid-row: 2;
+	align-self: center;
+	justify-self: center;
+	width: auto;
+	height: 100%;
+	max-width: 5.5em;
+	max-height: 5.5em;
+	aspect-ratio: 1 / 1;
+	margin: 0;
+	-o-object-fit: contain;
+	   object-fit: contain;
+	-o-object-position: center;
+	   object-position: center;
+}
+
+/* Hide original unavailable question mark image */
+
+.GarageCommonStyle-positionContentAlteration .SkinsAndAlterationsStyle-SkinsVerticalComponent > div > img.SkinCellStyle-iconCell[src*='unavailable'i] {
+	display: none;
+}
+
+/* Custom unavailable question mark centered across card */
+
+.GarageCommonStyle-positionContentAlteration .SkinsAndAlterationsStyle-SkinsVerticalComponent > div:has(> img.SkinCellStyle-iconCell[src*='unavailable'i])::before {
+	content: '';
+	grid-row: 1 / -1;
+	grid-column: 1 / -1;
+	align-self: center;
+	justify-self: center;
+	display: block;
+	width: 3em;
+	height: auto;
+	aspect-ratio: 1 / 1;
+	background-color: var(--severitium-gray-color);
+	-webkit-mask-image: var(--severitium-game-items-unavailable-icon);
+	        mask-image: var(--severitium-game-items-unavailable-icon);
+	-webkit-mask-size: contain;
+	        mask-size: contain;
+	-webkit-mask-position: center;
+	        mask-position: center;
+	-webkit-mask-repeat: no-repeat;
+	        mask-repeat: no-repeat;
+	transition: background-color .2s ease;
+}
+
+/* Unavailable question mark on hover */
+
+.GarageCommonStyle-positionContentAlteration .SkinsAndAlterationsStyle-SkinsVerticalComponent > div:has(> img.SkinCellStyle-iconCell[src*='unavailable'i]):hover::before {
+	background-color: var(--severitium-light-gray-color);
+}
+
+/* Unavailable question mark when selected */
+
+.GarageCommonStyle-positionContentAlteration .SkinsAndAlterationsStyle-SkinsVerticalComponent > div[data-state='selected']:has(> img.SkinCellStyle-iconCell[src*='unavailable'i])::before {
+	background-color: var(--severitium-extra-light-gray-color);
+}
+
+/* CARD ZONE 3 — PRICE & DISCOUNT */
+
+/* Card footer slot */
+
+.GarageCommonStyle-positionContentAlteration .SkinsAndAlterationsStyle-SkinsVerticalComponent > div > .SkinCellStyle-discountCell {
+	position: relative;
+	top: unset;
+	right: unset;
+	bottom: unset;
+	left: unset;
+	grid-row: 3;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+/* Inner price row wrappers */
+
+.GarageCommonStyle-positionContentAlteration .SkinsAndAlterationsStyle-SkinsVerticalComponent > div > .SkinCellStyle-discountCell > div:not(:root) {
+	width: 100%;
+	height: auto;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-content: center;
+	gap: .35em;
+}
+
+/* Card price flex row */
+
+.GarageCommonStyle-positionContentAlteration .SkinsAndAlterationsStyle-SkinsVerticalComponent > div > .SkinCellStyle-discountCell .SquarePriceButtonComponentStyle-priceStyle {
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	white-space: nowrap;
+	gap: .25em;
+}
+
+/* Card discount badge wrapper */
+
+.GarageCommonStyle-positionContentAlteration .SkinsAndAlterationsStyle-SkinsVerticalComponent > div > .SkinCellStyle-discountCell .SkinCellStyle-displayPrice:not(:root),
+.GarageCommonStyle-positionContentAlteration .SkinsAndAlterationsStyle-SkinsVerticalComponent > div > .SkinCellStyle-discountCell > div > div:has(> [class*='discountLabel']):not(:root) {
+	position: relative;
+	top: unset;
+	right: unset;
+	bottom: unset;
+	left: unset;
+	width: auto;
+	height: auto;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+}
+
+/* Original currency icon inside card */
+
+.GarageCommonStyle-positionContentAlteration .SkinsAndAlterationsStyle-SkinsVerticalComponent > div > .SkinCellStyle-discountCell .GarageCommonStyle-iconCoinSmall {
+	width: -webkit-fit-content;
+	width: -moz-fit-content;
+	width: fit-content;
+	height: -webkit-fit-content;
+	height: -moz-fit-content;
+	height: fit-content;
+	background: none;
+	margin: 0;
+	padding: 0;
+}
+
+/* Custom currency mask inside card */
+
+.GarageCommonStyle-positionContentAlteration .SkinsAndAlterationsStyle-SkinsVerticalComponent > div > .SkinCellStyle-discountCell .GarageCommonStyle-iconCoinSmall::before {
+	content: '';
+	display: block;
+	width: 1em;
+	height: auto;
+	aspect-ratio: 1 / 1;
+	background-color: var(--severitium-light-gray-color);
+	-webkit-mask-image: var(--severitium-general-status-question-mark-icon);
+	        mask-image: var(--severitium-general-status-question-mark-icon);
+	-webkit-mask-size: contain;
+	        mask-size: contain;
+	-webkit-mask-position: center;
+	        mask-position: center;
+	-webkit-mask-repeat: no-repeat;
+	        mask-repeat: no-repeat;
+}
+
+/* Card crystal icon */
+
+.GarageCommonStyle-positionContentAlteration .SkinsAndAlterationsStyle-SkinsVerticalComponent > div > .SkinCellStyle-discountCell [data-currency='crystal'] .GarageCommonStyle-iconCoinSmall::before {
+	background-color: var(--severitium-crystal-color);
+	-webkit-mask-image: var(--severitium-game-currency-crystal-icon);
+	        mask-image: var(--severitium-game-currency-crystal-icon);
+}
+
+/* Card ruby icon */
+
+.GarageCommonStyle-positionContentAlteration .SkinsAndAlterationsStyle-SkinsVerticalComponent > div > .SkinCellStyle-discountCell [data-currency='ruby'] .GarageCommonStyle-iconCoinSmall::before {
+	background-color: var(--severitium-ruby-color);
+	-webkit-mask-image: var(--severitium-game-currency-ruby-icon);
+	        mask-image: var(--severitium-game-currency-ruby-icon);
+}
+
+/* Card tancoin icon */
+
+.GarageCommonStyle-positionContentAlteration .SkinsAndAlterationsStyle-SkinsVerticalComponent > div > .SkinCellStyle-discountCell [data-currency='tancoin'] .GarageCommonStyle-iconCoinSmall::before {
+	background-color: var(--severitium-tancoin-color);
+	-webkit-mask-image: var(--severitium-game-currency-tancoin-icon);
+	        mask-image: var(--severitium-game-currency-tancoin-icon);
+}
+
+/* Card price amount text */
+
+.GarageCommonStyle-positionContentAlteration .SkinsAndAlterationsStyle-SkinsVerticalComponent > div > .SkinCellStyle-discountCell .SquarePriceButtonComponentStyle-priceStyle > span {
+	margin: 0;
+	font-size: 1em;
+	line-height: 1;
+	white-space: nowrap;
+	color: var(--severitium-light-gray-text-color);
+}
+
+/* Crystal price text */
+
+.GarageCommonStyle-positionContentAlteration .SkinsAndAlterationsStyle-SkinsVerticalComponent > div > .SkinCellStyle-discountCell [data-currency='crystal'] > span {
+	color: var(--severitium-crystal-color);
+}
+
+/* Ruby price text */
+
+.GarageCommonStyle-positionContentAlteration .SkinsAndAlterationsStyle-SkinsVerticalComponent > div > .SkinCellStyle-discountCell [data-currency='ruby'] > span {
+	color: var(--severitium-ruby-color);
+}
+
+/* Tancoin price text */
+
+.GarageCommonStyle-positionContentAlteration .SkinsAndAlterationsStyle-SkinsVerticalComponent > div > .SkinCellStyle-discountCell [data-currency='tancoin'] > span {
+	color: var(--severitium-tancoin-color);
+}
+
+/* Card discount badge */
+
+.GarageCommonStyle-positionContentAlteration .SkinsAndAlterationsStyle-SkinsVerticalComponent > div > .SkinCellStyle-discountCell [class*='discountLabel']:not(:root):not(:root) {
+	position: relative;
+	top: unset;
+	right: unset;
+	bottom: unset;
+	left: unset;
+	align-self: center;
+	width: auto;
+	height: auto;
+	min-width: auto;
+	min-height: auto;
+	margin: 0;
+	padding: .1em .25em;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	white-space: nowrap;
+	background: none;
+	background-color: var(--severitium-red-color);
+	border: none;
+	box-shadow: none;
+	border-radius: var(--severitium-border-radius);
+	font-family: BaseFontMedium, FallbackFontMedium;
+	font-size: .85em;
+	line-height: 1.1;
+	color: var(--severitium-black-text-color);
+}
+
+/* RARITY CORNERS & STATUS BADGES */
+
+/* Hide original radial rarity gradient wash */
+
+.GarageCommonStyle-positionContentAlteration .SkinsAndAlterationsStyle-SkinsVerticalComponent > div > [class*='SkinCellComponentStyle-gradientCategoryDevices'] {
+	display: none;
+}
+
+/* Rarity corner indicator template */
+
+.GarageCommonStyle-positionContentAlteration .SkinsAndAlterationsStyle-SkinsVerticalComponent > div > [class*='SkinCellComponentStyle-deviceCategoryIcons'] {
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: unset;
+	bottom: unset;
+	width: 1.5em;
+	height: auto;
+	aspect-ratio: 1 / 1;
+	background-image: none;
+	border-radius: 0;
+	border-top-left-radius: max(0px, calc(var(--severitium-border-radius) - .1em));
+	pointer-events: none;
+	z-index: 3;
+}
+
+/* Hide corner triangle for common items */
+
+.GarageCommonStyle-positionContentAlteration .SkinsAndAlterationsStyle-SkinsVerticalComponent > div > .SkinCellComponentStyle-deviceCategoryIcons-COMMON {
+	display: none;
+}
+
+/* Uncommon rarity corner */
+
+.GarageCommonStyle-positionContentAlteration .SkinsAndAlterationsStyle-SkinsVerticalComponent > div > .SkinCellComponentStyle-deviceCategoryIcons-UNCOMMON {
+	background: linear-gradient(135deg, var(--severitium-uncommon-color) 0%, var(--severitium-uncommon-color) 50%, transparent 50%);
+}
+
+/* Rare rarity corner */
+
+.GarageCommonStyle-positionContentAlteration .SkinsAndAlterationsStyle-SkinsVerticalComponent > div > .SkinCellComponentStyle-deviceCategoryIcons-RARE {
+	background: linear-gradient(135deg, var(--severitium-rare-color) 0%, var(--severitium-rare-color) 50%, transparent 50%);
+}
+
+/* Epic rarity corner */
+
+.GarageCommonStyle-positionContentAlteration .SkinsAndAlterationsStyle-SkinsVerticalComponent > div > .SkinCellComponentStyle-deviceCategoryIcons-EPIC {
+	background: linear-gradient(135deg, var(--severitium-epic-color) 0%, var(--severitium-epic-color) 50%, transparent 50%);
+}
+
+/* Legendary rarity corner */
+
+.GarageCommonStyle-positionContentAlteration .SkinsAndAlterationsStyle-SkinsVerticalComponent > div > .SkinCellComponentStyle-deviceCategoryIcons-LEGENDARY {
+	background: linear-gradient(135deg, var(--severitium-legendary-color) 0%, var(--severitium-legendary-color) 50%, transparent 50%);
+}
+
+/* Exotic / mythical rarity corner */
+
+.GarageCommonStyle-positionContentAlteration .SkinsAndAlterationsStyle-SkinsVerticalComponent > div > .SkinCellComponentStyle-deviceCategoryIcons-EXOTIC,
+.GarageCommonStyle-positionContentAlteration .SkinsAndAlterationsStyle-SkinsVerticalComponent > div > .SkinCellComponentStyle-deviceCategoryIcons-MYTHICAL {
+	background: linear-gradient(135deg, var(--severitium-mythical-color) 0%, var(--severitium-mythical-color) 50%, transparent 50%);
+}
+
+/* Hide original mounted and lock card icons */
+
+.GarageCommonStyle-positionContentAlteration .SkinsAndAlterationsStyle-SkinsVerticalComponent > div > img.SkinCellStyle-mountIcon,
+.GarageCommonStyle-positionContentAlteration .SkinsAndAlterationsStyle-SkinsVerticalComponent > div > img.SkinCellStyle-imgLock {
+	display: none;
+}
+
+/* Custom mounted badge */
+
+.GarageCommonStyle-positionContentAlteration .SkinsAndAlterationsStyle-SkinsVerticalComponent > div:has(> img.SkinCellStyle-mountIcon)::after,
+.GarageCommonStyle-positionContentAlteration .SkinsAndAlterationsStyle-SkinsVerticalComponent > div:has(> img.SkinCellStyle-imgLock)::after {
+	content: '';
+	position: absolute;
+	right: .5em;
+	bottom: .5em;
+	width: 1.25em;
+	height: auto;
+	aspect-ratio: 1 / 1;
+	-webkit-mask-size: contain;
+	        mask-size: contain;
+	-webkit-mask-position: center;
+	        mask-position: center;
+	-webkit-mask-repeat: no-repeat;
+	        mask-repeat: no-repeat;
+	pointer-events: none;
+	z-index: 3;
+}
+
+/* Custom mounted icon */
+
+.GarageCommonStyle-positionContentAlteration .SkinsAndAlterationsStyle-SkinsVerticalComponent > div:has(> img.SkinCellStyle-mountIcon)::after {
+	background-color: var(--severitium-green-button-color);
+	-webkit-mask-image: var(--severitium-general-action-mount-icon);
+	        mask-image: var(--severitium-general-action-mount-icon);
+}
+
+/* Custom lock icon */
+
+.GarageCommonStyle-positionContentAlteration .SkinsAndAlterationsStyle-SkinsVerticalComponent > div:has(> img.SkinCellStyle-imgLock)::after {
+	background-color: var(--severitium-light-gray-color);
+	-webkit-mask-image: var(--severitium-game-items-lock-icon);
+	        mask-image: var(--severitium-game-items-lock-icon);
+}

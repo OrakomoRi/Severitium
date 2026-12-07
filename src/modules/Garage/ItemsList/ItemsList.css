@@ -156,7 +156,7 @@
 	box-shadow: none;
 	opacity: 1;
 	background-color: var(--severitium-green-button-background);
-	border-color: var(--severitium-white-color);
+	border-color: var(--severitium-green-button-color);
 }
 
 /* Unavailable original question mark icon */
