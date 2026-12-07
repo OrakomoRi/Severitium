@@ -4469,6 +4469,12 @@
       "date": "2026-12-07",
       "comment": "1.10.0+build18 feat: enhance rewards menu styling",
       "hash": "fba9b07082cf44a4217f6a5cbca87b40eed860ee"
+    },
+    {
+      "version": "1.10.0+build19",
+      "date": "2026-12-07",
+      "comment": "1.10.0+build19 feat: enhance mutation handling and reward tagging",
+      "hash": "4af50d5b7f835003ec2e66f18a2083bbb8380eb2"
     }
   ]
 }
