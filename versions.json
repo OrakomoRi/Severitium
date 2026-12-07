@@ -4481,6 +4481,12 @@
       "date": "2026-12-07",
       "comment": "1.10.0+build20 feat: implement harness for testing and benchmarking",
       "hash": "41c65c5953875bfc616ade707b291da58d679061"
+    },
+    {
+      "version": "1.10.0+build21",
+      "date": "2026-12-07",
+      "comment": "1.10.0+build21 feat: enhance mutation handling and style rule interception",
+      "hash": "2a20a3c773f36bb0db639500fecff1d7ac63a54d"
     }
   ]
 }
