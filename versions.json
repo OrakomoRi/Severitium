@@ -4487,6 +4487,12 @@
       "date": "2026-12-07",
       "comment": "1.10.0+build21 feat: enhance mutation handling and style rule interception",
       "hash": "2a20a3c773f36bb0db639500fecff1d7ac63a54d"
+    },
+    {
+      "version": "1.10.0+build22",
+      "date": "2026-12-07",
+      "comment": "1.10.0+build22 feat: implement customization screen",
+      "hash": "1ccf922d2d3cdee2af976964ac1458453c7fceab"
     }
   ]
 }
