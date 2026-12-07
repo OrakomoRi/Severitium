@@ -4475,6 +4475,12 @@
       "date": "2026-12-07",
       "comment": "1.10.0+build19 feat: enhance mutation handling and reward tagging",
       "hash": "4af50d5b7f835003ec2e66f18a2083bbb8380eb2"
+    },
+    {
+      "version": "1.10.0+build20",
+      "date": "2026-12-07",
+      "comment": "1.10.0+build20 feat: implement harness for testing and benchmarking",
+      "hash": "41c65c5953875bfc616ade707b291da58d679061"
     }
   ]
 }
