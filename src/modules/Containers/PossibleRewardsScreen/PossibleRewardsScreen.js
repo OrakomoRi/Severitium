@@ -156,10 +156,10 @@ import { RARITY_COLORS } from '../../../libs/modules/constants/RarityColors.js';
 		syncRarityLabel(null);
 	}
 
-	watchElement(cardSelector, el => {
-		const rarityBlock = el.querySelector(':scope > div:not(:has(*))');
-		if (!rarityBlock) return;
-		rarityBlock.classList.add('RewardCardComponentStyle-rarityBlock');
+	watchElement(rarityBlockScope, rarityBlock => {
+		if (!rarityBlock.classList.contains('RewardCardComponentStyle-rarityBlock')) {
+			rarityBlock.classList.add('RewardCardComponentStyle-rarityBlock');
+		}
 
 		// DOM appeared after CSS -> check cache immediately
 		const color = ruleWatcher.resolveElement(rarityBlock);

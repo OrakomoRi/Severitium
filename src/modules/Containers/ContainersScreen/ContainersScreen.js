@@ -14,29 +14,33 @@ import { RARITY_COLORS } from '../../../libs/modules/constants/RarityColors.js';
 
 	const ruleWatcher = createRuleWatcher({ values: [...colorToRarity.keys()] });
 
+	function tagRewardCard(icon, rarity) {
+		const card = icon.parentElement;
+		if (!card) return;
+		if (rarity && card.getAttribute('data-rarity') !== rarity) {
+			card.setAttribute('data-rarity', rarity);
+		}
+	}
+
 	ruleWatcher.onInsert(({ value, selector }) => {
 		const rarity = colorToRarity.get(value);
 		try {
 			for (const icon of document.querySelectorAll(iconScope)) {
-				if (icon.matches(selector)) {
-					const card = icon.parentElement;
-					if (card) card.setAttribute('data-rarity', rarity);
-				}
+				if (icon.matches(selector)) tagRewardCard(icon, rarity);
 			}
 		} catch (e) {
 			// invalid selector — skip
 		}
 	});
 
-	watchElement(REWARD_SELECTOR, el => {
-		const icon = el.querySelector(':scope > div:first-child');
-		if (!icon) return;
-
-		icon.classList.add('RewardCardComponentStyle-rarityBlock');
+	watchElement(iconScope, icon => {
+		if (!icon.classList.contains('RewardCardComponentStyle-rarityBlock')) {
+			icon.classList.add('RewardCardComponentStyle-rarityBlock');
+		}
 
 		// DOM appeared after CSS -> check cache immediately
 		const color = ruleWatcher.resolveElement(icon);
-		if (color) el.setAttribute('data-rarity', colorToRarity.get(color));
+		if (color) tagRewardCard(icon, colorToRarity.get(color));
 		// DOM appeared before CSS -> handled via ruleWatcher.onInsert
 	});
 })();

@@ -73,14 +73,19 @@ import { createRuleWatcher } from '../../../libs/modules/StyleRuleInterceptor/St
 	});
 
 	function tagNextTier(el) {
-		el.setAttribute('data-state', nextTierWatcher.resolveElement(el) ? 'next-mod' : 'next-level');
+		const state = nextTierWatcher.resolveElement(el) ? 'next-mod' : 'next-level';
+		if (el.getAttribute('data-state') !== state) {
+			el.setAttribute('data-state', state);
+		}
 	}
 
 	nextTierWatcher.onInsert(({ selector }) => {
 		if (selector.includes(':')) return;
 		try {
 			for (const el of document.querySelectorAll(NEXT_TIER_SELECTOR)) {
-				if (el.matches(selector)) el.setAttribute('data-state', 'next-mod');
+				if (el.matches(selector) && el.getAttribute('data-state') !== 'next-mod') {
+					el.setAttribute('data-state', 'next-mod');
+				}
 			}
 		} catch (e) {
 			// invalid selector — skip
@@ -104,7 +109,10 @@ import { createRuleWatcher } from '../../../libs/modules/StyleRuleInterceptor/St
 
 	function tagDotNode(el) {
 		const val = dotWatcher.resolveElement(el);
-		el.setAttribute('data-state', val ? DOT_STATE_MAP.get(val) : '');
+		const state = val ? DOT_STATE_MAP.get(val) : '';
+		if (el.getAttribute('data-state') !== state) {
+			el.setAttribute('data-state', state);
+		}
 	}
 
 	function tagDot(el) {
@@ -112,7 +120,9 @@ import { createRuleWatcher } from '../../../libs/modules/StyleRuleInterceptor/St
 			tagDotNode(el);
 			return;
 		}
-		el.setAttribute('data-state', 'parent');
+		if (el.getAttribute('data-state') !== 'parent') {
+			el.setAttribute('data-state', 'parent');
+		}
 		for (const child of el.children) {
 			if (!child.firstElementChild) tagDotNode(child);
 		}
@@ -129,8 +139,5 @@ import { createRuleWatcher } from '../../../libs/modules/StyleRuleInterceptor/St
 		}
 	});
 
-	watchElement(DOT_SELECTOR, tagDot);
-	watchElement(`${DOT_SELECTOR} > div`, el => {
-		if (!el.firstElementChild) tagDotNode(el);
-	});
+	watchElement(`${DOT_SELECTOR}, ${DOT_SELECTOR} > div`, tagDot);
 })();

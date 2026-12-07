@@ -4,30 +4,24 @@ import { singleClearAllInlineStyle } from '../../../libs/modules/InlineStyleRemo
 (function () {
 	const ITEM_CONTAINER_SELECTOR = '.UserProgressComponentStyle-modalWrapper .UserProgressComponentStyle-itemContainer';
 
-	function clearStyles(el) {
-		singleClearAllInlineStyle(el);
-		for (const child of el.querySelectorAll('*')) singleClearAllInlineStyle(child);
+	function processItemContainer(container) {
+		singleClearAllInlineStyle(container);
+		for (const child of container.querySelectorAll('*')) {
+			singleClearAllInlineStyle(child);
+		}
+
+		for (const div of container.querySelectorAll('div')) {
+			const isNameOnlyChild = div.children.length === 1 && div.firstElementChild.classList.contains('UserProgressComponentStyle-itemName');
+			if (isNameOnlyChild) {
+				div.classList.add('UserProgressComponentStyle-itemNameBlock');
+				continue;
+			}
+
+			if (div.classList.length === 0 && div.children.length === 0 && div.textContent.trim().length > 0) {
+				div.classList.add('UserProgressComponentStyle-itemText');
+			}
+		}
 	}
 
-	watchElement(ITEM_CONTAINER_SELECTOR, clearStyles);
-
-	const ITEM_NAME_WRAPPER_SELECTOR = `${ITEM_CONTAINER_SELECTOR} div:has(> span.UserProgressComponentStyle-itemName)`;
-
-	function tagItemNameBlock(el) {
-		const isNameOnlyChild = el.children.length === 1 && el.firstElementChild.classList.contains('UserProgressComponentStyle-itemName');
-		el.classList.toggle('UserProgressComponentStyle-itemNameBlock', isNameOnlyChild);
-	}
-
-	watchElement(ITEM_NAME_WRAPPER_SELECTOR, tagItemNameBlock);
-
-	const ITEM_CONTAINER_DIV_SELECTOR = `${ITEM_CONTAINER_SELECTOR} div`;
-
-	function tagItemText(el) {
-		// Exclude the class being toggled itself so the check stays stable once applied
-		const hasOtherClasses = [...el.classList].some(c => c !== 'UserProgressComponentStyle-itemText');
-		const isPlainTextBlock = !hasOtherClasses && el.children.length === 0 && el.textContent.trim().length > 0;
-		el.classList.toggle('UserProgressComponentStyle-itemText', isPlainTextBlock);
-	}
-
-	watchElement(ITEM_CONTAINER_DIV_SELECTOR, tagItemText);
+	watchElement(ITEM_CONTAINER_SELECTOR, processItemContainer, { attributeFilter: [] });
 })();
