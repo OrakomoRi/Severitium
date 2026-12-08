@@ -4499,6 +4499,12 @@
       "date": "2026-12-07",
       "comment": "1.10.0+build23 feat: enhance group icon functionality",
       "hash": "01486b8c7f954f92cf3cc74834cb8b6bdec76d69"
+    },
+    {
+      "version": "1.10.0+build24",
+      "date": "2026-12-08",
+      "comment": "1.10.0+build24 feat: add battle list functionality",
+      "hash": "a5b4012185372eda0074c439ba6076566544c599"
     }
   ]
 }
