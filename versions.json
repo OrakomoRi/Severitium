@@ -4517,6 +4517,12 @@
       "date": "2026-12-08",
       "comment": "1.10.0+build26 feat: implement battle info panel",
       "hash": "df7ed49add2373f4e23f234fd6f94e2c00beb0bb"
+    },
+    {
+      "version": "1.10.0+build27",
+      "date": "2026-12-08",
+      "comment": "1.10.0+build27 feat: implement battle modes functionality",
+      "hash": "bb2a6600375eda9a89ca27611c72ef9764a1b497"
     }
   ]
 }
