@@ -1,0 +1,438 @@
+/* BATTLE LIST */
+
+/* Shared state colors for tiles and rows */
+
+.ProBattlesComponentStyle-scrollBattlePick .modeLimitIcon,
+.ProBattlesComponentStyle-table > tbody > tr.modeLimitIcon {
+	--sv-battle-border: var(--severitium-dark-gray-color);
+	--sv-battle-accent: transparent;
+	--sv-battle-name: var(--severitium-white-text-color);
+}
+
+/* Battle on hover */
+
+.ProBattlesComponentStyle-scrollBattlePick .modeLimitIcon:hover,
+.ProBattlesComponentStyle-table > tbody > tr.modeLimitIcon:hover {
+	--sv-battle-border: var(--severitium-gray-color);
+}
+
+/* Already seen battle */
+
+.ProBattlesComponentStyle-scrollBattlePick .modeLimitIcon[data-state='seen'],
+.ProBattlesComponentStyle-table > tbody > tr.modeLimitIcon[data-state='seen'] {
+	--sv-battle-name: var(--severitium-extra-light-gray-text-color);
+}
+
+/* Battle with a slightly suspicious name */
+
+.ProBattlesComponentStyle-scrollBattlePick .modeLimitIcon[data-state='low'],
+.ProBattlesComponentStyle-table > tbody > tr.modeLimitIcon[data-state='low'] {
+	--sv-battle-accent: var(--severitium-purple-color);
+	--sv-battle-name: var(--severitium-purple-text-color);
+}
+
+/* Battle with a highly suspicious name */
+
+.ProBattlesComponentStyle-scrollBattlePick .modeLimitIcon[data-state='high'],
+.ProBattlesComponentStyle-table > tbody > tr.modeLimitIcon[data-state='high'] {
+	--sv-battle-accent: var(--severitium-light-blue-color);
+	--sv-battle-name: var(--severitium-light-blue-text-color);
+}
+
+/* Battle created by the player */
+
+.ProBattlesComponentStyle-scrollBattlePick .modeLimitIcon[data-state='own'] {
+	--sv-battle-accent: var(--severitium-gold-text-color);
+	--sv-battle-name: var(--severitium-gold-text-color);
+}
+
+/* Selected battle */
+
+.ProBattlesComponentStyle-scrollBattlePick .modeLimitIcon[data-selected='true'],
+.ProBattlesComponentStyle-table > tbody > tr.modeLimitIcon[data-selected='true'] {
+	--sv-battle-border: var(--severitium-main-color);
+	--sv-battle-name: var(--severitium-main-color);
+}
+
+/* BATTLE TILES */
+
+/* Tile */
+
+.ProBattlesComponentStyle-scrollBattlePick > div > .modeLimitIcon {
+	border-radius: var(--severitium-border-radius);
+	box-shadow: 0 0 0 .1em var(--sv-battle-border);
+	transition: box-shadow .2s ease;
+}
+
+/* Tile on hover (beats the game's hover outline) */
+
+.ProBattlesComponentStyle-scrollBattlePick > div > .modeLimitIcon:hover {
+	box-shadow: 0 0 0 .1em var(--sv-battle-border);
+}
+
+/* Tile top & bottom shading */
+
+.ProBattlesComponentStyle-scrollBattlePick .modeLimitIcon > .BattleOptionsComponentStyle-transformLinearGradientImgCard,
+.ProBattlesComponentStyle-scrollBattlePick .modeLimitIcon > .BattleOptionsComponentStyle-linearGradientImgCard {
+	border-radius: var(--severitium-border-radius);
+	opacity: .9;
+}
+
+/* Tile bottom shading under map name and values */
+
+.ProBattlesComponentStyle-scrollBattlePick .modeLimitIcon > .BattleOptionsComponentStyle-linearGradientImgCard {
+	background: linear-gradient(var(--severitium-black-color) 0%, var(--severitium-dark-transparent-background4) 35%, transparent 100%);
+	opacity: 1;
+}
+
+/* Accent strip of a highlighted tile */
+
+.ProBattlesComponentStyle-scrollBattlePick .modeLimitIcon::before {
+	content: '';
+	position: absolute;
+	top: 0;
+	left: 0;
+	z-index: 11;
+	width: .25em;
+	height: 100%;
+	border-radius: var(--severitium-border-radius) 0 0 var(--severitium-border-radius);
+	background-color: var(--sv-battle-accent);
+	pointer-events: none;
+	transition: background-color .2s ease;
+}
+
+/* Battle name */
+
+.ProBattlesComponentStyle-scrollBattlePick .modeLimitIcon > div:not(.BattleCardComponentStyle-mapName) .BattleCardComponentStyle-containerTicker > span {
+	color: var(--sv-battle-name);
+	transition: color .2s ease;
+}
+
+/* Divider under the battle name */
+
+.ProBattlesComponentStyle-scrollBattlePick .modeLimitIcon > .BattleCardComponentStyle-line {
+	background-color: var(--severitium-light-transparent-background3);
+}
+
+/* Fund container */
+
+.ProBattlesComponentStyle-scrollBattlePick .BattleCardComponentStyle-crystalFund {
+	height: auto;
+	align-items: center;
+}
+
+/* Original crystal icon of the fund */
+
+.ProBattlesComponentStyle-scrollBattlePick .BattleCardComponentStyle-crystalFund > img {
+	display: none;
+}
+
+/* Custom crystal icon of the fund */
+
+.ProBattlesComponentStyle-scrollBattlePick .BattleCardComponentStyle-crystalFund::before {
+	content: '';
+	display: block;
+	flex-shrink: 0;
+	width: .9em;
+	height: .9em;
+	background-color: var(--severitium-crystal-color);
+	-webkit-mask-image: var(--severitium-game-currency-crystal-icon);
+			mask-image: var(--severitium-game-currency-crystal-icon);
+	-webkit-mask-size: contain;
+			mask-size: contain;
+	-webkit-mask-position: center;
+			mask-position: center;
+	-webkit-mask-repeat: no-repeat;
+			mask-repeat: no-repeat;
+}
+
+/* Fund amount */
+
+.ProBattlesComponentStyle-scrollBattlePick .BattleCardComponentStyle-crystalFund > span {
+	margin-left: .25em;
+	line-height: normal;
+	text-box-trim: trim-both;
+	text-box-edge: cap alphabetic;
+	color: var(--severitium-crystal-color);
+}
+
+/* Map name */
+
+.ProBattlesComponentStyle-scrollBattlePick .BattleCardComponentStyle-mapName .BattleCardComponentStyle-containerTicker > span {
+	color: var(--severitium-extra-light-gray-text-color);
+}
+
+/* Bottom info values container */
+
+.ProBattlesComponentStyle-scrollBattlePick .BattleCardComponentStyle-mapName > .-flexEnd {
+	gap: .75em;
+}
+
+/* Bottom info values (time, players, score) */
+
+.ProBattlesComponentStyle-scrollBattlePick .BattleCardComponentStyle-mapName > .-flexEnd > div {
+	width: auto;
+	min-width: 0;
+	max-width: none;
+	margin: 0;
+	padding: 0;
+	background-color: transparent;
+	border: none;
+	border-radius: 0;
+}
+
+/* Timer sizing & margin reset inside a tile */
+
+.ProBattlesComponentStyle-scrollBattlePick .BattleCardComponentStyle-mapName .BattleSelectStyle-battleTimer {
+	width: auto;
+	margin: 0;
+}
+
+/* Current score inside the score badge */
+
+.ProBattlesComponentStyle-scrollBattlePick .BattleCardComponentStyle-mapName > .-flexEnd > div:last-child > span:first-child {
+	color: var(--severitium-light-gray-text-color);
+}
+
+/* Battle options shown on tile hover */
+
+.ProBattlesComponentStyle-scrollBattlePick > div > .modeLimitIcon.-backgroundImageCover:hover > .BattleCardComponentStyle-disableIconSettings {
+	margin-left: .75em;
+	gap: .15em;
+}
+
+/* Battle option icon on a tile */
+
+.ProBattlesComponentStyle-scrollBattlePick .BattleCardComponentStyle-disableIconSettings .-maskImageContain {
+	background-color: var(--severitium-extra-light-gray-color);
+	-webkit-filter: drop-shadow(0 0 .15em var(--severitium-black-color));
+			filter: drop-shadow(0 0 .15em var(--severitium-black-color));
+}
+
+/* BATTLE ROWS */
+
+/* Table container */
+
+.ProBattlesComponentStyle-battlesContainer {
+	width: 100%;
+	margin: 0;
+	padding: 0 1em;
+	box-sizing: border-box;
+}
+
+/* Header row */
+
+.ProBattlesComponentStyle-table > thead > tr {
+	width: 100%;
+	margin: .5em 0 .25em 0;
+	box-sizing: border-box;
+	overflow: hidden;
+	background-color: var(--severitium-dark-transparent-background1);
+	border: .1em solid var(--severitium-dark-gray-color);
+	border-radius: var(--severitium-border-radius);
+}
+
+/* Header cell */
+
+.ProBattlesComponentStyle-table > thead > tr > th {
+	box-sizing: border-box;
+	padding: 0;
+	cursor: pointer;
+}
+
+/* Header cell dividers */
+
+.ProBattlesComponentStyle-table > thead > tr > th + th {
+	border-left: .1em solid var(--severitium-dark-gray-color);
+}
+
+/* Name column width & alignment */
+
+.ProBattlesComponentStyle-table > thead > tr > th.ProBattlesComponentStyle-cellName,
+.ProBattlesComponentStyle-table > tbody > tr.modeLimitIcon > .ProBattlesComponentStyle-cellName {
+	flex: 1 1 52%;
+	width: auto;
+	min-width: 0;
+	max-width: none;
+	box-sizing: border-box;
+	padding: 0;
+}
+
+/* Name header left padding (aligned with battle rank icon) */
+
+.ProBattlesComponentStyle-table > thead > tr > th.ProBattlesComponentStyle-cellName {
+	padding-left: 1em;
+}
+
+/* Players, time & score column widths */
+
+.ProBattlesComponentStyle-table > thead > tr > th:not(.ProBattlesComponentStyle-cellName),
+.ProBattlesComponentStyle-table > tbody > tr.modeLimitIcon > .ProBattlesComponentStyle-borderLineCell {
+	flex: 0 0 16%;
+	width: auto;
+	box-sizing: border-box;
+	padding: 0;
+}
+
+/* Active sorting column header (no background highlight, matching clan members table) */
+
+.ProBattlesComponentStyle-table > thead > tr > th.TableComponentStyle-activeHeaderColumn {
+	background-color: transparent;
+}
+
+/* Header title */
+
+.ProBattlesComponentStyle-table > thead > tr > th.ProBattlesComponentStyle-cellName h2 {
+	margin: 0;
+	color: var(--severitium-white-text-color);
+}
+
+/* Header icon */
+
+.ProBattlesComponentStyle-table > thead > tr > th > .TableComponentStyle-iconColor {
+	background-color: var(--severitium-white-color);
+}
+
+/* Row */
+
+.ProBattlesComponentStyle-table > tbody > tr.modeLimitIcon {
+	width: 100%;
+	margin: .25em 0 .313em 0;
+	box-sizing: border-box;
+	background-image: none;
+	background-color: var(--severitium-dark-transparent-background2);
+	border: .1em solid var(--sv-battle-border);
+	border-radius: var(--severitium-border-radius);
+	box-shadow: inset .25em 0 0 var(--sv-battle-accent);
+	transition: background-color .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+
+/* Row on hover */
+
+.ProBattlesComponentStyle-table > tbody > tr.modeLimitIcon:hover {
+	background-color: var(--severitium-dark-transparent-background1);
+	box-shadow: inset .25em 0 0 var(--sv-battle-accent);
+}
+
+/* Selected row */
+
+.ProBattlesComponentStyle-table > tbody > tr.modeLimitIcon[data-selected='true'] {
+	background-color: var(--severitium-red-transparent-background1);
+}
+
+/* Cell dividers */
+
+.ProBattlesComponentStyle-table > tbody > tr.modeLimitIcon > .ProBattlesComponentStyle-borderLineCell {
+	border-left-color: var(--severitium-dark-gray-color);
+}
+
+/* Battle name */
+
+.ProBattlesComponentStyle-table > tbody > tr.modeLimitIcon > .ProBattlesComponentStyle-cellName > div:first-child span {
+	color: var(--sv-battle-name);
+	transition: color .2s ease;
+}
+
+/* Original crystal icon of the fund */
+
+.ProBattlesComponentStyle-table > tbody > tr.modeLimitIcon > .ProBattlesComponentStyle-cellName > div:has(> img[src*='crystal'i]) > img {
+	display: none;
+}
+
+/* Custom crystal icon of the fund */
+
+.ProBattlesComponentStyle-table > tbody > tr.modeLimitIcon > .ProBattlesComponentStyle-cellName > div:has(> img[src*='crystal'i])::before {
+	content: '';
+	display: block;
+	flex-shrink: 0;
+	width: .85em;
+	height: .85em;
+	margin-right: .25em;
+	background-color: var(--severitium-crystal-color);
+	-webkit-mask-image: var(--severitium-game-currency-crystal-icon);
+			mask-image: var(--severitium-game-currency-crystal-icon);
+	-webkit-mask-size: contain;
+			mask-size: contain;
+	-webkit-mask-position: center;
+			mask-position: center;
+	-webkit-mask-repeat: no-repeat;
+			mask-repeat: no-repeat;
+}
+
+/* Fund amount */
+
+.ProBattlesComponentStyle-table > tbody > tr.modeLimitIcon > .ProBattlesComponentStyle-cellName > div:has(> img[src*='crystal'i]) span {
+	text-box-trim: trim-both;
+	text-box-edge: cap alphabetic;
+	color: var(--severitium-crystal-color);
+}
+
+/* Battle option icons shown on row hover */
+
+.ProBattlesComponentStyle-table > tbody > tr.modeLimitIcon .ProBattlesComponentStyle-iconOptions .-maskImageContain {
+	background-color: var(--severitium-extra-light-gray-color);
+}
+
+/* "No options" text shown on row hover */
+
+.ProBattlesComponentStyle-table > tbody > tr.modeLimitIcon .ProBattlesComponentStyle-noSettingsOption {
+	color: var(--severitium-light-gray-text-color);
+}
+
+/* Current score */
+
+.ProBattlesComponentStyle-table > tbody > tr.modeLimitIcon .ProBattlesComponentStyle-blockTimesScore > span.-textGray {
+	color: var(--severitium-light-gray-text-color);
+}
+
+/* Battle mode icon */
+
+.ProBattlesComponentStyle-table > tbody > tr.modeLimitIcon .ProBattlesComponentStyle-blockTimesScore > .-maskImageContain {
+	background-color: var(--severitium-light-gray-color);
+	transition: background-color .2s ease;
+}
+
+/* Battle mode icon on row hover */
+
+.ProBattlesComponentStyle-table > tbody > tr.modeLimitIcon:hover .ProBattlesComponentStyle-blockTimesScore > .-maskImageContain {
+	background-color: var(--severitium-white-color);
+}
+
+/* SHARED VALUES */
+
+/* Full team counter */
+
+:is(.ProBattlesComponentStyle-scrollBattlePick, .ProBattlesComponentStyle-battlesContainer) .BattleTableStyle-fullBattleUsersBlock {
+	color: var(--severitium-red-text-color);
+}
+
+/* Battle timer: more than 2/3 of the time left */
+
+:is(.ProBattlesComponentStyle-scrollBattlePick, .ProBattlesComponentStyle-battlesContainer) .BattleSelectStyle-battleTimer.BattleTimerComponentStyle-battleTimerMore66 {
+	color: var(--severitium-green-text-color);
+}
+
+/* Battle timer: less than 2/3 of the time left */
+
+:is(.ProBattlesComponentStyle-scrollBattlePick, .ProBattlesComponentStyle-battlesContainer) .BattleSelectStyle-battleTimer.BattleTimerComponentStyle-battleTimerLess66 {
+	color: var(--severitium-yellow-text-color);
+}
+
+/* Battle timer: less than 1/3 of the time left */
+
+:is(.ProBattlesComponentStyle-scrollBattlePick, .ProBattlesComponentStyle-battlesContainer) .BattleSelectStyle-battleTimer.BattleTimerComponentStyle-battleTimerLess33 {
+	color: var(--severitium-red-text-color);
+}
+
+/* EMPTY LIST */
+
+/* Empty list message */
+
+.ProBattlesComponentStyle-emptyBattlesListBlock > .ProBattlesComponentStyle-emptyBattlesList {
+	margin: 0;
+	padding: .2em .5em;
+	font-size: 1.25em;
+	color: var(--severitium-black-text-color);
+	background-color: var(--severitium-main-color);
+	border-radius: var(--severitium-border-radius);
+}
