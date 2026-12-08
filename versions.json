@@ -4511,6 +4511,12 @@
       "date": "2026-12-08",
       "comment": "1.10.0+build25 style: update CSS properties for better layout",
       "hash": "e1c76c2487aa9d0d3036211dcd70989383eb126a"
+    },
+    {
+      "version": "1.10.0+build26",
+      "date": "2026-12-08",
+      "comment": "1.10.0+build26 feat: implement battle info panel",
+      "hash": "df7ed49add2373f4e23f234fd6f94e2c00beb0bb"
     }
   ]
 }
