@@ -198,12 +198,13 @@
 
 .ProBattlesComponentStyle-scrollBattlePick > div > .modeLimitIcon.-backgroundImageCover:hover > .BattleCardComponentStyle-disableIconSettings {
 	margin-left: .75em;
-	gap: .15em;
+	gap: .4em;
 }
 
 /* Battle option icon on a tile */
 
 .ProBattlesComponentStyle-scrollBattlePick .BattleCardComponentStyle-disableIconSettings .-maskImageContain {
+	margin-left: 0;
 	background-color: var(--severitium-extra-light-gray-color);
 	-webkit-filter: drop-shadow(0 0 .15em var(--severitium-black-color));
 			filter: drop-shadow(0 0 .15em var(--severitium-black-color));

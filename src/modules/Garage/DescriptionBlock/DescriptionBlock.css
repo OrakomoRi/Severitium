@@ -458,10 +458,12 @@
 	background-color: var(--severitium-gray-color);
 	-webkit-mask-image: var(--severitium-game-items-lock-icon);
 	        mask-image: var(--severitium-game-items-lock-icon);
-	-webkit-mask-size: cover;
-	        mask-size: cover;
+	-webkit-mask-size: contain;
+	        mask-size: contain;
 	-webkit-mask-position: center;
 	        mask-position: center;
+	-webkit-mask-repeat: no-repeat;
+	        mask-repeat: no-repeat;
 }
 
 /* DESCRIPTION DETAILS */
