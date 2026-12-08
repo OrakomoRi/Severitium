@@ -4523,6 +4523,12 @@
       "date": "2026-12-08",
       "comment": "1.10.0+build27 feat: implement battle modes functionality",
       "hash": "bb2a6600375eda9a89ca27611c72ef9764a1b497"
+    },
+    {
+      "version": "1.10.0+build28",
+      "date": "2026-12-08",
+      "comment": "1.10.0+build28 feat: update battle mode styles",
+      "hash": "c3423edd32a18658312e18f5aaab524ee397e490"
     }
   ]
 }
