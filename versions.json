@@ -4505,6 +4505,12 @@
       "date": "2026-12-08",
       "comment": "1.10.0+build24 feat: add battle list functionality",
       "hash": "a5b4012185372eda0074c439ba6076566544c599"
+    },
+    {
+      "version": "1.10.0+build25",
+      "date": "2026-12-08",
+      "comment": "1.10.0+build25 style: update CSS properties for better layout",
+      "hash": "e1c76c2487aa9d0d3036211dcd70989383eb126a"
     }
   ]
 }
