@@ -4,4 +4,5 @@ Here are stored all modules for 'PRO battles' elements / events.
 
 ## :file_folder: Modules
 
+- [Battle info](./BattleInfo/README.md)
 - [Battle list](./BattleList/README.md)

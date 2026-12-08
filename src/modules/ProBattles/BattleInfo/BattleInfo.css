@@ -1,0 +1,673 @@
+/* BATTLE INFO */
+
+/* Fit main container into remaining viewport height so bottom borders are not clipped */
+
+.ProBattlesComponentStyle-mainContainer {
+	flex: 1 1 0;
+	height: auto;
+	min-height: 0;
+}
+
+/* Right panel container (battle selected) */
+
+.ProBattlesComponentStyle-mainContainer > div:has(> .BattleInfoComponentStyle-blockCard) {
+	position: relative;
+	box-sizing: border-box;
+	background-color: var(--severitium-dark-transparent-background2);
+	border-left: .1em solid var(--severitium-dark-gray-color);
+}
+
+/* EMPTY PLACEHOLDER ("CHOOSE A BATTLE") */
+
+/* Empty placeholder container */
+
+.BattleInfoComponentStyle-commonBlockSelectBattle {
+	box-sizing: border-box;
+	background-color: var(--severitium-dark-transparent-background2);
+	border-left: .1em solid var(--severitium-dark-gray-color);
+	overflow: hidden;
+}
+
+/* Empty placeholder pattern backdrop */
+
+.BattleInfoComponentStyle-commonBlockSelectBattle > .BattleInfoComponentStyle-selectBattle {
+	background: none;
+	background-color: var(--severitium-gray-color);
+	background-blend-mode: normal;
+	opacity: .12;
+	-webkit-mask-image: var(--severitium-general-decorative-hexagons-icon);
+			mask-image: var(--severitium-general-decorative-hexagons-icon);
+	-webkit-mask-repeat: repeat;
+			mask-repeat: repeat;
+	-webkit-mask-size: 2.25em auto;
+			mask-size: 2.25em auto;
+	-webkit-mask-position: center;
+			mask-position: center;
+}
+
+/* Empty placeholder caption */
+
+.BattleInfoComponentStyle-commonBlockSelectBattle > .BattleInfoComponentStyle-caption {
+	padding: .4em .8em;
+	color: var(--severitium-extra-light-gray-text-color);
+	background-color: var(--severitium-dark-transparent-background1);
+	border: .1em solid var(--severitium-dark-gray-color);
+	border-radius: var(--severitium-border-radius);
+	letter-spacing: .05em;
+}
+
+/* SELECTED BATTLE CARD (UNIFIED WITH BATTLE LIST TILES) */
+
+/* Card */
+
+.BattleInfoComponentStyle-blockCard > .modeLimitIcon {
+	border-radius: var(--severitium-border-radius);
+	box-shadow: 0 0 0 .1em var(--severitium-dark-gray-color);
+}
+
+/* Card top & bottom shading */
+
+.BattleInfoComponentStyle-blockCard .modeLimitIcon > .BattleOptionsComponentStyle-transformLinearGradientImgCard,
+.BattleInfoComponentStyle-blockCard .modeLimitIcon > .BattleOptionsComponentStyle-linearGradientImgCard {
+	border-radius: var(--severitium-border-radius);
+	opacity: .9;
+}
+
+/* Card bottom shading under map name and values */
+
+.BattleInfoComponentStyle-blockCard .modeLimitIcon > .BattleOptionsComponentStyle-linearGradientImgCard {
+	background: linear-gradient(var(--severitium-black-color) 0%, var(--severitium-dark-transparent-background4) 35%, transparent 100%);
+	opacity: 1;
+}
+
+/* Battle name */
+
+.BattleInfoComponentStyle-blockCard .modeLimitIcon > div:not(.BattleCardComponentStyle-mapName) .BattleCardComponentStyle-containerTicker > span {
+	color: var(--severitium-main-color);
+}
+
+/* Divider under the battle name */
+
+.BattleInfoComponentStyle-blockCard .modeLimitIcon > .BattleCardComponentStyle-line {
+	background-color: var(--severitium-light-transparent-background3);
+}
+
+/* Fund container */
+
+.BattleInfoComponentStyle-blockCard .BattleCardComponentStyle-crystalFund {
+	height: auto;
+	align-items: center;
+}
+
+/* Original crystal icon of the fund */
+
+.BattleInfoComponentStyle-blockCard .BattleCardComponentStyle-crystalFund > img {
+	display: none;
+}
+
+/* Custom crystal icon of the fund */
+
+.BattleInfoComponentStyle-blockCard .BattleCardComponentStyle-crystalFund::before {
+	content: '';
+	display: block;
+	flex-shrink: 0;
+	width: .9em;
+	height: .9em;
+	background-color: var(--severitium-crystal-color);
+	-webkit-mask-image: var(--severitium-game-currency-crystal-icon);
+			mask-image: var(--severitium-game-currency-crystal-icon);
+	-webkit-mask-size: contain;
+			mask-size: contain;
+	-webkit-mask-position: center;
+			mask-position: center;
+	-webkit-mask-repeat: no-repeat;
+			mask-repeat: no-repeat;
+}
+
+/* Fund amount */
+
+.BattleInfoComponentStyle-blockCard .BattleCardComponentStyle-crystalFund > span {
+	margin-left: .25em;
+	line-height: normal;
+	text-box-trim: trim-both;
+	text-box-edge: cap alphabetic;
+	color: var(--severitium-crystal-color);
+}
+
+/* Map name */
+
+.BattleInfoComponentStyle-blockCard .BattleCardComponentStyle-mapName .BattleCardComponentStyle-containerTicker > span {
+	color: var(--severitium-extra-light-gray-text-color);
+}
+
+/* Bottom info values container */
+
+.BattleInfoComponentStyle-blockCard .BattleCardComponentStyle-mapName > .-flexEnd {
+	gap: .75em;
+}
+
+/* Bottom info values (time, players, score) */
+
+.BattleInfoComponentStyle-blockCard .BattleCardComponentStyle-mapName > .-flexEnd > div {
+	width: auto;
+	min-width: 0;
+	max-width: none;
+	margin: 0;
+	padding: 0;
+	background-color: transparent;
+	border: none;
+	border-radius: 0;
+}
+
+/* Timer sizing & margin reset */
+
+.BattleInfoComponentStyle-blockCard .BattleCardComponentStyle-mapName .BattleSelectStyle-battleTimer {
+	width: auto;
+	margin: 0;
+}
+
+/* Current score */
+
+.BattleInfoComponentStyle-blockCard .BattleCardComponentStyle-mapName > .-flexEnd > div:last-child > span:first-child {
+	color: var(--severitium-light-gray-text-color);
+}
+
+/* Full team counter */
+
+.BattleInfoComponentStyle-blockCard .BattleTableStyle-fullBattleUsersBlock {
+	color: var(--severitium-red-text-color);
+}
+
+/* Battle timer: more than 2/3 of the time left */
+
+.BattleInfoComponentStyle-blockCard .BattleSelectStyle-battleTimer.BattleTimerComponentStyle-battleTimerMore66 {
+	color: var(--severitium-green-text-color);
+}
+
+/* Battle timer: less than 2/3 of the time left */
+
+.BattleInfoComponentStyle-blockCard .BattleSelectStyle-battleTimer.BattleTimerComponentStyle-battleTimerLess66 {
+	color: var(--severitium-yellow-text-color);
+}
+
+/* Battle timer: less than 1/3 of the time left */
+
+.BattleInfoComponentStyle-blockCard .BattleSelectStyle-battleTimer.BattleTimerComponentStyle-battleTimerLess33 {
+	color: var(--severitium-red-text-color);
+}
+
+/* Battle options row on the card */
+
+.BattleInfoComponentStyle-blockCard .BattleCardComponentStyle-enableIconSettings {
+	margin-left: .75em;
+	gap: .4em;
+}
+
+/* Battle option icon on the card */
+
+.BattleInfoComponentStyle-blockCard .BattleCardComponentStyle-enableIconSettings .-maskImageContain {
+	margin-left: 0;
+	background-color: var(--severitium-extra-light-gray-color);
+	-webkit-filter: drop-shadow(0 0 .15em var(--severitium-black-color));
+			filter: drop-shadow(0 0 .15em var(--severitium-black-color));
+}
+
+/* Spectator button on the card */
+
+.BattleInfoComponentStyle-blockCard .InformationComponentStyle-buttonSpectator {
+	background-color: var(--severitium-dark-transparent-background4);
+	border: .1em solid var(--severitium-gray-color);
+	border-radius: var(--severitium-border-radius);
+	transition: border-color .2s ease;
+}
+
+.BattleInfoComponentStyle-blockCard .InformationComponentStyle-buttonSpectator:hover {
+	border-color: var(--severitium-white-color);
+}
+
+/* TEAM SCORE & PLAYERS TABLE */
+
+/* Team score row ("44 vs 6") */
+
+.BattleInfoComponentStyle-blockCard + div:has(> p) > span {
+	color: var(--severitium-white-text-color);
+}
+
+.BattleInfoComponentStyle-blockCard + div:has(> p) > p {
+	color: var(--severitium-light-gray-text-color);
+}
+
+/* Players table scroll body (aligned with battle card edges) */
+
+.UsersTableStyle-containerBattleListCommands > .UsersTableStyle-scrollCommandTable {
+	width: 100%;
+	margin-left: 0;
+	box-sizing: border-box;
+}
+
+/* Players table row */
+
+.UsersTableStyle-containerBattleListCommands .UsersTableStyle-row {
+	width: 100%;
+	gap: .5em;
+	box-sizing: border-box;
+	border-radius: var(--severitium-border-radius);
+	margin-bottom: .25em;
+}
+
+/* Team player cells equal width */
+
+.UsersTableStyle-containerBattleListCommands .UsersTableStyle-row > td.UsersTableStyle-cellName {
+	flex: 1 1 0;
+	width: auto;
+	min-width: 0;
+	margin-right: 0;
+}
+
+/* Filled player cell (team & DM modes) */
+
+.UsersTableStyle-containerBattleListCommands td.UsersTableStyle-rowBattle,
+.UsersTableStyle-containerBattleListCommands tr.UsersTableStyle-rowBattle {
+	box-sizing: border-box;
+	background-color: var(--severitium-dark-transparent-background1);
+	border: .1em solid var(--severitium-dark-gray-color);
+	border-radius: var(--severitium-border-radius);
+	transition: border-color .2s ease, background-color .2s ease;
+}
+
+/* Filled player cell on hover */
+
+.UsersTableStyle-containerBattleListCommands td.UsersTableStyle-rowBattle:hover,
+.UsersTableStyle-containerBattleListCommands tr.UsersTableStyle-rowBattle:hover {
+	border-color: var(--severitium-gray-color);
+}
+
+/* Player nickname */
+
+.UsersTableStyle-containerBattleListCommands .UsersTableStyle-rowBattle .UsersTableStyle-commonContainer span {
+	color: var(--severitium-white-text-color);
+	transition: color .2s ease;
+}
+
+/* Player nickname on cell hover */
+
+.UsersTableStyle-containerBattleListCommands td.UsersTableStyle-rowBattle:hover .UsersTableStyle-commonContainer span,
+.UsersTableStyle-containerBattleListCommands tr.UsersTableStyle-rowBattle:hover .UsersTableStyle-commonContainer span {
+	color: var(--severitium-main-color);
+}
+
+/* Friend nickname */
+
+.UsersTableStyle-containerBattleListCommands .UsersTableStyle-rowBattle .UsersTableStyle-friend span {
+	color: var(--severitium-friend-color);
+}
+
+/* Friend nickname on hover */
+
+.UsersTableStyle-containerBattleListCommands td.UsersTableStyle-rowBattle:hover .UsersTableStyle-friend span,
+.UsersTableStyle-containerBattleListCommands tr.UsersTableStyle-rowBattle:hover .UsersTableStyle-friend span {
+	color: var(--severitium-main-color);
+}
+
+/* Player score */
+
+.UsersTableStyle-containerBattleListCommands .UsersTableStyle-points {
+	color: var(--severitium-extra-light-gray-text-color);
+}
+
+/* Empty player slot (team & DM modes) */
+
+.UsersTableStyle-containerBattleListCommands td.UsersTableStyle-rowBattleEmpty,
+.UsersTableStyle-containerBattleListCommands tr.UsersTableStyle-rowBattleEmpty {
+	box-sizing: border-box;
+	background-color: var(--severitium-dark-transparent-background3);
+	border: .1em solid var(--severitium-dark-gray-color);
+	border-radius: var(--severitium-border-radius);
+}
+
+/* Empty player slot wrapper & label */
+
+.UsersTableStyle-containerBattleListCommands .UsersTableStyle-emptyRow {
+	width: 100%;
+	justify-content: center;
+	opacity: 1;
+}
+
+.UsersTableStyle-containerBattleListCommands .UsersTableStyle-emptyRow > span {
+	margin-left: 0;
+	color: var(--severitium-gray-color);
+}
+
+/* CUSTOM OPTIONS LIST PANEL ("VIEW LIST") */
+
+/* Options overlay panel */
+
+.BattleInfoComponentStyle-commonBlockSelectedOptionsSettings {
+	box-sizing: border-box;
+	bottom: 11em;
+	height: auto;
+	top: 17.5em;
+	background-color: var(--severitium-dark-transparent-background4);
+	border-top: .1em solid var(--severitium-gray-color);
+	border-bottom: .1em solid var(--severitium-dark-gray-color);
+	-webkit-backdrop-filter: blur(.5em);
+			backdrop-filter: blur(.5em);
+}
+
+/* Adjust panel bottom when the report row is also present */
+
+.ProBattlesComponentStyle-mainContainer > div:has(.BattleInfoComponentStyle-customOptions + .BattleInfoComponentStyle-customOptions) .BattleInfoComponentStyle-commonBlockSelectedOptionsSettings {
+	bottom: 13.5em;
+}
+
+/* Options panel header */
+
+.BattleInfoComponentStyle-blockSelectedOptionsSettings {
+	box-sizing: border-box;
+	width: 100%;
+	background-color: var(--severitium-dark-transparent-background1);
+	box-shadow: none;
+	border-bottom: .1em solid var(--severitium-dark-gray-color);
+}
+
+/* Options panel header title */
+
+.BattleInfoComponentStyle-blockSelectedOptionsSettings > span {
+	color: var(--severitium-white-text-color);
+}
+
+/* Options panel close button */
+
+.BattleInfoComponentStyle-blockSelectedOptionsSettings > .BattleInfoComponentStyle-imgClose {
+	background-color: var(--severitium-light-gray-color);
+	-webkit-mask-image: var(--severitium-general-action-cross-icon);
+			mask-image: var(--severitium-general-action-cross-icon);
+	transition: background-color .2s ease;
+}
+
+.BattleInfoComponentStyle-blockSelectedOptionsSettings > .BattleInfoComponentStyle-imgClose:hover {
+	background-color: var(--severitium-main-color);
+}
+
+/* Options scroll list */
+
+.BattleInfoComponentStyle-commonBlockSelectedOptionsSettings > .SettingsComponentStyle-scrollCreateBattle {
+	width: 100%;
+	box-sizing: border-box;
+}
+
+/* Single option row */
+
+.BattleInfoComponentStyle-commonBlockSelectedOptionsSettings .BattleOptionsSectionComponentStyle-checkBoxSettingsCreateBattle {
+	width: 100%;
+}
+
+.BattleInfoComponentStyle-commonBlockSelectedOptionsSettings .BattleOptionsSectionComponentStyle-checkBoxSettingsCreateBattle > div {
+	width: 100%;
+	box-sizing: border-box;
+	border-image: none;
+	border-bottom: .1em solid var(--severitium-dark-gray-color);
+}
+
+.BattleInfoComponentStyle-commonBlockSelectedOptionsSettings .BattleOptionsSectionComponentStyle-checkBoxSettingsCreateBattle:last-child > div {
+	border-bottom: none;
+}
+
+/* Option icon */
+
+.BattleInfoComponentStyle-commonBlockSelectedOptionsSettings .-maskImageContain {
+	background-color: var(--severitium-extra-light-gray-color);
+}
+
+/* Option label */
+
+.BattleInfoComponentStyle-commonBlockSelectedOptionsSettings label {
+	color: var(--severitium-white-text-color);
+}
+
+/* Empty options text */
+
+.BattleInfoComponentStyle-commonBlockSelectedOptionsSettings .BattleInfoComponentStyle-textNoOptions {
+	color: var(--severitium-light-gray-text-color);
+}
+
+/* BOTTOM ACTIONS (REPORT, VIEW OPTIONS, COPY LINK, INVITE FRIENDS) */
+
+/* Bottom actions wrapper */
+
+.ProBattlesComponentStyle-mainContainer > div:has(> .BattleInfoComponentStyle-blockCard) > div:last-child {
+	width: 100%;
+}
+
+/* Action rows (Report / Custom options) */
+
+.BattleInfoComponentStyle-customOptions {
+	box-sizing: border-box;
+	background: none;
+	border-top: .1em solid var(--severitium-dark-gray-color);
+	border-bottom: none;
+	transition: background-color .2s ease;
+}
+
+.BattleInfoComponentStyle-customOptions:not([data-state='disabled']):hover {
+	background: none;
+	background-color: var(--severitium-light-transparent-background3);
+}
+
+/* Left description label */
+
+.BattleInfoComponentStyle-descriptionCustomOptions > p {
+	color: var(--severitium-light-gray-text-color);
+}
+
+/* Right action link */
+
+.BattleInfoComponentStyle-linkCustomOptions {
+	color: var(--severitium-white-text-color);
+	transition: color .2s ease;
+}
+
+.BattleInfoComponentStyle-customOptions:not([data-state='disabled']):hover .BattleInfoComponentStyle-linkCustomOptions {
+	color: var(--severitium-main-color);
+}
+
+/* Disabled report link */
+
+.BattleInfoComponentStyle-linkCustomOptions[data-state='disabled'] {
+	color: var(--severitium-gray-color);
+	cursor: default;
+}
+
+/* Copy link & invite friends row */
+
+.BattleInfoComponentStyle-invite {
+	box-sizing: border-box;
+	border-top: .1em solid var(--severitium-dark-gray-color);
+	border-bottom: .1em solid var(--severitium-dark-gray-color);
+}
+
+/* Copy link button half */
+
+.BattleInfoComponentStyle-invite > div:first-child {
+	flex: 1 1 50%;
+	height: 100%;
+	margin: 0;
+	padding: 0 1em;
+	box-sizing: border-box;
+	background: none;
+	transition: background-color .2s ease;
+}
+
+.BattleInfoComponentStyle-invite > div:first-child:not([data-state='copied']):hover {
+	background: none;
+	background-color: var(--severitium-light-transparent-background3);
+}
+
+/* Copy link text */
+
+.BattleInfoComponentStyle-invite > div:first-child > p {
+	color: var(--severitium-white-text-color);
+	transition: color .2s ease;
+}
+
+.BattleInfoComponentStyle-invite > div:first-child:not([data-state='copied']):hover > p {
+	color: var(--severitium-main-color);
+}
+
+/* Copied state */
+
+.BattleInfoComponentStyle-invite > div:first-child[data-state='copied'] {
+	cursor: default;
+}
+
+.BattleInfoComponentStyle-invite > div:first-child[data-state='copied']::before {
+	content: '';
+	display: block;
+	flex-shrink: 0;
+	width: 1em;
+	height: 1em;
+	margin-right: .4em;
+	background-color: var(--severitium-green-text-color);
+	-webkit-mask-image: var(--severitium-general-action-checkmark-icon);
+			mask-image: var(--severitium-general-action-checkmark-icon);
+	-webkit-mask-size: contain;
+			mask-size: contain;
+	-webkit-mask-position: center;
+			mask-position: center;
+	-webkit-mask-repeat: no-repeat;
+			mask-repeat: no-repeat;
+}
+
+.BattleInfoComponentStyle-invite > div:first-child[data-state='copied'] > p {
+	color: var(--severitium-green-text-color);
+}
+
+/* Invite friends button half */
+
+.BattleInfoComponentStyle-invite > div:last-child {
+	flex: 1 1 50%;
+	height: 100%;
+	padding: 0 1em;
+	justify-content: flex-end;
+	box-sizing: border-box;
+	border-left: .1em solid var(--severitium-dark-gray-color);
+	background: none;
+	transition: background-color .2s ease;
+}
+
+.BattleInfoComponentStyle-invite > div:last-child:hover {
+	background: none;
+	background-color: var(--severitium-light-transparent-background3);
+}
+
+.BattleInfoComponentStyle-invite > div:last-child > .BattleInfoComponentStyle-linkCustomOptions {
+	margin-right: .5em;
+}
+
+.BattleInfoComponentStyle-invite > div:last-child:hover > .BattleInfoComponentStyle-linkCustomOptions {
+	color: var(--severitium-main-color);
+}
+
+.BattleInfoComponentStyle-invite > div:last-child > h3.-commonBlockForHotKey {
+	margin-right: 0;
+}
+
+/* Hotkeys inside the right panel */
+
+.ProBattlesComponentStyle-mainContainer > div:has(> .BattleInfoComponentStyle-blockCard) h3.-commonBlockForHotKey {
+	background: transparent;
+	border: var(--severitium-gray-color) dashed .1em;
+	border-radius: var(--severitium-border-radius);
+	color: var(--severitium-dark-white-text-color);
+	box-shadow: none;
+}
+
+/* JOIN BATTLE BUTTONS */
+
+/* Join buttons container (team & DM modes — full width & height) */
+
+.ProBattlesComponentStyle-mainContainer .BattleInfoComponentStyle-invite + div {
+	width: 100%;
+	height: 6em;
+	padding: 0;
+	gap: 0;
+	box-sizing: border-box;
+}
+
+/* Button slot wrappers (team slots & DM disabled tooltip wrapper) */
+
+.ProBattlesComponentStyle-mainContainer .BattleInfoComponentStyle-invite + div > div:not(:has(> span)) {
+	flex: 1 1 0;
+	width: auto;
+	height: 100%;
+	box-sizing: border-box;
+}
+
+/* Join button base (team buttons, DM enabled button, DM disabled button) */
+
+.ProBattlesComponentStyle-mainContainer .BattleInfoComponentStyle-invite + div > div.-flexCenterAlignCenter:has(> span),
+.ProBattlesComponentStyle-mainContainer .BattleInfoComponentStyle-invite + div > div > div.-flexCenterAlignCenter:has(> span) {
+	position: relative;
+	flex: 1 1 0;
+	width: 100%;
+	height: 100%;
+	min-width: 0;
+	min-height: 0;
+	box-sizing: border-box;
+	outline: none;
+	box-shadow: none;
+	border-radius: 0;
+	transition: border-color .2s ease;
+}
+
+/* Enabled join button */
+
+.ProBattlesComponentStyle-mainContainer .BattleInfoComponentStyle-invite + div > div.-flexCenterAlignCenter:has(> span):not(.ButtonComponentStyle-disabled),
+.ProBattlesComponentStyle-mainContainer .BattleInfoComponentStyle-invite + div > div > div.-flexCenterAlignCenter:has(> span):not(.ButtonComponentStyle-disabled) {
+	background: none;
+	background-color: var(--severitium-green-button-background);
+	border: var(--severitium-green-button-border-color) solid .1em;
+}
+
+/* Enabled join button on hover */
+
+.ProBattlesComponentStyle-mainContainer .BattleInfoComponentStyle-invite + div > div.-flexCenterAlignCenter:has(> span):not(.ButtonComponentStyle-disabled):hover,
+.ProBattlesComponentStyle-mainContainer .BattleInfoComponentStyle-invite + div > div > div.-flexCenterAlignCenter:has(> span):not(.ButtonComponentStyle-disabled):hover {
+	box-shadow: none;
+	background-color: var(--severitium-green-button-background);
+	border-color: var(--severitium-green-button-border-color-hover);
+}
+
+/* Enabled join button text */
+
+.ProBattlesComponentStyle-mainContainer .BattleInfoComponentStyle-invite + div > div.-flexCenterAlignCenter:has(> span):not(.ButtonComponentStyle-disabled) > span,
+.ProBattlesComponentStyle-mainContainer .BattleInfoComponentStyle-invite + div > div > div.-flexCenterAlignCenter:has(> span):not(.ButtonComponentStyle-disabled) > span {
+	margin-top: .75em;
+	color: var(--severitium-green-button-color);
+}
+
+/* Disabled join button (theme standard: no visible border, gray button fill) */
+
+.ProBattlesComponentStyle-mainContainer .BattleInfoComponentStyle-invite + div > div.-flexCenterAlignCenter.ButtonComponentStyle-disabled:has(> span),
+.ProBattlesComponentStyle-mainContainer .BattleInfoComponentStyle-invite + div > div > div.-flexCenterAlignCenter.ButtonComponentStyle-disabled:has(> span) {
+	background: none;
+	background-color: var(--severitium-gray-button-background);
+	border: transparent solid .1em;
+	box-shadow: none;
+}
+
+/* Disabled join button text */
+
+.ProBattlesComponentStyle-mainContainer .BattleInfoComponentStyle-invite + div > div.-flexCenterAlignCenter.ButtonComponentStyle-disabled:has(> span) > span,
+.ProBattlesComponentStyle-mainContainer .BattleInfoComponentStyle-invite + div > div > div.-flexCenterAlignCenter.ButtonComponentStyle-disabled:has(> span) > span {
+	margin-top: .75em;
+	color: var(--severitium-gray-button-color);
+	opacity: .5;
+}
+
+/* Disabled join button hotkey */
+
+.ProBattlesComponentStyle-mainContainer .BattleInfoComponentStyle-invite + div > div.-flexCenterAlignCenter.ButtonComponentStyle-disabled:has(> span) > h3.-commonBlockForHotKey,
+.ProBattlesComponentStyle-mainContainer .BattleInfoComponentStyle-invite + div > div > div.-flexCenterAlignCenter.ButtonComponentStyle-disabled:has(> span) > h3.-commonBlockForHotKey {
+	opacity: .4;
+}
