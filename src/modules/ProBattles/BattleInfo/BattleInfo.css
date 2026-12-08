@@ -14,7 +14,7 @@
 	position: relative;
 	box-sizing: border-box;
 	background-color: var(--severitium-dark-transparent-background2);
-	border-left: .1em solid var(--severitium-dark-gray-color);
+	border-left: .1em solid var(--severitium-gray-color);
 }
 
 /* EMPTY PLACEHOLDER ("CHOOSE A BATTLE") */
@@ -24,7 +24,7 @@
 .BattleInfoComponentStyle-commonBlockSelectBattle {
 	box-sizing: border-box;
 	background-color: var(--severitium-dark-transparent-background2);
-	border-left: .1em solid var(--severitium-dark-gray-color);
+	border-left: .1em solid var(--severitium-gray-color);
 	overflow: hidden;
 }
 

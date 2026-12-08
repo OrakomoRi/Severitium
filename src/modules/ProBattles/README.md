@@ -6,3 +6,4 @@ Here are stored all modules for 'PRO battles' elements / events.
 
 - [Battle info](./BattleInfo/README.md)
 - [Battle list](./BattleList/README.md)
+- [Battle modes](./BattleModes/README.md)

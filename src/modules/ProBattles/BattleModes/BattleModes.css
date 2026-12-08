@@ -1,0 +1,744 @@
+/* BATTLE MODES SIDEBAR */
+
+/* Left sidebar outer container (collapsed) */
+
+.ProBattlesComponentStyle-mainContainer > div:has(> div > .BattleModesComponentStyle-blockModesFilter) {
+	box-sizing: border-box;
+	background-color: var(--severitium-dark-transparent-background2);
+	border-right: .1em solid var(--severitium-gray-color);
+	transition: background-color .2s ease;
+}
+
+/* Left sidebar outer container (expanded overlay) */
+
+.ProBattlesComponentStyle-mainContainer > div:has(.BattleModesComponentStyle-search) {
+	background-color: var(--severitium-dark-transparent-background4);
+	-webkit-backdrop-filter: blur(.5em);
+			backdrop-filter: blur(.5em);
+}
+
+/* Left sidebar inner column (remove duplicate game border & keep flush) */
+
+.ProBattlesComponentStyle-mainContainer > div:has(> div > .BattleModesComponentStyle-blockModesFilter) > div {
+	width: 100%;
+	border-right: none;
+}
+
+/* TOP HEADER (TOGGLE BUTTON, CIRCULAR PROGRESS BAR, DAILY FUND) */
+
+/* Top header row */
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-button {
+	width: 100%;
+}
+
+/* Toggle button wrapper (no square hover box — hover stays circular on the ring) */
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-button > div:first-child:hover {
+	background-color: transparent;
+}
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-button:not(:has(.BattleModesComponentStyle-fund)) > div:first-child {
+	width: 100%;
+}
+
+/* Icon inside the circular toggle button */
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-button > div:first-child > .-maskImageContain {
+	position: relative;
+	z-index: 1;
+	background-color: var(--severitium-extra-light-gray-color);
+	transition: background-color .2s ease;
+}
+
+/* Collapsed icon hover */
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-button > div:first-child:hover > .-maskImageContain {
+	background-color: var(--severitium-white-color);
+}
+
+/* Expanded close icon (custom cross matching modals) */
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-button:has(.BattleModesComponentStyle-fund) > div:first-child > .-maskImageContain {
+	width: 1em;
+	height: 1em;
+	background-color: var(--severitium-white-color);
+	-webkit-mask-image: var(--severitium-general-action-cross-icon);
+			mask-image: var(--severitium-general-action-cross-icon);
+}
+
+/* Expanded close icon hover (matches modal close button) */
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-button:has(.BattleModesComponentStyle-fund) > div:first-child:hover > .-maskImageContain {
+	background-color: var(--severitium-red-color);
+}
+
+/* Circular progress bar container (circular hover highlight) */
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-button > div:first-child > div:not(.-maskImageContain) {
+	border-radius: 50%;
+	transition: background-color .2s ease;
+}
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-button > div:first-child:hover > div:not(.-maskImageContain) {
+	background-color: var(--severitium-light-transparent-background3);
+}
+
+/* Circular progress bar track ring */
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-button > div:first-child > div:not(.-maskImageContain) > div:first-child {
+	border-color: var(--severitium-dark-gray-color);
+	transition: border-color .2s ease;
+}
+
+/* Circular progress bar track ring on hover */
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-button > div:first-child:hover > div:not(.-maskImageContain) > div:first-child {
+	border-color: var(--severitium-gray-color);
+}
+
+/* Circular progress bar active arc */
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-button > div:first-child > div:not(.-maskImageContain) > div:last-child > div {
+	border-color: var(--severitium-main-color);
+}
+
+/* Hotkey inside the top toggle header (if shown) */
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-button h3 {
+	background: transparent;
+	border: var(--severitium-gray-color) dashed .1em;
+	border-radius: var(--severitium-border-radius);
+	color: var(--severitium-dark-white-text-color);
+}
+
+/* Expanded header fund button (clean transparent at rest, soft pill on hover) */
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-fund {
+	box-sizing: border-box;
+	width: auto;
+	height: 2.5em;
+	flex: 1 1 auto;
+	justify-content: flex-start;
+	gap: .85em;
+	margin-right: 1.5em;
+	padding: 0 .65em;
+	background: none;
+	background-color: transparent;
+	border-radius: var(--severitium-border-radius);
+	transition: background-color .2s ease;
+}
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-fund:hover {
+	background: none;
+	background-color: var(--severitium-light-transparent-background3);
+}
+
+/* Fund items spacing */
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-fund > div:last-child {
+	margin-left: 0;
+}
+
+/* Fund crystal icon replacement */
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-fund > div:first-child > img {
+	display: none;
+}
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-fund > div:first-child::before {
+	content: '';
+	display: block;
+	flex-shrink: 0;
+	width: 1em;
+	height: 1em;
+	margin-right: .3em;
+	background-color: var(--severitium-crystal-color);
+	-webkit-mask-image: var(--severitium-game-currency-crystal-icon);
+			mask-image: var(--severitium-game-currency-crystal-icon);
+	-webkit-mask-size: contain;
+			mask-size: contain;
+	-webkit-mask-position: center;
+			mask-position: center;
+	-webkit-mask-repeat: no-repeat;
+			mask-repeat: no-repeat;
+}
+
+/* Fund crystal amount */
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-fund > div:first-child > span {
+	line-height: normal;
+	text-box-trim: trim-both;
+	text-box-edge: cap alphabetic;
+	color: var(--severitium-crystal-color);
+}
+
+/* Fund XP amount (icon is provided by General/XP) */
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-fund > div:last-child > span {
+	line-height: normal;
+	text-box-trim: trim-both;
+	text-box-edge: cap alphabetic;
+	color: var(--severitium-green-text-color);
+}
+
+/* Subtle info icon cue on the clickable fund button */
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-fund::after {
+	content: '';
+	display: block;
+	flex-shrink: 0;
+	width: .85em;
+	height: .85em;
+	margin-left: auto;
+	background-color: var(--severitium-light-gray-color);
+	-webkit-mask-image: var(--severitium-game-items-info-icon);
+			mask-image: var(--severitium-game-items-info-icon);
+	-webkit-mask-size: contain;
+			mask-size: contain;
+	-webkit-mask-position: center;
+			mask-position: center;
+	-webkit-mask-repeat: no-repeat;
+			mask-repeat: no-repeat;
+	transition: background-color .2s ease;
+}
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-fund:hover::after {
+	background-color: var(--severitium-blue-color);
+}
+
+/* SEARCH CONTROL (COLLAPSED BUTTON & EXPANDED INPUT) */
+
+/* Collapsed search button */
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-button + div:not(:has(.BattleModesComponentStyle-search)) {
+	position: relative;
+	box-sizing: border-box;
+	margin-left: auto;
+	margin-right: auto;
+	border: none;
+	border-radius: var(--severitium-border-radius);
+	cursor: pointer;
+	transition: background-color .2s ease;
+}
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-button + div:not(:has(.BattleModesComponentStyle-search)):hover {
+	background-color: var(--severitium-light-transparent-background3);
+}
+
+/* Collapsed search icon (loupe) */
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-button + div:not(:has(.BattleModesComponentStyle-search)) > .-maskImageContain {
+	position: static;
+	width: 1.35em;
+	height: 1.35em;
+	background-color: var(--severitium-extra-light-gray-color);
+	-webkit-mask-image: var(--severitium-general-action-loupe-icon);
+			mask-image: var(--severitium-general-action-loupe-icon);
+	-webkit-mask-size: contain;
+			mask-size: contain;
+	-webkit-mask-position: center;
+			mask-position: center;
+	-webkit-mask-repeat: no-repeat;
+			mask-repeat: no-repeat;
+	transition: background-color .2s ease;
+}
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-button + div:not(:has(.BattleModesComponentStyle-search)):hover > .-maskImageContain {
+	background-color: var(--severitium-white-color);
+}
+
+/* Expanded search container */
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-button + div:has(.BattleModesComponentStyle-search) {
+	width: 100%;
+}
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-search {
+	margin-left: auto;
+	margin-right: auto;
+}
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-search .SearchInputComponentStyle-search {
+	width: 100%;
+	height: auto;
+}
+
+/* Expanded search input (aligned with FriendsScreen search input) */
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-search .SearchInputComponentStyle-searchInput {
+	height: 2.75em;
+	border-radius: 0;
+}
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-search .SearchInputComponentStyle-searchInput > input {
+	padding-left: .25em;
+	padding-right: 2.25em;
+	box-shadow: none;
+	border-radius: 0;
+	border-bottom: .1em solid var(--severitium-light-gray-color);
+	color: var(--severitium-white-text-color);
+	transition: border-color .2s ease;
+}
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-search .SearchInputComponentStyle-searchInput > input:hover {
+	box-shadow: none;
+}
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-search .SearchInputComponentStyle-searchInput > input:focus,
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-search .SearchInputComponentStyle-searchInput > input:focus:hover {
+	box-shadow: none;
+	border-color: var(--severitium-white-color);
+}
+
+/* Search input placeholder */
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-search .SearchInputComponentStyle-searchInput > input::-webkit-input-placeholder {
+	color: var(--severitium-light-gray-text-color);
+	-webkit-transition: color .2s ease;
+	transition: color .2s ease;
+}
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-search .SearchInputComponentStyle-searchInput > input:-ms-input-placeholder {
+	color: var(--severitium-light-gray-text-color);
+	-ms-transition: color .2s ease;
+	transition: color .2s ease;
+}
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-search .SearchInputComponentStyle-searchInput > input::placeholder {
+	color: var(--severitium-light-gray-text-color);
+	transition: color .2s ease;
+}
+
+/* Search input placeholder on hover & focus */
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-search .SearchInputComponentStyle-searchInput:hover > input::-webkit-input-placeholder,
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-search .SearchInputComponentStyle-searchInput > input:focus::-webkit-input-placeholder {
+	color: var(--severitium-white-text-color);
+}
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-search .SearchInputComponentStyle-searchInput:hover > input:-ms-input-placeholder,
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-search .SearchInputComponentStyle-searchInput > input:focus:-ms-input-placeholder {
+	color: var(--severitium-white-text-color);
+}
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-search .SearchInputComponentStyle-searchInput:hover > input::placeholder,
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-search .SearchInputComponentStyle-searchInput > input:focus::placeholder {
+	color: var(--severitium-white-text-color);
+}
+
+/* Expanded search icon (loupe) */
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-search .SearchInputComponentStyle-searchInput > div.-backgroundImageContain {
+	right: .25em;
+	width: 1.35em;
+	height: 1.35em;
+	background-image: none;
+	background-color: var(--severitium-light-gray-color);
+	-webkit-mask-position: center;
+			mask-position: center;
+	-webkit-mask-repeat: no-repeat;
+			mask-repeat: no-repeat;
+	-webkit-mask-size: contain;
+			mask-size: contain;
+	-webkit-mask-image: var(--severitium-general-action-loupe-icon);
+			mask-image: var(--severitium-general-action-loupe-icon);
+	transition: background-color .2s ease;
+}
+
+/* Expanded search icon on hover & focus */
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-search .SearchInputComponentStyle-searchInput:hover > div.-backgroundImageContain,
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-search .SearchInputComponentStyle-searchInput > input:focus + div.-backgroundImageContain {
+	background-image: none;
+	background-color: var(--severitium-white-color);
+}
+
+/* BATTLE MODE FILTERS (SELECTED, AVAILABLE, INACTIVE — BORDERLESS) */
+
+/* Mode filter list scrollbar */
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-blockModesFilter:hover {
+	scrollbar-color: var(--severitium-gray-color) transparent;
+}
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-blockModesFilter:hover::-webkit-scrollbar-thumb {
+	background-color: var(--severitium-dark-gray-color);
+	border-radius: var(--severitium-border-radius);
+}
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-blockModesFilter:hover::-webkit-scrollbar-thumb:hover {
+	background-color: var(--severitium-gray-color);
+}
+
+/* Base mode filter item (collapsed icon tile & expanded full row) */
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-blockModesFilter > div {
+	box-sizing: border-box;
+	margin-left: auto;
+	margin-right: auto;
+	border: none;
+	border-radius: var(--severitium-border-radius);
+	background-color: transparent;
+	box-shadow: none;
+	transition: background-color .2s ease;
+}
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-blockModesFilter > div:hover {
+	box-shadow: none;
+}
+
+/* Base mode icon */
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-blockModesFilter > div > .-maskImageContain {
+	transition: background-color .2s ease, opacity .2s ease;
+}
+
+/* Base mode label (expanded) */
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-blockModesFilter > div > div > p {
+	transition: color .2s ease, opacity .2s ease;
+}
+
+/* Available mode (has battles) */
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-blockModesFilter > div[data-state='available'] {
+	background-color: transparent;
+	cursor: pointer;
+}
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-blockModesFilter > div[data-state='available'] > .-maskImageContain {
+	background-color: var(--severitium-extra-light-gray-color);
+	opacity: 1;
+}
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-blockModesFilter > div[data-state='available'] > div > p {
+	color: var(--severitium-white-text-color);
+	opacity: 1;
+}
+
+/* Available mode on hover */
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-blockModesFilter > div[data-state='available']:hover {
+	background-color: var(--severitium-light-transparent-background3);
+}
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-blockModesFilter > div[data-state='available']:hover > .-maskImageContain {
+	background-color: var(--severitium-white-color);
+}
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-blockModesFilter > div[data-state='available']:hover > div > p {
+	color: var(--severitium-white-text-color);
+}
+
+/* Selected mode */
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-blockModesFilter > div[data-state='selected'] {
+	background-color: var(--severitium-red-transparent-background1);
+	cursor: default;
+}
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-blockModesFilter > div[data-state='selected'] > .-maskImageContain {
+	background-color: var(--severitium-main-color);
+	opacity: 1;
+}
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-blockModesFilter > div[data-state='selected'] > div > p {
+	color: var(--severitium-main-color);
+	opacity: 1;
+}
+
+/* Inactive mode (no battles in category) */
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-blockModesFilter > div[data-state='inactive'] {
+	background-color: transparent;
+	cursor: default;
+}
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-blockModesFilter > div[data-state='inactive'] > .-maskImageContain {
+	background-color: var(--severitium-gray-color);
+	opacity: .4;
+}
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-blockModesFilter > div[data-state='inactive'] > div > p {
+	color: var(--severitium-gray-color);
+	opacity: .5;
+}
+
+/* CREATE BATTLE BUTTON */
+
+/* Create battle button (collapsed & expanded — unified with green join buttons) */
+
+.ProBattlesComponentStyle-mainContainer .ProBattlesComponentStyle-createBattleButton {
+	left: 0;
+	box-sizing: border-box;
+	gap: .75em;
+	background-color: var(--severitium-green-button-background);
+	border: var(--severitium-green-button-border-color) solid .1em;
+	transition: border-color .2s ease;
+}
+
+/* Match expanded sidebar width exactly (fixes game's 22.55em overhang) */
+
+.ProBattlesComponentStyle-mainContainer > div:has(.BattleModesComponentStyle-search) .ProBattlesComponentStyle-createBattleButton {
+	width: 22.5em;
+}
+
+.ProBattlesComponentStyle-mainContainer .ProBattlesComponentStyle-createBattleButton:hover {
+	background-color: var(--severitium-green-button-background);
+	border-color: var(--severitium-green-button-border-color-hover);
+}
+
+/* Create battle plus icon */
+
+.ProBattlesComponentStyle-mainContainer .ProBattlesComponentStyle-createBattleButton > .IconStyle-iconAddBattle {
+	width: 1.35em;
+	height: 1.35em;
+	margin: 0;
+	background-color: var(--severitium-green-button-color);
+	-webkit-mask-image: var(--severitium-general-action-plus-sign-icon);
+			mask-image: var(--severitium-general-action-plus-sign-icon);
+	-webkit-mask-size: contain;
+			mask-size: contain;
+	-webkit-mask-position: center;
+			mask-position: center;
+	-webkit-mask-repeat: no-repeat;
+			mask-repeat: no-repeat;
+}
+
+/* Create battle label (expanded) */
+
+.ProBattlesComponentStyle-mainContainer .ProBattlesComponentStyle-createBattleButton > p {
+	color: var(--severitium-green-button-color);
+}
+
+/* Create battle hotkey ("C") */
+
+.ProBattlesComponentStyle-mainContainer .ProBattlesComponentStyle-createBattleButton > h3 {
+	background: transparent;
+	border: var(--severitium-gray-color) dashed .1em;
+	border-radius: var(--severitium-border-radius);
+	color: var(--severitium-dark-white-text-color);
+}
+
+/* PRO BATTLE FUND MODAL */
+
+/* Modal window (centered floating dialog with bounded height & internal scroll) */
+
+#modal-root .ModalStyle-shaded > div:has(.HeadlineComponentStyle-popupHeadlineContent):has(.UserInfoContainerStyle-tooltipContainer) {
+	right: auto;
+	width: 34em;
+	max-width: 90vw;
+	height: auto;
+	max-height: 85vh;
+	gap: 0;
+	overflow: hidden;
+}
+
+/* Modal header */
+
+.ModalStyle-shaded > div:has(.HeadlineComponentStyle-popupHeadlineContent):has(.UserInfoContainerStyle-tooltipContainer) > div:first-child {
+	flex-shrink: 0;
+	padding: 1.25em 1.5em;
+	border-bottom: .1em solid var(--severitium-dark-gray-color);
+}
+
+/* Modal header inner row (title + hotkey + close cross without overlap) */
+
+.ModalStyle-shaded > div:has(.HeadlineComponentStyle-popupHeadlineContent):has(.UserInfoContainerStyle-tooltipContainer) > div:first-child > div {
+	display: flex;
+	align-items: center;
+	gap: .75em;
+}
+
+/* Modal close hotkey ("Z") */
+
+.ModalStyle-shaded > div:has(.HeadlineComponentStyle-popupHeadlineContent):has(.UserInfoContainerStyle-tooltipContainer) > div:first-child div.-commonBlockForHotKey {
+	position: static;
+	right: auto;
+	margin-left: auto;
+	background: transparent;
+	color: var(--severitium-dark-white-text-color);
+	border: var(--severitium-gray-color) dashed .1em;
+	border-radius: var(--severitium-border-radius);
+}
+
+/* Modal close cross (in flex flow beside hotkey) */
+
+.ModalStyle-shaded > div:has(.HeadlineComponentStyle-popupHeadlineContent):has(.UserInfoContainerStyle-tooltipContainer) > div:first-child .DialogContainerComponentStyle-imgClose {
+	position: static;
+	flex-shrink: 0;
+	margin: 0;
+}
+
+/* Modal scrollable body */
+
+.ModalStyle-shaded > div:has(.HeadlineComponentStyle-popupHeadlineContent):has(.UserInfoContainerStyle-tooltipContainer) > div:last-child {
+	flex: 1 1 auto;
+	min-height: 0;
+	padding: 1.25em 2em 1.75em;
+	overflow-y: auto;
+}
+
+.ModalStyle-shaded > div:has(.HeadlineComponentStyle-popupHeadlineContent):has(.UserInfoContainerStyle-tooltipContainer) > div:last-child::-webkit-scrollbar {
+	width: .4em;
+}
+
+.ModalStyle-shaded > div:has(.HeadlineComponentStyle-popupHeadlineContent):has(.UserInfoContainerStyle-tooltipContainer) > div:last-child::-webkit-scrollbar-track {
+	background-color: transparent;
+}
+
+.ModalStyle-shaded > div:has(.HeadlineComponentStyle-popupHeadlineContent):has(.UserInfoContainerStyle-tooltipContainer) > div:last-child::-webkit-scrollbar-thumb {
+	background-color: var(--severitium-dark-gray-color);
+	border-radius: var(--severitium-border-radius);
+}
+
+.ModalStyle-shaded > div:has(.HeadlineComponentStyle-popupHeadlineContent):has(.UserInfoContainerStyle-tooltipContainer) > div:last-child::-webkit-scrollbar-thumb:hover {
+	background-color: var(--severitium-gray-color);
+}
+
+/* Progress circles row (crystals & XP — fix vertical clipping from box-sizing) */
+
+.ModalStyle-shaded > div:has(.HeadlineComponentStyle-popupHeadlineContent):has(.UserInfoContainerStyle-tooltipContainer) > div:last-child > div:first-child {
+	height: auto;
+	padding: .25em 0 1.5em;
+	gap: 2.5em;
+}
+
+/* Individual progress circle wrappers */
+
+.ModalStyle-shaded > div:has(.HeadlineComponentStyle-popupHeadlineContent):has(.UserInfoContainerStyle-tooltipContainer) > div:last-child > div:first-child > div {
+	position: relative;
+	padding: 0;
+	background-image: none;
+}
+
+/* Centered ring track & active arcs (fix offset from box-sizing: border-box) */
+
+.ModalStyle-shaded > div:has(.HeadlineComponentStyle-popupHeadlineContent):has(.UserInfoContainerStyle-tooltipContainer) > div:last-child > div:first-child > div > div > div:first-child,
+.ModalStyle-shaded > div:has(.HeadlineComponentStyle-popupHeadlineContent):has(.UserInfoContainerStyle-tooltipContainer) > div:last-child > div:first-child > div > div > div:last-child > div {
+	width: 100%;
+	height: 100%;
+}
+
+/* Ring track color */
+
+.ModalStyle-shaded > div:has(.HeadlineComponentStyle-popupHeadlineContent):has(.UserInfoContainerStyle-tooltipContainer) > div:last-child > div:first-child > div > div > div:first-child {
+	border-color: var(--severitium-dark-gray-color);
+}
+
+/* Crystal circle custom icon */
+
+.ModalStyle-shaded > div:has(.HeadlineComponentStyle-popupHeadlineContent):has(.UserInfoContainerStyle-tooltipContainer) > div:last-child > div:first-child > div:first-child::before {
+	content: '';
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: 3em;
+	height: 3em;
+	-webkit-transform: translate(-50%, -50%);
+			transform: translate(-50%, -50%);
+	background-color: var(--severitium-crystal-color);
+	-webkit-mask-image: var(--severitium-game-currency-crystal-icon);
+			mask-image: var(--severitium-game-currency-crystal-icon);
+	-webkit-mask-size: contain;
+			mask-size: contain;
+	-webkit-mask-position: center;
+			mask-position: center;
+	-webkit-mask-repeat: no-repeat;
+			mask-repeat: no-repeat;
+}
+
+/* Crystal circle active arc */
+
+.ModalStyle-shaded > div:has(.HeadlineComponentStyle-popupHeadlineContent):has(.UserInfoContainerStyle-tooltipContainer) > div:last-child > div:first-child > div:first-child > div > div:last-child > div {
+	border-color: var(--severitium-crystal-color);
+}
+
+/* XP circle custom icon */
+
+.ModalStyle-shaded > div:has(.HeadlineComponentStyle-popupHeadlineContent):has(.UserInfoContainerStyle-tooltipContainer) > div:last-child > div:first-child > div:last-child::before {
+	content: '';
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: 3em;
+	height: 3em;
+	-webkit-transform: translate(-50%, -50%);
+			transform: translate(-50%, -50%);
+	background-image: var(--severitium-game-icons-xp-icon);
+	background-size: contain;
+	background-position: center;
+	background-repeat: no-repeat;
+}
+
+/* XP circle active arc */
+
+.ModalStyle-shaded > div:has(.HeadlineComponentStyle-popupHeadlineContent):has(.UserInfoContainerStyle-tooltipContainer) > div:last-child > div:first-child > div:last-child > div > div:last-child > div {
+	border-color: var(--severitium-green-color);
+}
+
+/* Battle fund rules heading & body copy */
+
+.ModalStyle-shaded > div:has(.HeadlineComponentStyle-popupHeadlineContent):has(.UserInfoContainerStyle-tooltipContainer) > div:last-child > h2 {
+	font-size: 1.5em;
+	color: var(--severitium-white-text-color);
+	margin-bottom: .25em;
+}
+
+.ModalStyle-shaded > div:has(.HeadlineComponentStyle-popupHeadlineContent):has(.UserInfoContainerStyle-tooltipContainer) > div:last-child > p {
+	font-size: 1em;
+	line-height: 1.45;
+	color: var(--severitium-extra-light-gray-text-color);
+	padding-top: .65em;
+}
+
+/* Premium account card inside modal (aligned with Lobby Premium modal) */
+
+.ModalStyle-shaded > div:has(.HeadlineComponentStyle-popupHeadlineContent):has(.UserInfoContainerStyle-tooltipContainer) div:has(> .UserInfoContainerStyle-tooltipContainer) {
+	margin-top: 1.5em;
+	padding: 1.25em;
+	background: var(--severitium-dark-transparent-background1);
+	border: .1em solid var(--severitium-gold-button-border-color);
+	border-radius: var(--severitium-border-radius);
+}
+
+/* Premium card heading with crown icon */
+
+.ModalStyle-shaded > div:has(.HeadlineComponentStyle-popupHeadlineContent):has(.UserInfoContainerStyle-tooltipContainer) div:has(> .UserInfoContainerStyle-tooltipContainer) > span {
+	display: flex;
+	align-items: center;
+	gap: .5em;
+	margin-bottom: .5em;
+	font-size: 1.125em;
+	font-family: BaseFontMedium, FallbackFontMedium;
+	letter-spacing: .04em;
+	color: var(--severitium-gold-text-color);
+}
+
+.ModalStyle-shaded > div:has(.HeadlineComponentStyle-popupHeadlineContent):has(.UserInfoContainerStyle-tooltipContainer) div:has(> .UserInfoContainerStyle-tooltipContainer) > span::before {
+	content: '';
+	display: block;
+	flex-shrink: 0;
+	width: 1.15em;
+	height: 1.15em;
+	background-color: var(--severitium-gold-text-color);
+	-webkit-mask-image: var(--severitium-game-icons-premium-icon);
+			mask-image: var(--severitium-game-icons-premium-icon);
+	-webkit-mask-size: contain;
+			mask-size: contain;
+	-webkit-mask-position: center;
+			mask-position: center;
+	-webkit-mask-repeat: no-repeat;
+			mask-repeat: no-repeat;
+}
+
+/* Premium benefits rows */
+
+.ModalStyle-shaded > div:has(.HeadlineComponentStyle-popupHeadlineContent):has(.UserInfoContainerStyle-tooltipContainer) .UserInfoContainerStyle-premiumBenefitsContainer:not(:last-of-type) {
+	border-bottom-color: var(--severitium-dark-gray-color);
+}
+
+.ModalStyle-shaded > div:has(.HeadlineComponentStyle-popupHeadlineContent):has(.UserInfoContainerStyle-tooltipContainer) .UserInfoContainerStyle-premiumBenefitsContainer > span:first-child {
+	color: var(--severitium-extra-light-gray-text-color);
+}
