@@ -5,15 +5,22 @@ import { createRuleWatcher } from '../../../libs/modules/StyleRuleInterceptor/St
 	const MODE_ITEM_SELECTOR = '.BattleModesComponentStyle-blockModesFilter > div';
 	const MODE_ICON_SELECTOR = `${MODE_ITEM_SELECTOR} > .-maskImageContain`;
 
-	// Game icon colors distinguish selected, available (has battles), and inactive (empty) modes
+	// Container backgrounds distinguish selected vs selected-inactive (empty) modes
+	const ITEM_STATE_MAP = new Map([
+		['rgba(118, 255, 51, 0.25)', 'selected'],
+		['rgba(118, 255, 51, 0.1)', 'selected-inactive'],
+	]);
+
+	// Game icon colors distinguish selected, selected-inactive, available (has battles), and inactive (empty) modes
 	const ICON_STATE_MAP = new Map([
 		['rgb(118, 255, 51)', 'selected'],
+		['rgba(118, 255, 51, 0.3)', 'selected-inactive'],
 		['rgb(191, 213, 255)', 'available'],
 		['rgba(191, 213, 255, 0.5)', 'inactive'],
 	]);
 
-	const selectedItemWatcher = createRuleWatcher({
-		values: ['rgba(118, 255, 51, 0.25)'],
+	const itemStateWatcher = createRuleWatcher({
+		values: [...ITEM_STATE_MAP.keys()],
 		properties: ['background-color'],
 	});
 
@@ -29,13 +36,14 @@ import { createRuleWatcher } from '../../../libs/modules/StyleRuleInterceptor/St
 	}
 
 	function tagModeItem(item) {
-		if (selectedItemWatcher.resolveElement(item)) {
-			setAttrIfChanged(item, 'data-state', 'selected');
+		const itemRaw = itemStateWatcher.resolveElement(item);
+		if (itemRaw) {
+			setAttrIfChanged(item, 'data-state', ITEM_STATE_MAP.get(itemRaw));
 			return;
 		}
 		const icon = item.querySelector(':scope > .-maskImageContain');
-		const raw = icon ? iconStateWatcher.resolveElement(icon) : '';
-		setAttrIfChanged(item, 'data-state', raw ? ICON_STATE_MAP.get(raw) : '');
+		const iconRaw = icon ? iconStateWatcher.resolveElement(icon) : '';
+		setAttrIfChanged(item, 'data-state', iconRaw ? ICON_STATE_MAP.get(iconRaw) : '');
 	}
 
 	function tagModeFromIcon(icon) {
@@ -45,7 +53,7 @@ import { createRuleWatcher } from '../../../libs/modules/StyleRuleInterceptor/St
 		}
 	}
 
-	selectedItemWatcher.onInsert(({ selector }) => {
+	itemStateWatcher.onInsert(({ selector }) => {
 		if (selector.includes(':')) return;
 		try {
 			for (const item of document.querySelectorAll(MODE_ITEM_SELECTOR)) {

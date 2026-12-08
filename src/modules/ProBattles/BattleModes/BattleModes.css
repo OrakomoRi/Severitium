@@ -434,7 +434,7 @@
 /* Selected mode */
 
 .ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-blockModesFilter > div[data-state='selected'] {
-	background-color: var(--severitium-red-transparent-background1);
+	background-color: color-mix(in srgb, var(--severitium-main-color) 10%, transparent);
 	cursor: default;
 }
 
@@ -446,6 +446,23 @@
 .ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-blockModesFilter > div[data-state='selected'] > div > p {
 	color: var(--severitium-main-color);
 	opacity: 1;
+}
+
+/* Selected mode with no battles left */
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-blockModesFilter > div[data-state='selected-inactive'] {
+	background-color: color-mix(in srgb, var(--severitium-main-color) 6%, transparent);
+	cursor: default;
+}
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-blockModesFilter > div[data-state='selected-inactive'] > .-maskImageContain {
+	background-color: var(--severitium-main-color);
+	opacity: .45;
+}
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-blockModesFilter > div[data-state='selected-inactive'] > div > p {
+	color: var(--severitium-main-color);
+	opacity: .5;
 }
 
 /* Inactive mode (no battles in category) */

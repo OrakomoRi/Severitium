@@ -318,7 +318,7 @@
 /* Selected row */
 
 .ProBattlesComponentStyle-table > tbody > tr.modeLimitIcon[data-selected='true'] {
-	background-color: var(--severitium-red-transparent-background1);
+	background-color: color-mix(in srgb, var(--severitium-main-color) 10%, transparent);
 }
 
 /* Cell dividers */
