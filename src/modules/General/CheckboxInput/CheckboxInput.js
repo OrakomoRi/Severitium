@@ -1,101 +1,64 @@
 import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandler.js';
 
 (function () {
+	const CHECKBOX_SELECTOR = '.CheckBoxStyle-checkbox input[type="checkbox"]';
+	// The game draws an unchecked box with an `incorrect*.svg` icon
+	const UNCHECKED_ICON_RE = /\/incorrect[^/]*\.svg["']?\)?$/;
+
+	// Inputs already initialized; an input removed and inserted again is initialized again
 	const processedCheckboxes = new WeakSet();
+	let lastClickedInput = null;
 
 	/**
-	 * Initializes a checkbox input by detecting its visual state from span::before background
-	 * 
-	 * @param {HTMLInputElement} input - The checkbox input to initialize
+	 * Read the state the game draws on a checkbox (the `::before` icon of its label's span) into
+	 * `data-state` and `checked`, without a transition for this first paint.
 	 */
 	function initializeCheckbox(input) {
 		if (processedCheckboxes.has(input)) return;
 
-		const label = input.closest('label');
-		if (!label) return;
-
-		const span = label.querySelector('span');
+		const span = input.closest('label')?.querySelector('span');
 		if (!span) return;
 
-		const computed = getComputedStyle(span, '::before');
-		const bg = computed.backgroundImage || '';
+		const icon = getComputedStyle(span, '::before').backgroundImage || '';
+		const state = UNCHECKED_ICON_RE.test(icon) ? 'off' : 'on';
 
 		input.classList.add('no-transition');
-
-		let state = 'off';
-		if (/\/incorrect[^\/]*\.svg["']?\)?$/.test(bg)) {
-			state = 'off';
-		} else {
-			state = 'on';
-		}
-
 		input.setAttribute('data-state', state);
-		input.checked = (state === 'on');
+		input.checked = state === 'on';
 		processedCheckboxes.add(input);
 	}
 
-	/**
-	 * Cleans up checkbox reference when it's removed
-	 * 
-	 * @param {HTMLInputElement} input - The checkbox input to clean up
-	 */
-	function cleanupCheckbox(input) {
-		if (processedCheckboxes.has(input)) {
-			processedCheckboxes.delete(input);
-		}
-	}
-
-	let lastClickedInput = null;
-
-	/**
-	 * Handles click events and toggles data-state on custom checkboxes
-	 */
+	/** Flip `data-state` of a clicked checkbox; a second event for the same click is ignored. */
 	function handleClick(e) {
-		const clickable = e.target.closest('[class*="checkbox" i]');
-		if (!clickable) return;
-
-		const input = clickable.querySelector('label > input[type="checkbox"]');
+		const input = e.target.closest('[class*="checkbox" i]')?.querySelector('label > input[type="checkbox"]');
 		if (!input) return;
 
-		if (input.classList.contains('no-transition')) {
-			input.classList.remove('no-transition');
-		}
+		if (input.classList.contains('no-transition')) input.classList.remove('no-transition');
 
+		// The label's click and the click it forwards to the input arrive within the same task
 		if (input === lastClickedInput) return;
 		lastClickedInput = input;
-
 		setTimeout(() => {
 			lastClickedInput = null;
 		}, 50);
 
-		const current = input.getAttribute('data-state') || 'off';
-		const next = current === 'on' ? 'off' : 'on';
-		input.setAttribute('data-state', next);
+		input.setAttribute('data-state', input.getAttribute('data-state') === 'on' ? 'off' : 'on');
 	}
 
-	// Initialize existing checkboxes on load
 	document.querySelectorAll('input[type="checkbox"]').forEach(initializeCheckbox);
 
-	onMutation((mutationsList) => {
-		for (const mutation of mutationsList) {
-			for (const node of mutation.addedNodes) {
-				if (node.nodeType !== 1) continue;
-
-				if (node.matches?.('.CheckBoxStyle-checkbox input[type="checkbox"]')) {
-					initializeCheckbox(node);
-				} else {
-					node.querySelectorAll?.('.CheckBoxStyle-checkbox input[type="checkbox"]').forEach(initializeCheckbox);
-				}
+	onMutation(mutations => {
+		for (const { addedNodes, removedNodes } of mutations) {
+			for (const node of addedNodes) {
+				if (node.nodeType !== Node.ELEMENT_NODE) continue;
+				if (node.matches(CHECKBOX_SELECTOR)) initializeCheckbox(node);
+				else node.querySelectorAll(CHECKBOX_SELECTOR).forEach(initializeCheckbox);
 			}
 
-			for (const node of mutation.removedNodes) {
-				if (node.nodeType !== 1) continue;
-
-				if (node.matches?.('.CheckBoxStyle-checkbox input[type="checkbox"]')) {
-					cleanupCheckbox(node);
-				} else {
-					node.querySelectorAll?.('.CheckBoxStyle-checkbox input[type="checkbox"]').forEach(cleanupCheckbox);
-				}
+			for (const node of removedNodes) {
+				if (node.nodeType !== Node.ELEMENT_NODE) continue;
+				if (node.matches(CHECKBOX_SELECTOR)) processedCheckboxes.delete(node);
+				else node.querySelectorAll(CHECKBOX_SELECTOR).forEach(input => processedCheckboxes.delete(input));
 			}
 		}
 	});

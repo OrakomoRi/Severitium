@@ -1,148 +1,58 @@
+import { watchElement } from '../../../libs/modules/MutationHandler/MutationHandler.js';
+
 (function () {
-	// State to keep track of the previous X and Y values of button background
-	let state = {
-		prevX: 10,
-		prevY: 25,
-	};
-	
-	/**
-	 * Generates a random number within a specified range with a maximum difference from the previous value
-	 * 
-	 * @param {number} min - The minimum value of the range
-	 * @param {number} max - The maximum value of the range
-	 * @param {number} prev - The previous value for comparison
-	 * @param {number} maxDifference - The maximum allowed difference between the new and previous values
-	 * @returns {number} - The generated random number
-	*/
+	const BUTTON_SELECTOR = '.MainScreenComponentStyle-playButtonContainer';
+	const DISABLED_CLASS = 'MainScreenComponentStyle-disabledButtonPlay';
+	const STEP_DELAY = 1250; // ms between background moves
+	const MAX_STEP = 35; // largest move per step, in percent
+
+	// Last background position, carried over to the next button the game renders
+	let prevX = 10;
+	let prevY = 25;
+
+	/** Buttons whose background is drifting, with the timer of the next step. */
+	const running = new Map();
+
+	/** Random integer in [min, max] no further than `maxDifference` from `prev`. */
 	function getRandomInRange(min, max, prev, maxDifference) {
-		let val;
-		do {
-			val = Math.floor(Math.random() * (max - min + 1)) + min;
-		} while (Math.abs(val - prev) > maxDifference);
-		return val;
+		const low = Math.max(min, prev - maxDifference);
+		const high = Math.min(max, prev + maxDifference);
+		return Math.floor(Math.random() * (high - low + 1)) + low;
 	}
 
-	/**
-	 * Applies background animation using requestAnimationFrame
-	 * 
-	 * @param {HTMLElement} disabledButton - The element to which the animation will be applied
-	*/
-	function applyAnimation(disabledButton) {
-		let { prevX, prevY } = state;
+	/** Drift the background of a disabled play button until it is enabled or leaves the document. */
+	function startAnimation(button) {
+		if (running.has(button)) return;
 
-		// If animation already running, do nothing
-		if (disabledButton.dataset.animationRunning) return;
-
-		disabledButton.dataset.animationRunning = "true"; // Mark animation as running
-
-		function animate() {
-			// If the element no longer has the class, stop animation
-			if (!disabledButton.classList.contains('MainScreenComponentStyle-disabledButtonPlay')) {
-				delete disabledButton.dataset.animationRunning;
+		function step() {
+			if (!button.isConnected) {
+				running.delete(button);
 				return;
 			}
+			// Enabled: the class watcher calls stopAnimation()
+			if (!button.classList.contains(DISABLED_CLASS)) return;
 
-			// Generate new random background position
-			const randomX = getRandomInRange(0, 100, prevX, 35); // Random value between 0 and 100 for X
-			const randomY = getRandomInRange(0, 100, prevY, 35); // Random value between 0 and 100 for Y
+			prevX = getRandomInRange(0, 100, prevX, MAX_STEP);
+			prevY = getRandomInRange(0, 100, prevY, MAX_STEP);
+			button.style.transition = 'background-position 0.75s ease';
+			button.style.backgroundPosition = `${prevX}% ${prevY}%`;
 
-			// Apply styles
-			disabledButton.style.transition = "background-position 0.75s ease"; // Apply smooth animation
-			disabledButton.style.backgroundPosition = `${randomX}% ${randomY}%`; // Set new background position
-
-			// Update state
-			state.prevX = randomX; // Update previous value of X in dataset
-			state.prevY = randomY; // Update previous value of Y in dataset
-
-			// Schedule next frame with delay
-			setTimeout(() => {
-				disabledButton.dataset.animationFrameId = requestAnimationFrame(animate);
-			}, 1250);
+			running.set(button, setTimeout(() => requestAnimationFrame(step), STEP_DELAY));
 		}
 
-		// Start animation
-		disabledButton.dataset.animationFrameId = requestAnimationFrame(animate);
+		running.set(button, 0);
+		requestAnimationFrame(step);
 	}
 
-	/**
-	 * Stops the background animation of the specified element
-	 * 
-	 * @param {HTMLElement} disabledButton - The element from which the animation will be stopped
-	*/
-	function stopAnimation(disabledButton) {
-		// Cancel the scheduled animation frame if it exists
-		if (disabledButton.dataset.animationFrameId) {
-			cancelAnimationFrame(Number(disabledButton.dataset.animationFrameId));
-			delete disabledButton.dataset.animationFrameId;
-		}
-		
-		// Remove animation flag
-		delete disabledButton.dataset.animationRunning;
-
-		// Assign the last background position to the parent element
-		const playButton = document.querySelector('.MainScreenComponentStyle-playButtonContainer');
-		if (playButton) {
-			playButton.style.backgroundPosition = `${state.prevX}% ${state.prevY}%`;
-		}
+	/** Stop the drift and keep the background where it ended. */
+	function stopAnimation(button) {
+		clearTimeout(running.get(button));
+		running.delete(button);
+		button.style.backgroundPosition = `${prevX}% ${prevY}%`;
 	}
 
-	/**
-	 * Handles mutations efficiently
-	 */
-	const observer = new MutationObserver((mutations) => {
-		if (typeof requestAnimationFrame === 'function') {
-			requestAnimationFrame(() => processMutations(mutations));
-			return;
-		}
-		
-		// Fallback: Process changes immediately if `requestAnimationFrame` is not supported
-		processMutations(mutations);
+	watchElement(BUTTON_SELECTOR, button => {
+		if (button.classList.contains(DISABLED_CLASS)) startAnimation(button);
+		else if (running.has(button)) stopAnimation(button);
 	});
-
-	function processMutations(mutations) {
-		for (const mutation of mutations) {
-			if (mutation.type === 'childList') {
-				for (const node of mutation.addedNodes) {
-					if (node.nodeType === Node.ELEMENT_NODE) {
-						// Check if added node or its descendants contain the target element
-						const targetNode = node.matches('.MainScreenComponentStyle-playButtonContainer') 
-							? node 
-							: node.querySelector('.MainScreenComponentStyle-playButtonContainer');
-						
-						if (targetNode?.classList.contains('MainScreenComponentStyle-disabledButtonPlay')) {
-							applyAnimation(targetNode);
-						}
-					}
-				}
-
-				for (const node of mutation.removedNodes) {
-					if (node.nodeType === Node.ELEMENT_NODE) {
-						// Check if removed node or its descendants contain the target element
-						const targetNode = node.matches('.MainScreenComponentStyle-playButtonContainer') 
-							? node 
-							: node.querySelector('.MainScreenComponentStyle-playButtonContainer');
-						
-						if (targetNode) {
-							stopAnimation(targetNode);
-						}
-					}
-				}
-			}
-
-			// Optimize attribute mutation handling
-			if (mutation.type === 'attributes' && mutation.attributeName === 'class') {
-				const target = mutation.target;
-				if (target.classList.contains('MainScreenComponentStyle-playButtonContainer')) {
-					if (target.classList.contains('MainScreenComponentStyle-disabledButtonPlay')) {
-						applyAnimation(target);
-					} else {
-						stopAnimation(target);
-					}
-				}
-			}
-		}
-	}
-
-	// Start observing document body for changes
-	observer.observe(document.body, { attributes: true, childList: true, subtree: true });
 })();

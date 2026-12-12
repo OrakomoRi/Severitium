@@ -230,6 +230,21 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 		}
 	};
 
+	// ===== MARKUP =====
+
+	// Edit / apply / cancel buttons beside the theme name; absent for the default theme
+	const RENAME_ACTIONS_MARKUP = `
+		<div class="ThemeSettingsComponentStyle-squareActionButton ThemeSettingsComponentStyle-goldActionButton visible" data-button="rename-edit-button">
+			<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path d="M498.5 77.85a244.3 244.3 0 0 0-64.35-64.35l-.22-.14C398-10.43 341.48.18 313.21 24.59l-.14.12c-2.7 2.38-12.47 11.16-21.08 18.91l-11.36 10.2-.17.15-22.39 20.45-.12.11C210.15 118.94 79.33 251.86 20.2 315a19.5 19.5 0 0 0-2.09 2.68 55.3 55.3 0 0 0-8.39 26.22c-1.51 22.1-3.36 44.33-5.15 65.87C3 429.28 1.42 447.71.14 465.75c-1 13.18 3.27 25.28 12 34.05A42.15 42.15 0 0 0 42.48 512c1.24 0 2.49-.05 3.75-.14 18.05-1.28 36.48-2.81 56-4.43 21.54-1.79 43.82-3.64 65.92-5.15a55.4 55.4 0 0 0 26.2-8.39 19.5 19.5 0 0 0 2.65-2.09c63.11-59.12 196-189.94 240.45-237.75l.11-.12L458 231.54l.15-.17L468.4 220c7.74-8.61 16.52-18.37 18.9-21.08l.11-.13c24.41-28.27 35-84.8 11.23-120.72zM99.08 469.58c-19.42 1.61-37.75 3.13-55.58 4.39h-.13c-1.94.15-3.51-.23-4.32-1s-1.18-2.38-1-4.32a.6.6 0 0 1 0-.13c1.26-17.83 2.78-36.17 4.39-55.59 1.69-20.3 3.42-41.26 4.89-62.18a24.5 24.5 0 0 1 3 6.38 2 2 0 0 0 .07.23c5.51 18 23.06 32.7 41.72 35h.24c12.59 1.36 25.78 14.55 27.14 27.14v.24c2.26 18.66 17 36.2 35 41.72l.24.07a24.8 24.8 0 0 1 6.65 3.17c-21 1.45-41.98 3.19-62.31 4.88m310.51-241.32c-39.23 42.21-148.16 149.8-215.78 214.28a66.7 66.7 0 0 0-28.27-17.44c-3.59-1.14-7.82-6.18-8.32-9.89-3.35-30.13-30.49-57.26-60.61-60.62-3.72-.49-8.75-4.72-9.9-8.31a66.5 66.5 0 0 0-17.25-28.09c64.48-67.62 172.07-176.56 214.29-215.78L306 82.09l1.55-1.38a786 786 0 0 1 65.13 58.57 788 788 0 0 1 58.62 65.18l-1.39 1.54zm49.12-54.35c-.39.45-1 1.11-1.71 1.92a834 834 0 0 0-57.47-63.41A836 836 0 0 0 336.17 55l1.92-1.72c18.81-16.16 56.46-20.35 74.77-8.28A203.7 203.7 0 0 1 467 99.14c12.07 18.32 7.88 55.97-8.29 74.77"/></svg>
+		</div>
+		<div class="ThemeSettingsComponentStyle-squareActionButton ThemeSettingsComponentStyle-greenActionButton hidden" data-button="rename-apply-button">
+			<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path d="M173.9 439.4l-166.4-166.4c-10-10-10-26.2 0-36.2l36.2-36.2c10-10 26.2-10 36.2 0L192 312.7 432.1 72.6c10-10 26.2-10 36.2 0l36.2 36.2c10 10 10 26.2 0 36.2L210.1 439.4c-10 10-26.2 10-36.2 0z"/></svg>
+		</div>
+		<div class="ThemeSettingsComponentStyle-squareActionButton ThemeSettingsComponentStyle-redActionButton hidden" data-button="rename-cancel-button">
+			<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 352 512"><path d="M242.7 256l100.1-100.1c12.3-12.3 12.3-32.2 0-44.5l-22.2-22.2c-12.3-12.3-32.2-12.3-44.5 0L176 189.3 75.9 89.2c-12.3-12.3-32.2-12.3-44.5 0L9.2 111.4c-12.3 12.3-12.3 32.2 0 44.5L109.3 256 9.2 356.1c-12.3 12.3-12.3 32.2 0 44.5l22.2 22.2c12.3 12.3 32.2 12.3 44.5 0L176 322.7l100.1 100.1c12.3 12.3 32.2 12.3 44.5 0l22.2-22.2c12.3-12.3 12.3-32.2 0-44.5L242.7 256z"/></svg>
+		</div>
+	`;
+
 	// ===== EVENTS =====
 
 	const saveThemes = new CustomEvent('theme:savethemes');
@@ -254,11 +269,7 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 
 		nowTs: () => Date.now(),
 
-		uuid: () => 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
-			const r = (crypto.getRandomValues(new Uint8Array(1))[0] & 15);
-			const v = c === 'x' ? r : (r & 0x3 | 0x8);
-			return v.toString(16);
-		}),
+		uuid: () => crypto.randomUUID(),
 
 		// Get or create the SeveritiumTheme style element
 		getThemeStyleElement: () => {
@@ -441,6 +452,12 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 			}
 		},
 
+		/**
+		 * @param {string} title
+		 * @param {string|Node} message - Text or nodes; never parsed as markup
+		 * @param {() => void} onConfirm
+		 * @param {(() => void)|null} [onCancel]
+		 */
 		showConfirmModal(title, message, onConfirm, onCancel = null) {
 			// Remove existing modal if present
 			const existingModal = document.querySelector('.ThemeModalComponentStyle-RootHover');
@@ -452,14 +469,16 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 			modal.className = 'ThemeModalComponentStyle-RootHover';
 			modal.innerHTML = `
 				<div class="ThemeModalComponentStyle-container">
-					<h3 class="ThemeModalComponentStyle-title">${title}</h3>
-					<p class="ThemeModalComponentStyle-text">${message}</p>
+					<h3 class="ThemeModalComponentStyle-title"></h3>
+					<p class="ThemeModalComponentStyle-text"></p>
 					<div class="ThemeModalComponentStyle-actionsContainer">
 						<button class="ThemeModalComponentStyle-actionButton ThemeModalComponentStyle-grayActionButton" data-action="cancel"><span>${Utils.t('Cancel')}</span></button>
 						<button class="ThemeModalComponentStyle-actionButton ThemeModalComponentStyle-redActionButton" data-action="confirm"><span>${Utils.t('Delete')}</span></button>
 					</div>
 				</div>
 			`;
+			modal.querySelector('.ThemeModalComponentStyle-title').textContent = title;
+			modal.querySelector('.ThemeModalComponentStyle-text').append(message);
 
 			const modalRoot = document.querySelector('#modal-root') || document.body;
 
@@ -534,25 +553,18 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 					</div>
 
 					<div class="ThemeSettingsComponentStyle-row ThemeSettingsComponentStyle-header">
-					<input class="ThemeSettingsComponentStyle-nameInput ${active.id === 'default' ? 'disabled' : ''}" data-input="rename-input" type="text" value="${active.name}" readonly/>
+						<input class="ThemeSettingsComponentStyle-nameInput ${active.id === 'default' ? 'disabled' : ''}" data-input="rename-input" type="text" readonly/>
 						<div class="ThemeSettingsComponentStyle-headerActions">
-							${active.id !== 'default' ? `
-								<div class="ThemeSettingsComponentStyle-squareActionButton ThemeSettingsComponentStyle-goldActionButton visible" data-button="rename-edit-button">
-									<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path d="M498.5 77.85a244.3 244.3 0 0 0-64.35-64.35l-.22-.14C398-10.43 341.48.18 313.21 24.59l-.14.12c-2.7 2.38-12.47 11.16-21.08 18.91l-11.36 10.2-.17.15-22.39 20.45-.12.11C210.15 118.94 79.33 251.86 20.2 315a19.5 19.5 0 0 0-2.09 2.68 55.3 55.3 0 0 0-8.39 26.22c-1.51 22.1-3.36 44.33-5.15 65.87C3 429.28 1.42 447.71.14 465.75c-1 13.18 3.27 25.28 12 34.05A42.15 42.15 0 0 0 42.48 512c1.24 0 2.49-.05 3.75-.14 18.05-1.28 36.48-2.81 56-4.43 21.54-1.79 43.82-3.64 65.92-5.15a55.4 55.4 0 0 0 26.2-8.39 19.5 19.5 0 0 0 2.65-2.09c63.11-59.12 196-189.94 240.45-237.75l.11-.12L458 231.54l.15-.17L468.4 220c7.74-8.61 16.52-18.37 18.9-21.08l.11-.13c24.41-28.27 35-84.8 11.23-120.72zM99.08 469.58c-19.42 1.61-37.75 3.13-55.58 4.39h-.13c-1.94.15-3.51-.23-4.32-1s-1.18-2.38-1-4.32a.6.6 0 0 1 0-.13c1.26-17.83 2.78-36.17 4.39-55.59 1.69-20.3 3.42-41.26 4.89-62.18a24.5 24.5 0 0 1 3 6.38 2 2 0 0 0 .07.23c5.51 18 23.06 32.7 41.72 35h.24c12.59 1.36 25.78 14.55 27.14 27.14v.24c2.26 18.66 17 36.2 35 41.72l.24.07a24.8 24.8 0 0 1 6.65 3.17c-21 1.45-41.98 3.19-62.31 4.88m310.51-241.32c-39.23 42.21-148.16 149.8-215.78 214.28a66.7 66.7 0 0 0-28.27-17.44c-3.59-1.14-7.82-6.18-8.32-9.89-3.35-30.13-30.49-57.26-60.61-60.62-3.72-.49-8.75-4.72-9.9-8.31a66.5 66.5 0 0 0-17.25-28.09c64.48-67.62 172.07-176.56 214.29-215.78L306 82.09l1.55-1.38a786 786 0 0 1 65.13 58.57 788 788 0 0 1 58.62 65.18l-1.39 1.54zm49.12-54.35c-.39.45-1 1.11-1.71 1.92a834 834 0 0 0-57.47-63.41A836 836 0 0 0 336.17 55l1.92-1.72c18.81-16.16 56.46-20.35 74.77-8.28A203.7 203.7 0 0 1 467 99.14c12.07 18.32 7.88 55.97-8.29 74.77"/></svg>
-								</div>
-								<div class="ThemeSettingsComponentStyle-squareActionButton ThemeSettingsComponentStyle-greenActionButton hidden" data-button="rename-apply-button">
-									<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path d="M173.9 439.4l-166.4-166.4c-10-10-10-26.2 0-36.2l36.2-36.2c10-10 26.2-10 36.2 0L192 312.7 432.1 72.6c10-10 26.2-10 36.2 0l36.2 36.2c10 10 10 26.2 0 36.2L210.1 439.4c-10 10-26.2 10-36.2 0z"/></svg>
-								</div>
-								<div class="ThemeSettingsComponentStyle-squareActionButton ThemeSettingsComponentStyle-redActionButton hidden" data-button="rename-cancel-button">
-									<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 352 512"><path d="M242.7 256l100.1-100.1c12.3-12.3 12.3-32.2 0-44.5l-22.2-22.2c-12.3-12.3-32.2-12.3-44.5 0L176 189.3 75.9 89.2c-12.3-12.3-32.2-12.3-44.5 0L9.2 111.4c-12.3 12.3-12.3 32.2 0 44.5L109.3 256 9.2 356.1c-12.3 12.3-12.3 32.2 0 44.5l22.2 22.2c12.3 12.3 32.2 12.3 44.5 0L176 322.7l100.1 100.1c12.3 12.3 32.2 12.3 44.5 0l22.2-22.2c12.3-12.3 12.3-32.2 0-44.5L242.7 256z"/></svg>
-								</div>
-							` : ''}
+							${active.id !== 'default' ? RENAME_ACTIONS_MARKUP : ''}
 						</div>
 					</div>
 
 					<div class="ThemeSettingsComponentStyle-variableGrid"></div>
 				</div>
 			`;
+
+			// A property, not markup: the name is user text and may hold quotes or `<`
+			el.querySelector('[data-input="rename-input"]').value = active.name;
 
 			this.setupElements(el, active, store);
 			return el;
@@ -646,8 +658,6 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 						ThemeManager.setVariable(varName, color);
 					}
 				});
-			} else {
-				// console.log('Coloris not found');
 			}
 		},
 
@@ -750,9 +760,15 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 					return;
 				}
 
+				const themeName = document.createElement('span');
+				themeName.className = 'ThemeModalComponentStyle-highlightedText';
+				themeName.textContent = activeTheme.name;
+				const message = document.createDocumentFragment();
+				message.append(`${Utils.t('Are you sure you want to delete this theme?')} `, themeName, `? ${Utils.t('This action cannot be undone.')}`);
+
 				this.showConfirmModal(
 					Utils.t('Delete Theme'),
-					`${Utils.t('Are you sure you want to delete this theme?')} <span class="ThemeModalComponentStyle-highlightedText">${activeTheme.name}</span>? ${Utils.t('This action cannot be undone.')}`,
+					message,
 					() => {
 						if (ThemeManager.deleteTheme(store, activeTheme.id)) {
 							Storage.save(store);
@@ -809,23 +825,11 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 					let cancelBtn = actionsContainer.querySelector('[data-button="rename-cancel-button"]');
 
 					if (!editBtn || !applyBtn || !cancelBtn) {
-						// console.log('Creating rename buttons for theme:', theme.name);
-						actionsContainer.innerHTML = `
-							<div class="ThemeSettingsComponentStyle-squareActionButton ThemeSettingsComponentStyle-goldActionButton visible" data-button="rename-edit-button">
-								<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path d="M498.5 77.85a244.3 244.3 0 0 0-64.35-64.35l-.22-.14C398-10.43 341.48.18 313.21 24.59l-.14.12c-2.7 2.38-12.47 11.16-21.08 18.91l-11.36 10.2-.17.15-22.39 20.45-.12.11C210.15 118.94 79.33 251.86 20.2 315a19.5 19.5 0 0 0-2.09 2.68 55.3 55.3 0 0 0-8.39 26.22c-1.51 22.1-3.36 44.33-5.15 65.87C3 429.28 1.42 447.71.14 465.75c-1 13.18 3.27 25.28 12 34.05A42.15 42.15 0 0 0 42.48 512c1.24 0 2.49-.05 3.75-.14 18.05-1.28 36.48-2.81 56-4.43 21.54-1.79 43.82-3.64 65.92-5.15a55.4 55.4 0 0 0 26.2-8.39 19.5 19.5 0 0 0 2.65-2.09c63.11-59.12 196-189.94 240.45-237.75l.11-.12L458 231.54l.15-.17L468.4 220c7.74-8.61 16.52-18.37 18.9-21.08l.11-.13c24.41-28.27 35-84.8 11.23-120.72zM99.08 469.58c-19.42 1.61-37.75 3.13-55.58 4.39h-.13c-1.94.15-3.51-.23-4.32-1s-1.18-2.38-1-4.32a.6.6 0 0 1 0-.13c1.26-17.83 2.78-36.17 4.39-55.59 1.69-20.3 3.42-41.26 4.89-62.18a24.5 24.5 0 0 1 3 6.38 2 2 0 0 0 .07.23c5.51 18 23.06 32.7 41.72 35h.24c12.59 1.36 25.78 14.55 27.14 27.14v.24c2.26 18.66 17 36.2 35 41.72l.24.07a24.8 24.8 0 0 1 6.65 3.17c-21 1.45-41.98 3.19-62.31 4.88m310.51-241.32c-39.23 42.21-148.16 149.8-215.78 214.28a66.7 66.7 0 0 0-28.27-17.44c-3.59-1.14-7.82-6.18-8.32-9.89-3.35-30.13-30.49-57.26-60.61-60.62-3.72-.49-8.75-4.72-9.9-8.31a66.5 66.5 0 0 0-17.25-28.09c64.48-67.62 172.07-176.56 214.29-215.78L306 82.09l1.55-1.38a786 786 0 0 1 65.13 58.57 788 788 0 0 1 58.62 65.18l-1.39 1.54zm49.12-54.35c-.39.45-1 1.11-1.71 1.92a834 834 0 0 0-57.47-63.41A836 836 0 0 0 336.17 55l1.92-1.72c18.81-16.16 56.46-20.35 74.77-8.28A203.7 203.7 0 0 1 467 99.14c12.07 18.32 7.88 55.97-8.29 74.77"/></svg>
-							</div>
-							<div class="ThemeSettingsComponentStyle-squareActionButton ThemeSettingsComponentStyle-greenActionButton hidden" data-button="rename-apply-button">
-								<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path d="M173.9 439.4l-166.4-166.4c-10-10-10-26.2 0-36.2l36.2-36.2c10-10 26.2-10 36.2 0L192 312.7 432.1 72.6c10-10 26.2-10 36.2 0l36.2 36.2c10 10 10 26.2 0 36.2L210.1 439.4c-10 10-26.2 10-36.2 0z"/></svg>
-							</div>
-							<div class="ThemeSettingsComponentStyle-squareActionButton ThemeSettingsComponentStyle-redActionButton hidden" data-button="rename-cancel-button">
-								<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 352 512"><path d="M242.7 256l100.1-100.1c12.3-12.3 12.3-32.2 0-44.5l-22.2-22.2c-12.3-12.3-32.2-12.3-44.5 0L176 189.3 75.9 89.2c-12.3-12.3-32.2-12.3-44.5 0L9.2 111.4c-12.3 12.3-12.3 32.2 0 44.5L109.3 256 9.2 356.1c-12.3 12.3-12.3 32.2 0 44.5l22.2 22.2c12.3 12.3 32.2 12.3 44.5 0L176 322.7l100.1 100.1c12.3 12.3 32.2 12.3 44.5 0l22.2-22.2c12.3-12.3 12.3-32.2 0-44.5L242.7 256z"/></svg>
-							</div>
-						`;
+						actionsContainer.innerHTML = RENAME_ACTIONS_MARKUP;
 
 						// Re-assign events
 						this.rebindRenameEvents();
 					} else {
-						// console.log('Setting button visibility for theme:', theme.name);
 						// Show only edit button for non-default themes
 						editBtn.classList.remove('hidden');
 						editBtn.classList.add('visible');
@@ -961,13 +965,7 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 		},
 
 		rebindRenameEvents() {
-			const elements = {
-				renameInput: document.querySelector('[data-input="rename-input"]'),
-				renameEdit: document.querySelector('[data-button="rename-edit-button"]'),
-				renameApply: document.querySelector('[data-button="rename-apply-button"]'),
-				renameCancel: document.querySelector('[data-button="rename-cancel-button"]'),
-				selectContainer: document.querySelector('[data-select="theme-select-container"]')
-			};
+			const elements = this.getFreshElements();
 
 			if (!elements.renameEdit || !elements.renameApply || !elements.renameCancel || !elements.renameInput) {
 				return null;

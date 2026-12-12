@@ -1,62 +1,16 @@
 import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandler.js';
 
 (function () {
-	/**
-	 * Changes the entrance links icon to a new SVG icon and adds a mouseenter event listener to it
-	*/
-	function changeEntranceLinksIcon() {
-		// Find the icon element
-		const icon = document.querySelector(`.HeaderComponentStyle-enableIconLinksComponentShowed`);
-		if (!icon) return;
+	const ICON_SELECTOR = '.HeaderComponentStyle-enableIconLinksComponentShowed';
+	const BLINK_INTERVAL = 250; // ms
 
-		// Define the new SVG icon markup
-		const newIcon = `
-			<svg class="severitium-link-rects" viewBox="0 0 30 30" xmlns="http://www.w3.org/2000/svg">
-				${[...Array(9)].map((_, i) => `<rect x="${(i % 3) * 11}" y="${Math.floor(i / 3) * 11}" width="8" height="8" rx="1"/>`).join('')}
-			</svg>
-		`;
+	const ICON_MARKUP = `
+		<svg class="severitium-link-rects" viewBox="0 0 30 30" xmlns="http://www.w3.org/2000/svg">
+			${Array.from({ length: 9 }, (_, i) => `<rect x="${(i % 3) * 11}" y="${Math.floor(i / 3) * 11}" width="8" height="8" rx="1"/>`).join('')}
+		</svg>
+	`;
 
-		// Set the new SVG icon as innerHTML of the icon element
-		icon.innerHTML = newIcon;
-
-		// Add mouseenter event listener to the new SVG element
-		const svgElement = document.querySelector('.severitium-link-rects');
-		if (!svgElement) return;
-
-		// Add mouseenter event listener to the .link-rects SVG elements
-		document.querySelector(".severitium-link-rects").addEventListener("mouseenter", function () {
-			let fill = this.getAttribute('fill');
-			const rects = Array.from(svgElement.querySelectorAll('rect'));
-			let lastIndex = -1;
-
-			let interval = setInterval(function () {
-				const index = randomInt(0, rects.length, lastIndex);
-				lastIndex = index;
-
-				// Set the color for selected random rectangle
-				rects.forEach((rect, i) => {
-					rect.setAttribute('fill', i === index ? 'var(--severitium-main-color)' : fill);
-				});
-			}, 250);
-
-			// Add mouseleave event listener to revert changes on mouse leave
-			this.addEventListener('mouseleave', function () {
-				clearInterval(interval);
-				for (var j = 0; j < rects.length; j++) {
-					rects[j].setAttribute('fill', fill);
-				}
-			});
-		});
-	}
-
-	/**
-	 * Generates a random integer between min and max, ensuring it is not equal to the lastIndex
-	 * 
-	 * @param {number} min - The minimum value
-	 * @param {number} max - The maximum value
-	 * @param {number} lastIndex - The last selected index to avoid repetition
-	 * @returns {number} - A random integer number
-	 */
+	/** Random integer in [min, max) other than `lastIndex`. */
 	function randomInt(min, max, lastIndex) {
 		let index;
 		do {
@@ -65,23 +19,42 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 		return index;
 	}
 
-	onMutation(mutations => mutations.forEach(processMutation));
+	/** Replace the links icon with a 3×3 grid whose squares light up one at a time while hovered. */
+	function changeEntranceLinksIcon() {
+		const icon = document.querySelector(ICON_SELECTOR);
+		if (!icon) return;
 
-	/**
-	 * Processes added nodes to replace the entrance links icon when necessary
-	 * 
-	 * @param {MutationRecord} mutation - Mutation record containing added nodes
-	 * @param {NodeList} mutation.addedNodes - List of nodes added to the DOM
-	 */
-	function processMutation({ addedNodes }) {
-		addedNodes.forEach(node => {
-			if (node.nodeType !== Node.ELEMENT_NODE) return;
-			if (node.matches('.HeaderComponentStyle-enableIconLinksComponentShowed') || node.querySelector('.HeaderComponentStyle-enableIconLinksComponentShowed')) {
-				changeEntranceLinksIcon();
-			}
+		icon.innerHTML = ICON_MARKUP;
+		const svg = icon.querySelector('.severitium-link-rects');
+		const rects = [...svg.querySelectorAll('rect')];
+		let interval = 0;
+
+		svg.addEventListener('mouseenter', () => {
+			clearInterval(interval);
+			let lastIndex = -1;
+			interval = setInterval(() => {
+				lastIndex = randomInt(0, rects.length, lastIndex);
+				rects.forEach((rect, i) => {
+					if (i === lastIndex) rect.setAttribute('fill', 'var(--severitium-main-color)');
+					else rect.removeAttribute('fill');
+				});
+			}, BLINK_INTERVAL);
+		});
+
+		svg.addEventListener('mouseleave', () => {
+			clearInterval(interval);
+			for (const rect of rects) rect.removeAttribute('fill');
 		});
 	}
 
+	onMutation(mutations => {
+		for (const { addedNodes } of mutations) {
+			for (const node of addedNodes) {
+				if (node.nodeType !== Node.ELEMENT_NODE) continue;
+				if (node.matches(ICON_SELECTOR) || node.querySelector(ICON_SELECTOR)) changeEntranceLinksIcon();
+			}
+		}
+	});
 
 	changeEntranceLinksIcon();
 })();

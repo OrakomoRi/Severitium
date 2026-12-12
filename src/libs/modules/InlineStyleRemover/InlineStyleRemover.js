@@ -1,11 +1,11 @@
 import { watchElement } from '../MutationHandler/MutationHandler.js';
 
 /**
- * Remove specific inline style properties from elements matching a selector,
- * both on appearance and whenever the game re-applies them via the style attribute.
+ * Keep the given inline style properties off every element matching `selector`: they are removed when
+ * the element appears and each time the game writes its `style` attribute again.
  *
- * @param {string} selector - CSS selector for target elements
- * @param {string[]} properties - Inline style property names to remove (e.g. ['background', 'color'])
+ * @param {string} selector
+ * @param {string[]} properties - Inline properties to remove, e.g. `['background', 'color']`
  */
 export function continuousClearInlineStyle(selector, properties) {
 	function clear(el) {
@@ -19,10 +19,10 @@ export function continuousClearInlineStyle(selector, properties) {
 }
 
 /**
- * Remove the entire inline style attribute from elements matching a selector,
- * both on appearance and whenever the game re-applies it via the style attribute.
+ * Keep the `style` attribute off every element matching `selector`: it is removed when the element
+ * appears and each time the game writes it again.
  *
- * @param {string} selector - CSS selector for target elements
+ * @param {string} selector
  */
 export function continuousClearAllInlineStyle(selector) {
 	watchElement(selector, el => {
@@ -31,9 +31,9 @@ export function continuousClearAllInlineStyle(selector) {
 }
 
 /**
- * Remove all inline styles from an element and all its descendants (one-shot).
+ * Remove the `style` attribute of one element, once; its descendants are left as they are.
  *
- * @param {HTMLElement} el - Root element to clear
+ * @param {HTMLElement} el
  */
 export function singleClearAllInlineStyle(el) {
 	if (el.hasAttribute('style')) el.removeAttribute('style');

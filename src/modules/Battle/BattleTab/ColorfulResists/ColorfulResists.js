@@ -103,8 +103,7 @@ import { onMutation } from '../../../../libs/modules/MutationHandler/MutationHan
 		if (element.dataset.severitiumProcessed) return;
 
 		const computedStyle = getComputedStyle(element);
-		const backgroundImage = computedStyle.backgroundImage;
-		const maskImage = computedStyle.maskImage;
+		const { backgroundImage, maskImage } = computedStyle;
 
 		const hasBg = backgroundImage && backgroundImage !== 'none';
 		const hasMask = maskImage && maskImage !== 'none';
@@ -172,7 +171,7 @@ import { onMutation } from '../../../../libs/modules/MutationHandler/MutationHan
 			for (const node of addedNodes) {
 				if (node.nodeType !== Node.ELEMENT_NODE) continue;
 				if (node.matches(candidateSelector)) processElement(node);
-				node.querySelectorAll?.(candidateSelector).forEach(processElement);
+				node.querySelectorAll(candidateSelector).forEach(processElement);
 			}
 		}
 	}

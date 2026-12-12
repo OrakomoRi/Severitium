@@ -2,192 +2,112 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 import { elementHasStyleRule } from '../../../libs/modules/StyleRuleInspector/StyleRuleInspector.js';
 
 (function () {
-	// Defines the active color used to determine the current state of the card
-	const activeColor = 'rgba(255, 255, 255, 0.15)';
-	// Possible reward menu button selector
-	const buttonSelector = '.ContainerInfoComponentStyle-rewardsMenu > div:not([class*="hotkey"i])';
-	// Rarity text selector
-	const textSelector = '.ContainersComponentStyle-navigationBlockForCategories .ContainerInfoComponentStyle-typeRewardsBlock .ContainerInfoComponentStyle-rewardText';
-	// Hotkey selectors
-	const firstHotkeySelector = '.ContainerInfoComponentStyle-rewardsMenu > div[class*="hotkey"i]:first-of-type';
-	const lastHotkeySelector = '.ContainerInfoComponentStyle-rewardsMenu > div[class*="hotkey"i]:last-of-type';
-	// Container selector
-	const rewardsContainerSelector = '.ContainerInfoComponentStyle-possibleRewardsContainer';
-	// Flag to track if event listeners are active
+	// Background the game gives the active category button
+	const ACTIVE_COLOR = 'rgba(255, 255, 255, 0.15)';
+	const BUTTON_SELECTOR = '.ContainerInfoComponentStyle-rewardsMenu > div:not([class*="hotkey"i])';
+	const TEXT_SELECTOR = '.ContainersComponentStyle-navigationBlockForCategories .ContainerInfoComponentStyle-typeRewardsBlock .ContainerInfoComponentStyle-rewardText';
+	const FIRST_HOTKEY_SELECTOR = '.ContainerInfoComponentStyle-rewardsMenu > div[class*="hotkey"i]:first-of-type';
+	const LAST_HOTKEY_SELECTOR = '.ContainerInfoComponentStyle-rewardsMenu > div[class*="hotkey"i]:last-of-type';
+	const REWARDS_CONTAINER_SELECTOR = '.ContainerInfoComponentStyle-possibleRewardsContainer';
+
+	// Rarity of a category, by a fragment of its icon's URL; checked in this order
+	const RARITY_BY_ICON = [
+		['all', 'all'],
+		['casual', 'common'],
+		['uncommon', 'uncommon'],
+		['rare', 'rare'],
+		['epic', 'epic'],
+		['legendary', 'legendary'],
+		['red', 'mythical'],
+	];
+
 	let eventListenersActive = false;
 
-	/**
-	 * Apply data-state attribute to an element based on its active state
-	 * Also, set data-rarity based on the src of the image inside the active card
-	 * 
-	 * @param {HTMLElement} element - The element to update
-	 * @param {boolean} isActive - Whether the element is active
-	 */
-	function applyDataState(element, isActive) {
-		if (isActive) {
-			element.setAttribute('data-state', 'active');
-		} else {
-			element.removeAttribute('data-state');
-		}
-
-		if (isActive) {
-			const imgElement = element.querySelector('img');
-			if (imgElement) {
-				const rarity = getRarityFromSrc(imgElement.getAttribute('src'));
-				document.querySelector(textSelector)?.setAttribute('data-rarity', rarity)
-			}
-		}
-	}
-
-	/**
-	 * Determine the rarity based on the `src` of the image
-	 * 
-	 * @param {string} src - The `src` attribute of the image
-	 * @returns {string} - The rarity value
-	 */
+	/** The rarity a category icon stands for; `all` when none matches. */
 	function getRarityFromSrc(src) {
 		const lowerSrc = src.toLowerCase();
-		if (lowerSrc.includes('all')) return 'all';
-		if (lowerSrc.includes('casual')) return 'common';
-		if (lowerSrc.includes('uncommon')) return 'uncommon';
-		if (lowerSrc.includes('rare')) return 'rare';
-		if (lowerSrc.includes('epic')) return 'epic';
-		if (lowerSrc.includes('legendary')) return 'legendary';
-		if (lowerSrc.includes('red')) return 'mythical';
-		return 'all';
+		return RARITY_BY_ICON.find(([fragment]) => lowerSrc.includes(fragment))?.[1] ?? 'all';
 	}
 
-	/**
-	 * Handle click event on an element
-	 * 
-	 * @param {MouseEvent} event - The click event
-	 */
+	/** Set the active state of a category button and, for the active one, the rarity of the category text. */
+	function applyDataState(element, isActive) {
+		if (!isActive) {
+			element.removeAttribute('data-state');
+			return;
+		}
+
+		element.setAttribute('data-state', 'active');
+		const src = element.querySelector('img')?.getAttribute('src');
+		if (src) document.querySelector(TEXT_SELECTOR)?.setAttribute('data-rarity', getRarityFromSrc(src));
+	}
+
+	/** Make the button at `index` the only active one. */
+	function activate(elements, index) {
+		elements.forEach((el, i) => applyDataState(el, i === index));
+	}
+
+	/** Move to the previous (`-1`) or next (`1`) category, wrapping around; the first one when none is active. */
+	function navigate(direction) {
+		const elements = [...document.querySelectorAll(BUTTON_SELECTOR)];
+		const index = elements.indexOf(document.querySelector(`${BUTTON_SELECTOR}[data-state="active"]`));
+		activate(elements, index === -1 ? 0 : (index + direction + elements.length) % elements.length);
+	}
+
 	function handleClick(event) {
-		const clickedElement = event.target.closest(buttonSelector);
+		const clickedElement = event.target.closest(BUTTON_SELECTOR);
 		if (clickedElement) {
-			const elements = document.querySelectorAll(buttonSelector);
-
-			// Remove active state from all elements except the clicked one
-			for (const element of elements) {
-				const isActive = element === clickedElement;
-				applyDataState(element, isActive);
-			}
+			const elements = [...document.querySelectorAll(BUTTON_SELECTOR)];
+			activate(elements, elements.indexOf(clickedElement));
 		}
 
-		// Handle first hotkey click
-		const firstHotkey = event.target.closest(firstHotkeySelector);
-		if (firstHotkey) {
-			navigateToPreviousCard();
-		}
-
-		// Handle last hotkey click
-		const lastHotkey = event.target.closest(lastHotkeySelector);
-		if (lastHotkey) {
-			navigateToNextCard();
-		}
+		if (event.target.closest(FIRST_HOTKEY_SELECTOR)) navigate(-1);
+		if (event.target.closest(LAST_HOTKEY_SELECTOR)) navigate(1);
 	}
 
-	/**
-	 * Handle keyboard events for Q and E keys
-	 * 
-	 * @param {KeyboardEvent} event - The keyboard event
-	 */
 	function handleKeydown(event) {
-		if (event.code === 'KeyQ') {
-			navigateToPreviousCard();
-		} else if (event.code === 'KeyE') {
-			navigateToNextCard();
-		}
+		if (event.code === 'KeyQ') navigate(-1);
+		else if (event.code === 'KeyE') navigate(1);
 	}
 
-	/**
-	 * Navigates to the previous reward card
-	 */
-	function navigateToPreviousCard() {
-		const elements = Array.from(document.querySelectorAll(buttonSelector));
-		const activeElement = document.querySelector(`${buttonSelector}[data-state="active"]`);
-		let index = elements.indexOf(activeElement);
-		index = index === -1 ? 0 : index > 0 ? index - 1 : elements.length - 1;
-
-		elements.forEach((el, i) => applyDataState(el, i === index));
-	}
-
-	/**
-	 * Navigates to the next reward card
-	 */
-	function navigateToNextCard() {
-		const elements = Array.from(document.querySelectorAll(buttonSelector));
-		const activeElement = document.querySelector(`${buttonSelector}[data-state="active"]`);
-		let index = elements.indexOf(activeElement);
-		index = index === -1 ? 0 : index < elements.length - 1 ? index + 1 : 0;
-
-		elements.forEach((el, i) => applyDataState(el, i === index));
-	}
-
-	/**
-	 * Add event listeners for click and keydown events
-	 */
 	function addEventListeners() {
-		if (!eventListenersActive) {
-			document.addEventListener('click', handleClick);
-			document.addEventListener('keydown', handleKeydown);
-			eventListenersActive = true;
-		}
+		if (eventListenersActive) return;
+		document.addEventListener('click', handleClick);
+		document.addEventListener('keydown', handleKeydown);
+		eventListenersActive = true;
 	}
 
-	/**
-	 * Processes added elements to apply `data-state` and attach event listeners
-	 *
-	 * @param {HTMLElement} element - The new element to process
-	 */
+	function removeEventListeners() {
+		if (!eventListenersActive) return;
+		document.removeEventListener('click', handleClick);
+		document.removeEventListener('keydown', handleKeydown);
+		eventListenersActive = false;
+	}
+
+	/** Read whether the game shows a new category button as active, bypassing Severitium's overrides. */
 	function processElement(element) {
-		if (!element.matches(buttonSelector)) return;
 		applyDataState(element, elementHasStyleRule(element, {
 			properties: ['background', 'background-color'],
-			value: activeColor
+			value: ACTIVE_COLOR
 		}));
 	}
 
-	/**
-	 * Processes mutations efficiently
-	 * 
-	 * @param {MutationRecord[]} mutations - The list of mutations
-	 */
-	function processMutations(mutations) {
-		mutations.forEach(({ addedNodes, removedNodes }) => {
-			addedNodes.forEach(node => {
-				if (node.nodeType === Node.ELEMENT_NODE) {
-					// Process the removed node if it matches the selector
-					if ((node.matches && node.matches(buttonSelector)) || (node.querySelector && node.querySelector(rewardsContainerSelector))) {
-						addEventListeners(); // Add event listeners if the container is present
-					}
-
-					// Process the added node if it matches the selector
-					if (node.matches && node.matches(buttonSelector)) {
-						processElement(node);
-					}
-
-					// If the added node contains child elements, process them recursively
-					if (node.querySelectorAll) {
-						node.querySelectorAll(buttonSelector).forEach(processElement);
-					}
-				}
-			});
-
-			removedNodes.forEach(node => {
-				if (node.nodeType === Node.ELEMENT_NODE) {
-					// Process the removed node if it matches the selector
-					if ((node.matches && node.matches(buttonSelector)) || (node.querySelector && node.querySelector(rewardsContainerSelector))) {
-						if (eventListenersActive) {
-							document.removeEventListener('click', handleClick);
-							document.removeEventListener('keydown', handleKeydown);
-							eventListenersActive = false;
-						}
-					}
-				}
-			});
-		});
+	/** Whether `node` is a category button or holds the rewards screen: it opens or closes with them. */
+	function isRewardsMenu(node) {
+		return node.matches(BUTTON_SELECTOR) || node.querySelector(REWARDS_CONTAINER_SELECTOR) !== null;
 	}
 
-	onMutation(mutations => processMutations(mutations));
+	onMutation(mutations => {
+		for (const { addedNodes, removedNodes } of mutations) {
+			for (const node of addedNodes) {
+				if (node.nodeType !== Node.ELEMENT_NODE) continue;
+				if (isRewardsMenu(node)) addEventListeners();
+				if (node.matches(BUTTON_SELECTOR)) processElement(node);
+				node.querySelectorAll(BUTTON_SELECTOR).forEach(processElement);
+			}
+
+			for (const node of removedNodes) {
+				if (node.nodeType === Node.ELEMENT_NODE && isRewardsMenu(node)) removeEventListeners();
+			}
+		}
+	});
 })();

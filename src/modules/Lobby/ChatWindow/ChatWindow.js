@@ -9,7 +9,7 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 	 */
 	function customChatLogic() {
 		// Find the original select container and select element
-		const originalSelectContainer = document.querySelector('.ChatComponentStyle-channels .ChatComponentStyle-channelsSelect');
+		const originalSelectContainer = document.querySelector(chatSelectSelector);
 		if (!originalSelectContainer) return; // Prevent errors if element is missing
 
 		const originalSelect = originalSelectContainer.querySelector('select');
@@ -79,15 +79,12 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 		});
 	}
 
-	onMutation((mutations) => {
-		mutations.forEach((mutation) => {
-			if (mutation.type === 'childList') {
-				mutation.addedNodes.forEach((node) => {
-					if (node.nodeType === Node.ELEMENT_NODE && (node.matches(chatSelectSelector) || node.querySelector(chatSelectSelector))) {
-						customChatLogic();
-					}
-				});
+	onMutation(mutations => {
+		for (const { addedNodes } of mutations) {
+			for (const node of addedNodes) {
+				if (node.nodeType !== Node.ELEMENT_NODE) continue;
+				if (node.matches(chatSelectSelector) || node.querySelector(chatSelectSelector)) customChatLogic();
 			}
-		});
+		}
 	});
 })();

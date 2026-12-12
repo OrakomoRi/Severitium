@@ -2,28 +2,20 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 import { elementHasStyleRule } from '../../../libs/modules/StyleRuleInspector/StyleRuleInspector.js';
 
 (function () {
-	// Defines the active color used to determine the current state of the menu item
-	const activeColor = 'rgba(255, 204, 0, 0.25)';
-	// Possible reward card selector
-	const itemSelector = `div > div`;
-	// Shop section menu selector
-	const menuSelector = '.NewShopCommonComponentStyle-commonBlockMenuShop';
-	// Full item selector
-	const fullItemSelector = `${menuSelector} > ${itemSelector}`;
+	// Background the game gives the active section
+	const ACTIVE_COLOR = 'rgba(255, 204, 0, 0.25)';
+	const MENU_SELECTOR = '.NewShopCommonComponentStyle-commonBlockMenuShop';
+	const ITEM_SELECTOR = 'div > div';
+	const MENU_ITEM_SELECTOR = `${MENU_SELECTOR} > ${ITEM_SELECTOR}`;
 
-	// Currently active item — kept as a reference to avoid querying all items on click
+	// The active item, kept so a click does not have to query every item
 	let currentActive = null;
 
-	/**
-	 * Apply data-state='active' to an element if the game marks it as active,
-	 * reading stylesheet rules directly to bypass Severitium's overrides.
-	 *
-	 * @param {HTMLElement} element - The element to update
-	 */
+	/** Mark an item active when the game's own stylesheet does, bypassing Severitium's overrides. */
 	function applyDataState(element) {
 		const isActive = elementHasStyleRule(element, {
 			properties: ['background', 'background-color'],
-			value: activeColor
+			value: ACTIVE_COLOR
 		});
 		if (isActive) {
 			element.setAttribute('data-state', 'active');
@@ -33,13 +25,9 @@ import { elementHasStyleRule } from '../../../libs/modules/StyleRuleInspector/St
 		}
 	}
 
-	/**
-	 * Handles click event on the menu and updates `data-state`
-	 *
-	 * @param {MouseEvent} event - The click event
-	 */
+	/** Move `data-state` to the clicked section. */
 	function handleClick(event) {
-		const clickedElement = event.target.closest(fullItemSelector);
+		const clickedElement = event.target.closest(MENU_ITEM_SELECTOR);
 		if (!clickedElement || clickedElement === currentActive) return;
 
 		currentActive?.removeAttribute('data-state');
@@ -47,40 +35,28 @@ import { elementHasStyleRule } from '../../../libs/modules/StyleRuleInspector/St
 		currentActive = clickedElement;
 	}
 
-	/**
-	 * Processes a new menu element to apply `data-state` and attach event listeners
-	 *
-	 * @param {HTMLElement} menu - The menu element
-	 */
-	function processMenu(menu) {
-		menu.querySelectorAll(itemSelector).forEach(applyDataState);
-		menu.addEventListener('click', handleClick);
+	/** The section menu inside `node`, or `node` itself when it is the menu. */
+	function findMenu(node) {
+		return node.matches(MENU_SELECTOR) ? node : node.querySelector(MENU_SELECTOR);
 	}
 
-	onMutation(mutations => processMutations(mutations));
+	onMutation(mutations => {
+		for (const { addedNodes, removedNodes } of mutations) {
+			for (const node of addedNodes) {
+				if (node.nodeType !== Node.ELEMENT_NODE) continue;
+				const menu = findMenu(node);
+				if (!menu) continue;
+				menu.querySelectorAll(ITEM_SELECTOR).forEach(applyDataState);
+				menu.addEventListener('click', handleClick);
+			}
 
-	/**
-	 * Processes added and removed nodes efficiently
-	 *
-	 * @param {MutationRecord[]} mutations - List of mutations
-	 */
-	function processMutations(mutations) {
-		mutations.forEach(({ addedNodes, removedNodes }) => {
-			addedNodes.forEach(node => {
-				if (node.nodeType !== Node.ELEMENT_NODE) return;
-				const menu = node.matches(menuSelector) ? node : node.querySelector(menuSelector);
-				if (menu) processMenu(menu);
-			});
-
-			removedNodes.forEach(node => {
-				if (node.nodeType !== Node.ELEMENT_NODE) return;
-				const menu = node.matches(menuSelector) ? node : node.querySelector(menuSelector);
-				if (menu) {
-					menu.removeEventListener('click', handleClick);
-					currentActive = null;
-				}
-			});
-		});
-	}
-
+			for (const node of removedNodes) {
+				if (node.nodeType !== Node.ELEMENT_NODE) continue;
+				const menu = findMenu(node);
+				if (!menu) continue;
+				menu.removeEventListener('click', handleClick);
+				currentActive = null;
+			}
+		}
+	});
 })();

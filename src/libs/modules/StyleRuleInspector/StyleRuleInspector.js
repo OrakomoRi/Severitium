@@ -1,24 +1,21 @@
+/** `.a`: matches exactly the elements carrying class `a`, so `classList.contains()` answers it. */
 const _simpleClassRe = /^\.([\w-]+)$/;
 
 /**
- * Check whether any stylesheet rule matching the given element declares
- * one of the specified properties with a value that satisfies the match condition.
+ * Whether a stylesheet rule that matches `element` declares one of `properties` with the given value.
  *
- * Value matching is checked first so element matching is only done
- * for rules that could actually be relevant.
+ * Reads the declarations as written, bypassing the cascade and Severitium's own overrides. Each call
+ * scans every rule in the document, testing the value before the selector; for states that change
+ * often, `createRuleWatcher()` keeps an index instead.
  *
- * Simple class rules (e.g. `.ksc-699`) are matched via classList.contains().
- * Compound rules (e.g. `.Foo > div > div`) are matched via element.matches().
- * Compound rules are not cached because game-generated hash classes (e.g. `.ksc-176.ksc-176`)
- * are element-specific — a cached result from one element would incorrectly apply to another.
- *
- * @param {HTMLElement} element - The element to check
+ * @param {HTMLElement} element
  * @param {object} options
- * @param {string[]} [options.properties=['background', 'background-color']] - CSS property names to check
- * @param {'like'|'exact'} [options.match='like'] - Matching mode: 'like' = includes, 'exact' = strict equality
- * @param {string} options.value - The value to search for
- * @param {boolean} [options.caseInsensitive=false] - Whether to compare values case-insensitively
- * @returns {boolean} Whether a matching rule was found
+ * @param {string[]} [options.properties=['background', 'background-color']] - Properties to inspect
+ * @param {'like'|'exact'} [options.match='like'] - `like` looks for `value` as a substring, `exact` compares
+ *   the whole declaration
+ * @param {string} options.value - The value to look for
+ * @param {boolean} [options.caseInsensitive=false]
+ * @returns {boolean}
  */
 export function elementHasStyleRule(element, {
 	properties = ['background', 'background-color'],
@@ -33,7 +30,7 @@ export function elementHasStyleRule(element, {
 		try {
 			rules = sheet.cssRules;
 		} catch (e) {
-			continue;
+			continue; // cross-origin sheet
 		}
 
 		for (const rule of rules) {
@@ -53,7 +50,7 @@ export function elementHasStyleRule(element, {
 				try {
 					if (element.matches(rule.selectorText)) return true;
 				} catch (e) {
-					// invalid selector — skip
+					// selector this browser cannot parse
 				}
 			}
 		}
@@ -62,17 +59,19 @@ export function elementHasStyleRule(element, {
 }
 
 /**
- * Find all elements within a scope whose matching stylesheet rules declare
- * one of the specified properties with a value satisfying the match condition.
- * Iterates CSS rules (not elements), so performance scales with rule count,
- * not element count. Reads raw CSS declarations, bypassing the cascade.
+ * Pass to `callback`, once each, the elements matching `scope` that a stylesheet rule declaring one of
+ * `properties` with the given value applies to.
+ *
+ * Walks the rules rather than the elements, so the cost follows the number of rules. Reads the
+ * declarations as written, bypassing the cascade.
  *
  * @param {object} options
- * @param {string} [options.scope='*'] - CSS selector limiting which elements to consider
- * @param {string[]} [options.properties=['background']] - CSS property names to check
- * @param {'like'|'exact'} [options.match='like'] - Matching mode: 'like' = includes, 'exact' = strict equality
- * @param {string} options.value - The value to search for
- * @param {function(HTMLElement): void} options.callback - Called for each matched element
+ * @param {string} [options.scope='*'] - Selector limiting the elements considered
+ * @param {string[]} [options.properties=['background']] - Properties to inspect
+ * @param {'like'|'exact'} [options.match='like'] - `like` looks for `value` as a substring, `exact` compares
+ *   the whole declaration
+ * @param {string} options.value - The value to look for
+ * @param {(element: HTMLElement) => void} options.callback
  */
 export function findElementsByStyleRule({
 	scope = '*',
@@ -91,7 +90,7 @@ export function findElementsByStyleRule({
 		try {
 			rules = sheet.cssRules;
 		} catch (e) {
-			continue;
+			continue; // cross-origin sheet
 		}
 
 		for (const rule of rules) {
@@ -101,14 +100,13 @@ export function findElementsByStyleRule({
 				const val = rule.style.getPropertyValue(prop).trim();
 				return val && (match === 'exact' ? val === value : val.includes(value));
 			});
-
 			if (!hasMatch) continue;
 
 			let elements;
 			try {
 				elements = document.querySelectorAll(rule.selectorText);
 			} catch (e) {
-				continue;
+				continue; // selector this browser cannot parse
 			}
 
 			for (const el of elements) {

@@ -1,23 +1,22 @@
 (function () {
+	const BUTTON_SELECTOR = '.SuperMissionComponentStyle-descriptionSuperMission div.SuperMissionComponentStyle-buttonCollect';
+
+	// Cursor position over the super mission's collect button, written to CSS variables once per frame
 	let lastX = 0, lastY = 0;
 	let ticking = false;
 
 	document.body.addEventListener('mousemove', (e) => {
-		// Find the closest matching button element
-		const button = e.target.closest('.SuperMissionComponentStyle-descriptionSuperMission div.SuperMissionComponentStyle-buttonCollect');
+		const button = e.target.closest(BUTTON_SELECTOR);
 		if (!button) return;
 
-		// Get the button's position relative to the viewport
 		const rect = button.getBoundingClientRect();
 		const x = e.clientX - rect.left;
 		const y = e.clientY - rect.top;
 
-		// Update styles only if coordinates have changed
 		if (x !== lastX || y !== lastY) {
 			lastX = x;
 			lastY = y;
 
-			// Use requestAnimationFrame to optimize rendering
 			if (!ticking) {
 				ticking = true;
 				requestAnimationFrame(() => {
@@ -27,5 +26,5 @@
 				});
 			}
 		}
-	}, { passive: true }); // Improve performance by making the event listener passive
+	}, { passive: true });
 })();

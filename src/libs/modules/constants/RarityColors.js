@@ -1,3 +1,4 @@
+/** The game's rarity colors, as the `r, g, b` channels it writes into `rgb()`/`rgba()` values. */
 export const RARITY_COLORS = {
 	common: ['191, 213, 255', '217, 217, 217'],
 	uncommon: ['118, 255, 51'],

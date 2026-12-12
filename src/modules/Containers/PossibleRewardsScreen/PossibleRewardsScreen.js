@@ -1,6 +1,6 @@
 import { onMutation, watchElement } from '../../../libs/modules/MutationHandler/MutationHandler.js';
 import { findElementsByStyleRule } from '../../../libs/modules/StyleRuleInspector/StyleRuleInspector.js';
-import { createRuleWatcher } from '../../../libs/modules/StyleRuleInterceptor/StyleRuleInterceptor.js';
+import { bindInsert, createRuleWatcher } from '../../../libs/modules/StyleRuleInterceptor/StyleRuleInterceptor.js';
 import { RARITY_COLORS } from '../../../libs/modules/constants/RarityColors.js';
 
 (function () {
@@ -27,46 +27,33 @@ import { RARITY_COLORS } from '../../../libs/modules/constants/RarityColors.js';
 
 	const ruleWatcher = createRuleWatcher({ values: [...colorToRarity.keys()] });
 
+	/** Tag `card` with the rarity of its color block and return it, or `''` while the color is unknown. */
 	function resolveRarity(card) {
 		const rarityBlock = card.querySelector(':scope > div:not(:has(*))');
 		if (!rarityBlock) return '';
-		const color = ruleWatcher.resolveElement(rarityBlock);
-		const rarity = colorToRarity.get(color) ?? '';
+		const rarity = colorToRarity.get(ruleWatcher.resolveElement(rarityBlock)) ?? '';
 		if (rarity) card.setAttribute('data-rarity', rarity);
 		return rarity;
 	}
 
+	/** Show the rarity of `card` (none for `null`) on the category label. */
 	function syncRarityLabel(card) {
 		const label = document.querySelector(labelSelector);
 		if (!label) return;
 		label.setAttribute('data-rarity', card ? resolveRarity(card) : '');
 	}
 
-	function applyRarity(rarityBlock, rarity) {
+	/** Re-tag the card of a color block, and the label when that card is the active one. */
+	function tagRarityBlock(rarityBlock) {
 		const card = rarityBlock.parentElement;
 		if (!card) return;
-		card.setAttribute('data-rarity', rarity);
-		if (card === currentActive) syncRarityLabel(card);
+		const rarity = resolveRarity(card);
+		if (rarity && card === currentActive) document.querySelector(labelSelector)?.setAttribute('data-rarity', rarity);
 	}
 
-	// CSS rule inserted tag matching cards already in DOM
-	ruleWatcher.onInsert(({ value, selector }) => {
-		if (!eventListenersActive) return;
-		const rarity = colorToRarity.get(value);
-		try {
-			for (const el of document.querySelectorAll(rarityBlockScope)) {
-				if (el.matches(selector)) applyRarity(el, rarity);
-			}
-		} catch (e) {
-			// invalid selector — skip
-		}
-	});
+	bindInsert(ruleWatcher, rarityBlockScope, tagRarityBlock);
 
-	/**
-	 * Handle click event on an element
-	 *
-	 * @param {MouseEvent} event - The click event
-	 */
+	/** Menu buttons and hotkeys switch the category; a click on a card makes it the active one. */
 	function handleClick(event) {
 		if (event.target.closest(menuButtonSelector) ||
 			event.target.closest(menuFirstHotkeySelector) ||
@@ -84,23 +71,14 @@ import { RARITY_COLORS } from '../../../libs/modules/constants/RarityColors.js';
 		syncRarityLabel(clickedElement);
 	}
 
-	/**
-	 * Keystroke handler
-	 *
-	 * @param {KeyboardEvent} event - Keystroke event
-	 */
+	/** Q and E switch the category, like the menu hotkeys. */
 	function handleKeydown(event) {
 		if (event.code === 'KeyE' || event.code === 'KeyQ') {
 			updateToZeroState();
 		}
 	}
 
-	/**
-	 * Finds the card that the game considers active by reading stylesheet rules.
-	 * Iterates CSS rules (not elements), so performance scales with rule count.
-	 *
-	 * @returns {HTMLElement|null} The active card element, or null if not found
-	 */
+	/** The card the game highlights as active, found through its stylesheet rules. */
 	function findActiveCard() {
 		let result = null;
 		findElementsByStyleRule({
@@ -113,17 +91,11 @@ import { RARITY_COLORS } from '../../../libs/modules/constants/RarityColors.js';
 	}
 
 	/**
-	 * Syncs data-state with the card the game has already marked as active.
-	 * Also re-resolves rarity for all cards in case elements were reused across tab switches.
+	 * Move `data-state` to the card the game marks as active, and re-tag every card's rarity: a category
+	 * switch can reuse card elements for other rewards.
 	 */
 	function updateToZeroState() {
-		for (const card of document.querySelectorAll(cardSelector)) {
-			const rarityBlock = card.querySelector(':scope > div:not(:has(*))');
-			if (!rarityBlock) continue;
-			const color = ruleWatcher.resolveElement(rarityBlock);
-			const rarity = colorToRarity.get(color) ?? '';
-			if (rarity) card.setAttribute('data-rarity', rarity);
-		}
+		for (const card of document.querySelectorAll(cardSelector)) resolveRarity(card);
 
 		const activeCard = findActiveCard();
 		if (!activeCard || activeCard === currentActive) return;
@@ -134,9 +106,7 @@ import { RARITY_COLORS } from '../../../libs/modules/constants/RarityColors.js';
 		syncRarityLabel(activeCard);
 	}
 
-	/**
-	 * Add event listeners for click and keyup events
-	 */
+	/** Listen to clicks and keys while the rewards screen is open. */
 	function addEventListeners() {
 		if (eventListenersActive) return;
 		document.body.addEventListener('click', handleClick);
@@ -144,9 +114,7 @@ import { RARITY_COLORS } from '../../../libs/modules/constants/RarityColors.js';
 		eventListenersActive = true;
 	}
 
-	/**
-	 * Remove event listeners and reset state
-	 */
+	/** Stop listening and forget the active card once the screen closes. */
 	function removeEventListeners() {
 		if (!eventListenersActive) return;
 		document.body.removeEventListener('click', handleClick);
@@ -161,35 +129,28 @@ import { RARITY_COLORS } from '../../../libs/modules/constants/RarityColors.js';
 			rarityBlock.classList.add('RewardCardComponentStyle-rarityBlock');
 		}
 
-		// DOM appeared after CSS -> check cache immediately
-		const color = ruleWatcher.resolveElement(rarityBlock);
-		if (color) applyRarity(rarityBlock, colorToRarity.get(color));
-		// DOM appeared before CSS -> handled via ruleWatcher.onInsert
+		// The color rule may still be on its way: bindInsert() re-tags the block when it arrives
+		tagRarityBlock(rarityBlock);
 	});
 
 	onMutation(mutations => processMutations(mutations));
 
-	/**
-	 * Processes mutations efficiently
-	 *
-	 * @param {MutationRecord[]} mutations - List of mutations
-	 */
+	/** Follow the rewards screen opening and closing. */
 	function processMutations(mutations) {
 		mutations.forEach(({ addedNodes, removedNodes }) => {
 			addedNodes.forEach(node => {
 				if (node.nodeType !== Node.ELEMENT_NODE) return;
-				if (node.matches?.(containerSelector) || node.querySelector?.(containerSelector)) {
+				if (node.matches(containerSelector) || node.querySelector(containerSelector)) {
 					addEventListeners();
 					requestAnimationFrame(updateToZeroState);
 				}
 			});
 			removedNodes.forEach(node => {
 				if (node.nodeType !== Node.ELEMENT_NODE) return;
-				if (node.matches?.(containerSelector) || node.querySelector?.(containerSelector)) {
+				if (node.matches(containerSelector) || node.querySelector(containerSelector)) {
 					removeEventListeners();
 				}
 			});
 		});
 	}
-
 })();

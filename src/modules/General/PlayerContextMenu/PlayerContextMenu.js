@@ -1,123 +1,81 @@
 import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandler.js';
 
 (function () {
+	const MENU_SELECTOR = '.ContextMenuStyle-menu';
+	const RED_TEXT_COLOR = 'rgb(255, 124, 124)';
+
 	/**
-	 * Sets the background-color on hover to elements inside the context menu based on their text color
+	 * Copies of open menus by id, kept to play a closing animation after the game removes the
+	 * original; each copy is dropped once its animation ends.
 	 *
-	 * @param {HTMLElement} contextMenu - The .ContextMenuStyle-menu element to configure
+	 * @type {Map<string, HTMLElement>}
 	 */
-	function configureElementHover(contextMenu) {
-		const spans = contextMenu.querySelectorAll(':scope > div > span');
-
-		spans.forEach(span => {
-			const spanColor = window.getComputedStyle(span).color;
-			const parentDiv = span.closest('div');
-
-			if (spanColor === 'rgb(255, 124, 124)') {
-				parentDiv.classList.add('red');
-			} else {
-				parentDiv.classList.add('normal');
-			}
-		});
-	}
-
-	// Store cloned modals in a Map for faster lookup
 	const clonedModals = new Map();
-	// Cache for existing UUIDs to avoid duplicates
-	const existingUUIDs = new Map();
 
-	/**
-	 * Generates a unique UUID that is not already used by existing sort elements
-	 * 
-	 * @returns {string} - A unique UUID
-	 */
-	function generateUniqueUUID() {
-		let uuid;
-		do {
-			uuid = crypto.randomUUID();
-		} while (existingUUIDs.has(uuid));
-		existingUUIDs.set(uuid, true);
-		return uuid;
+	/** Class each menu item by its text color, so CSS can give red (destructive) items their own hover. */
+	function configureElementHover(contextMenu) {
+		for (const span of contextMenu.querySelectorAll(':scope > div > span')) {
+			const item = span.parentElement;
+			item.classList.add(getComputedStyle(span).color === RED_TEXT_COLOR ? 'red' : 'normal');
+		}
 	}
 
-	/**
-	 * Clones the provided modal element and adds necessary attributes for cloning
-	 * 
-	 * @param {HTMLElement} modal - The modal element to clone
-	 */
+	/** Keep a copy of a just-opened menu, linked to the original through `data-mid`. */
 	function cloneModal(modal) {
 		const clonedModal = modal.cloneNode(true);
 		clonedModal.classList.add('cloned');
 
-		const contextMenu = clonedModal.querySelector('.ContextMenuStyle-menu');
-		const realContextMenu = modal.querySelector('.ContextMenuStyle-menu');
-
-		const ModalID = generateUniqueUUID();
+		const contextMenu = clonedModal.querySelector(MENU_SELECTOR);
+		const realContextMenu = modal.querySelector(MENU_SELECTOR);
+		const modalId = crypto.randomUUID();
 
 		if (contextMenu) {
 			contextMenu.dataset.clone = 'true';
-			contextMenu.dataset.mid = ModalID;
-			clonedModals.set(ModalID, clonedModal);
+			contextMenu.dataset.mid = modalId;
+			clonedModals.set(modalId, clonedModal);
 		}
-
-		if (realContextMenu) {
-			realContextMenu.dataset.mid = ModalID;
-		}
+		if (realContextMenu) realContextMenu.dataset.mid = modalId;
 	}
 
-	/**
-	 * Applies fadeOut animation and removes the cloned modal
-	 *
-	 * @param {string} ModalID - The ID of the modal to remove
-	 */
-	function applyFadeOutAnimation(ModalID) {
+	/** Put the copy of a closed menu back and remove it when its fade-out animation ends. */
+	function applyFadeOutAnimation(modalId) {
 		const modalRoot = document.getElementById('modal-root');
-		const clonedModal = clonedModals.get(ModalID);
-
+		const clonedModal = clonedModals.get(modalId);
 		if (!clonedModal || !modalRoot) return;
 
 		modalRoot.appendChild(clonedModal);
 
-		const contextMenu = clonedModal.querySelector(`.ContextMenuStyle-menu[data-clone='true'][data-mid='${ModalID}']`);
+		const contextMenu = clonedModal.querySelector(`${MENU_SELECTOR}[data-clone='true'][data-mid='${modalId}']`);
 		if (contextMenu) {
 			contextMenu.classList.add('fadeOutDown');
 			contextMenu.addEventListener('animationend', () => {
-				modalRoot.removeChild(clonedModal);
-				clonedModals.delete(ModalID);
+				clonedModal.remove();
+				clonedModals.delete(modalId);
 			});
 		}
 	}
 
-	/**
-	 * Process mutations efficiently
-	 * 
-	 * @param {MutationRecord[]} mutations - List of observed mutations
-	 */
-	function processMutations(mutations) {
-		mutations.forEach(({ addedNodes, removedNodes }) => {
-			addedNodes.forEach(node => {
-				if (node.nodeType !== Node.ELEMENT_NODE) return;
-				if (node.classList.contains('cloned')) return;
+	/** The context menu inside `node`, or `node` itself when it is one. */
+	function findMenu(node) {
+		return node.querySelector(MENU_SELECTOR) || (node.classList.contains('ContextMenuStyle-menu') ? node : null);
+	}
 
-				const contextMenu = node.querySelector('.ContextMenuStyle-menu') || (node.classList.contains('ContextMenuStyle-menu') ? node : null);
+	onMutation(mutations => {
+		for (const { addedNodes, removedNodes } of mutations) {
+			for (const node of addedNodes) {
+				if (node.nodeType !== Node.ELEMENT_NODE || node.classList.contains('cloned')) continue;
+				const contextMenu = findMenu(node);
 				if (contextMenu) {
 					cloneModal(node);
 					configureElementHover(contextMenu);
 				}
-			});
+			}
 
-			removedNodes.forEach(node => {
-				if (node.nodeType !== Node.ELEMENT_NODE) return;
-				if (node.classList.contains('cloned')) return;
-
-				const contextMenu = node.querySelector('.ContextMenuStyle-menu') || (node.classList.contains('ContextMenuStyle-menu') ? node : null);
-				if (contextMenu) {
-					const ModalID = contextMenu.getAttribute('data-mid');
-					if (ModalID) applyFadeOutAnimation(ModalID);
-				}
-			});
-		});
-	}
-
-	onMutation(mutations => processMutations(mutations));
+			for (const node of removedNodes) {
+				if (node.nodeType !== Node.ELEMENT_NODE || node.classList.contains('cloned')) continue;
+				const modalId = findMenu(node)?.getAttribute('data-mid');
+				if (modalId) applyFadeOutAnimation(modalId);
+			}
+		}
+	});
 })();

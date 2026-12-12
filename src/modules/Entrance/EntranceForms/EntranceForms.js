@@ -1,6 +1,8 @@
 import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandler.js';
 
 (function () {
+	const CHECKBOX_SELECTOR = '.EntranceComponentStyle-checkbox';
+
 	/**
 	 * Replaces the visual representation of a checkbox in the DOM with a custom SVG checkbox
 	 * and preserves the checkbox's text content
@@ -30,29 +32,21 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 	}
 
 	/**
-	 * Processes mutations efficiently to handle dynamically added checkboxes
-	 * 
-	 * @param {MutationRecord[]} mutations - List of observed mutations
+	 * Replace the checkboxes of entrance forms as they appear.
+	 *
+	 * @param {MutationRecord[]} mutations
 	 */
 	function processMutations(mutations) {
-		mutations.forEach(({ addedNodes }) => {
-			addedNodes.forEach(node => {
-				if (node.nodeType !== Node.ELEMENT_NODE) return;
-
-				// Check if the added node is a checkbox container or contains one
-				const checkboxContainer = node.matches('.EntranceComponentStyle-checkbox')
-					? node
-					: node.querySelector('.EntranceComponentStyle-checkbox');
-
-				if (checkboxContainer) {
-					replaceEntranceCheckbox(checkboxContainer);
-				}
-			});
-		});
+		for (const { addedNodes } of mutations) {
+			for (const node of addedNodes) {
+				if (node.nodeType !== Node.ELEMENT_NODE) continue;
+				const checkboxContainer = node.matches(CHECKBOX_SELECTOR) ? node : node.querySelector(CHECKBOX_SELECTOR);
+				if (checkboxContainer) replaceEntranceCheckbox(checkboxContainer);
+			}
+		}
 	}
 
-	onMutation(mutations => processMutations(mutations));
+	onMutation(processMutations);
 
-	// Initial processing of already existing checkboxes
-	document.querySelectorAll('.EntranceComponentStyle-checkbox').forEach(replaceEntranceCheckbox);
+	document.querySelectorAll(CHECKBOX_SELECTOR).forEach(replaceEntranceCheckbox);
 })();

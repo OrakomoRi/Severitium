@@ -1,89 +1,76 @@
 import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandler.js';
 
 (function () {
-	const progressSelector = '.ApplicationLoaderComponentStyle-loader, .progress, .LobbyLoaderComponentStyle-loaderContainer img, #preloader .progress';
-	const loaderSelector = '.ApplicationLoaderComponentStyle-container, .LobbyLoaderComponentStyle-container';
+	const PROGRESS_SELECTOR = '.ApplicationLoaderComponentStyle-loader, .progress, .LobbyLoaderComponentStyle-loaderContainer img, #preloader .progress';
+	const LOADER_SELECTOR = '.ApplicationLoaderComponentStyle-container, .LobbyLoaderComponentStyle-container';
 
-	// Represents a collection of stars and their properties
-	let stars = {};
-	let index = 0;
-	let count = 0;
-	const smoothnessFactor = 50;
-	let baseAcceleration = 0.5;
+	const STAR_COLORS = ['#ffffff', '#fec777', '#498fb3', '#77fee1', '#fa8072'];
+	const STAR_PATH = new Path2D('M1 .5C.72.5.5.28.5 0 .5.28.28.5 0 .5.28.5.5.72.5 1 .5.72.72.5 1 .5');
+	const STAR_DENSITY = 8000; // canvas pixels per star
+	const SMOOTHNESS_FACTOR = 50;
+	const BASE_ACCELERATION = 0.5;
 
-	/**
-	 * @param {Array} starSettings - Array with data
-	 * 
-	 * @param {Array} starSettings.colors - Array with possible colors
-	 * @param {Path2D} starSettings.path - SVG path of star
-	 */
-	const starSettings = {
-		colors: ['#ffffff', '#fec777', '#498fb3', '#77fee1', '#fa8072'],
-		path: new Path2D('M1 .5C.72.5.5.28.5 0 .5.28.28.5 0 .5.28.5.5.72.5 1 .5.72.72.5 1 .5'),
-	};
+	// Stars in flight on the loader currently shown, in drawing order
+	let stars = new Set();
 
-	/**
-	 * Represents a star with properties and methods for updating and drawing
-	 */
+	/** Animation frame of each animated loader. */
+	const animationFrames = new WeakMap();
+
+	/** Random number in [min, max) rounded to `precision` decimals. */
+	function randomNum(min, max, precision) {
+		return parseFloat((Math.random() * (max - min) + min).toFixed(precision));
+	}
+
+	/** A star that flies out from around the center of the canvas, speeding up, until it leaves it. */
 	class Star {
 		constructor(canvas) {
 			this.canvas = canvas;
-			this.X = this.canvas.width / 2;
-			this.Y = this.canvas.height / 2;
+			this.X = canvas.width / 2;
+			this.Y = canvas.height / 2;
 			this.SX = Math.random() * 10 - 5;
 			this.SY = Math.random() * 10 - 5;
 
-			const start = Math.max(this.canvas.width, this.canvas.height);
+			const start = Math.max(canvas.width, canvas.height);
 			this.X += (this.SX * start) / 10;
 			this.Y += (this.SY * start) / 10;
 
-			index++;
-			stars[index] = this;
-			this.ID = index;
-
-			this.C = starSettings.colors[Math.floor(Math.random() * starSettings.colors.length)];
+			this.C = STAR_COLORS[Math.floor(Math.random() * STAR_COLORS.length)];
 			this.scale = randomNum(2, 8, 2);
-
-			this.path = starSettings.path;
+			stars.add(this);
 		}
 
+		/** Move by the time elapsed since the last frame (`delta`, in seconds) and draw. */
 		draw(delta, ctx) {
-			if (!this.canvas) return;
 			delta *= 60;
 			this.X += this.SX * delta;
 			this.Y += this.SY * delta;
 
-			this.SX += (this.SX / (smoothnessFactor / baseAcceleration)) * delta;
-			this.SY += (this.SY / (smoothnessFactor / baseAcceleration)) * delta;
+			this.SX += (this.SX / (SMOOTHNESS_FACTOR / BASE_ACCELERATION)) * delta;
+			this.SY += (this.SY / (SMOOTHNESS_FACTOR / BASE_ACCELERATION)) * delta;
 
 			if (
 				this.X < -this.scale * 10 || this.X > this.canvas.width ||
 				this.Y < -this.scale * 10 || this.Y > this.canvas.height
 			) {
-				delete stars[this.ID];
-				count--;
+				stars.delete(this);
 			}
 
 			ctx.save();
 			ctx.fillStyle = this.C;
 			ctx.translate(this.X, this.Y);
 			ctx.scale(this.scale, this.scale);
-			ctx.stroke(this.path);
-			ctx.fill(this.path);
+			ctx.stroke(STAR_PATH);
+			ctx.fill(STAR_PATH);
 			ctx.restore();
 		}
 	}
 
-	/**
-	 * Initializes the animated background with stars
-	 */
+	/** Fill a loader with a starfield canvas that keeps its size and density while it is shown. */
 	function animatedBackground(backgroundElement) {
-		if (!backgroundElement) return;
-		if (backgroundElement.dataset.severitiumAnimated) return;
-		backgroundElement.dataset.severitiumAnimated = 'true';
-		resetAnimationState();
+		if (animationFrames.has(backgroundElement)) return;
+		stars = new Set();
 
-		let canvas = document.createElement('canvas');
+		const canvas = document.createElement('canvas');
 		canvas.className = 'severitium-star-canvas';
 
 		const canvasContainer = document.createElement('div');
@@ -96,12 +83,10 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 		canvas.height = backgroundElement.clientHeight;
 
 		const ctx = canvas.getContext('2d');
-		let starsToDraw = (canvas.width * canvas.height) / 8000;
+		const starsToDraw = (canvas.width * canvas.height) / STAR_DENSITY;
 		let lastTime = performance.now();
 
 		function draw(currentTime) {
-			if (!canvas || !canvas.getContext) return;
-
 			if (canvas.width !== backgroundElement.clientWidth || canvas.height !== backgroundElement.clientHeight) {
 				canvas.width = backgroundElement.clientWidth;
 				canvas.height = backgroundElement.clientHeight;
@@ -113,103 +98,50 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 			ctx.fillStyle = 'rgba(0, 0, 0, 1)';
 			ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-			while (count < starsToDraw) {
-				new Star(canvas);
-				count++;
-			}
+			while (stars.size < starsToDraw) new Star(canvas);
+			for (const star of stars) star.draw(delta, ctx);
 
-			Object.values(stars).forEach(star => star.draw(delta, ctx));
-
-			backgroundElement.dataset.animationId = requestAnimationFrame(draw);
+			animationFrames.set(backgroundElement, requestAnimationFrame(draw));
 		}
 
-		backgroundElement.dataset.animationId = requestAnimationFrame(draw);
+		animationFrames.set(backgroundElement, requestAnimationFrame(draw));
 	}
 
-	/**
-	 * Removes the animated background canvas from the DOM
-	 */
+	/** Stop the starfield of a loader and remove its canvas. */
 	function animatedBackgroundDelete(backgroundElement) {
-		if (!backgroundElement) return;
-		delete backgroundElement.dataset.severitiumAnimated;
-
-		const animationId = backgroundElement.dataset.animationId;
-		if (animationId) {
-			cancelAnimationFrame(animationId);
-			backgroundElement.dataset.animationId = null;
-		}
-
-		resetAnimationState();
-		const canvas = backgroundElement.querySelector('.severitium-star-canvas');
-		if (canvas) canvas.parentNode.remove();
+		cancelAnimationFrame(animationFrames.get(backgroundElement));
+		animationFrames.delete(backgroundElement);
+		stars = new Set();
+		backgroundElement.querySelector('.severitium-star-canvas-container')?.remove();
 	}
 
-	function resetAnimationState() {
-		stars = {};
-		index = 0;
-		count = 0;
-	}
-
-	/**
-	 * Replaces the original progress bar with a custom one
-	 * 
-	 * @param {HTMLElement} element - The original progress bar element
-	 */
+	/** Replace the game's progress bar with Severitium's, at the same height. */
 	function replaceOriginalProgress(element) {
 		const newProgress = document.createElement('div');
-		const progressInner = document.createElement('div');
 		newProgress.className = 'severitium-progress';
 		newProgress.style.bottom = element.style.bottom;
-		newProgress.append(progressInner);
-
+		newProgress.append(document.createElement('div'));
 		element.replaceWith(newProgress);
 	}
 
-	/**
-	 * Generates a random number between min and max
-	 */
-	function randomNum(min, max, precision) {
-		return parseFloat((Math.random() * (max - min) + min).toFixed(precision));
-	}
+	onMutation(mutations => {
+		for (const { addedNodes, removedNodes } of mutations) {
+			for (const node of addedNodes) {
+				if (node.nodeType !== Node.ELEMENT_NODE) continue;
+				if (node.matches(LOADER_SELECTOR)) animatedBackground(node);
 
-	onMutation(mutations => mutations.forEach(processMutation));
-
-	/**
-	 * Processes added and removed nodes to manage background animations and progress bars
-	 * 
-	 * @param {MutationRecord} mutation - Mutation record containing added and removed nodes
-	 * @param {NodeList} mutation.addedNodes - List of nodes added to the DOM
-	 * @param {NodeList} mutation.removedNodes - List of nodes removed from the DOM
-	 */
-	function processMutation({ addedNodes, removedNodes }) {
-		addedNodes.forEach(node => {
-			if (node.nodeType !== Node.ELEMENT_NODE) return;
-
-			// Check for background animation elements
-			if (node.matches(loaderSelector)) {
-				node.matches(loaderSelector) ? animatedBackground(node) : animatedBackground(node.querySelector(loaderSelector));
+				const progress = node.matches(PROGRESS_SELECTOR) ? node : node.querySelector(PROGRESS_SELECTOR);
+				if (progress) replaceOriginalProgress(progress);
 			}
 
-			// Check for progress bar elements
-			const progress = node.matches(progressSelector) ? node : node.querySelector(progressSelector);
-			if (progress) {
-				replaceOriginalProgress(progress);
+			for (const node of removedNodes) {
+				if (node.nodeType !== Node.ELEMENT_NODE) continue;
+				const loader = node.matches(LOADER_SELECTOR) ? node : node.querySelector(LOADER_SELECTOR);
+				if (loader) animatedBackgroundDelete(loader);
 			}
-		})
+		}
+	});
 
-		removedNodes.forEach(node => {
-			if (node.nodeType !== Node.ELEMENT_NODE) return;
-
-			if (node.matches(loaderSelector) || node.querySelector(loaderSelector)) {
-				node.matches(loaderSelector) ? animatedBackgroundDelete(node) : animatedBackgroundDelete(node.querySelector(loaderSelector));
-			}
-		})
-	}
-
-
-	// Initial check for progress bars when the script runs
-	const progress = document.querySelector(progressSelector);
-	if (progress) {
-		replaceOriginalProgress(progress);
-	}
+	const progress = document.querySelector(PROGRESS_SELECTOR);
+	if (progress) replaceOriginalProgress(progress);
 })();
