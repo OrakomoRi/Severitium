@@ -4529,6 +4529,12 @@
       "date": "2026-12-08",
       "comment": "1.10.0+build28 feat: update battle mode styles",
       "hash": "c3423edd32a18658312e18f5aaab524ee397e490"
+    },
+    {
+      "version": "1.10.0+build29",
+      "date": "2026-12-12",
+      "comment": "1.10.0+build29 feat: enhance mutation handling and style rule interception",
+      "hash": "d6ee379bd439b0e0d473624a565d3eee4547a720"
     }
   ]
 }
