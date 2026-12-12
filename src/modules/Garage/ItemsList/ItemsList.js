@@ -1,5 +1,5 @@
 import { watchElement } from '../../../libs/modules/MutationHandler/MutationHandler.js';
-import { createRuleWatcher } from '../../../libs/modules/StyleRuleInterceptor/StyleRuleInterceptor.js';
+import { bindInsert, createRuleWatcher } from '../../../libs/modules/StyleRuleInterceptor/StyleRuleInterceptor.js';
 import { continuousClearInlineStyle } from '../../../libs/modules/InlineStyleRemover/InlineStyleRemover.js';
 
 (function () {
@@ -86,19 +86,6 @@ import { continuousClearInlineStyle } from '../../../libs/modules/InlineStyleRem
 		const raw = paintLayoutWatcher.resolveElement(el);
 		const layout = raw === 'menuCarouselOneRow' ? 'one-row' : raw === 'menuCarouselTwoRows' ? 'two-rows' : '';
 		setAttrIfChanged(el, 'data-layout', layout);
-	}
-
-	function bindInsert(watcher, targetSelector, handler) {
-		watcher.onInsert(({ selector }) => {
-			if (selector.includes(':')) return;
-			try {
-				for (const el of document.querySelectorAll(targetSelector)) {
-					if (el.matches(selector)) handler(el);
-				}
-			} catch (e) {
-				// invalid selector — skip
-			}
-		});
 	}
 
 	bindInsert(mountedWatcher, CARD_SELECTOR, tagCardState);

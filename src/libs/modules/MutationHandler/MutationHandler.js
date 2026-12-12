@@ -9,6 +9,15 @@ let _childListFlushScheduled = false;
 let _classObserverStarted = false;
 let _classFlushScheduled = false;
 
+/** Call a subscriber; a throw is reported like an uncaught error and does not cancel the rest of the batch. */
+function _invoke(fn, arg) {
+	try {
+		fn(arg);
+	} catch (e) {
+		reportError(e);
+	}
+}
+
 new MutationObserver(mutations => {
 	for (const rec of mutations) _pendingMutations.push(rec);
 	if (_childListFlushScheduled) return;
@@ -17,11 +26,12 @@ new MutationObserver(mutations => {
 	requestAnimationFrame(() => {
 		_childListFlushScheduled = false;
 		const batch = _pendingMutations.splice(0);
-		for (const handler of _mutationHandlers) handler(batch);
+		for (const handler of _mutationHandlers) _invoke(handler, batch);
 		if (_watchEntries.length > 0) _dispatchWatchMutations(batch);
 	});
 }).observe(document.body, { childList: true, subtree: true });
 
+/** Start the shared subtree `class` observer on first use; it serves every element in `_classTargets`. */
 function _ensureClassObserver() {
 	if (_classObserverStarted) return;
 	_classObserverStarted = true;
@@ -41,12 +51,13 @@ function _ensureClassObserver() {
 				if (!target.isConnected) continue;
 				const callbacks = _classTargets.get(target);
 				if (!callbacks) continue;
-				for (const cb of callbacks) cb(target);
+				for (const cb of callbacks) _invoke(cb, target);
 			}
 		});
 	}).observe(document.body, { attributes: true, subtree: true, attributeFilter: ['class'] });
 }
 
+/** Pass `node` and each of its descendants that match the entry's selector to `handler`. */
 function _collectTargets(node, entry, handler) {
 	if (node.matches(entry.selector)) handler(entry, node);
 	if (node.childElementCount > 0) {
@@ -54,11 +65,16 @@ function _collectTargets(node, entry, handler) {
 	}
 }
 
+/**
+ * Register an element with a watcher once: run the appearance callback, then subscribe it to class
+ * changes and, for non-class attributes, give it its own observer. A throwing callback still leaves
+ * the element registered, so its next change gets another try.
+ */
 function _attachEntry(entry, el) {
 	if (entry.seen.has(el)) return;
 	entry.seen.add(el);
 
-	entry.callback(el);
+	_invoke(entry.callback, el);
 	if (!el.isConnected) {
 		entry.seen.delete(el);
 		return;
@@ -81,7 +97,8 @@ function _attachEntry(entry, el) {
 			requestAnimationFrame(() => {
 				flushScheduled = false;
 				if (!el.isConnected || !entry.extraObservers.has(el)) return;
-				entry.callback(el);
+				_invoke(entry.callback, el);
+				// Drop only the records the callback itself produced (e.g. removing a style property)
 				obs.takeRecords();
 			});
 		});
@@ -90,67 +107,81 @@ function _attachEntry(entry, el) {
 	}
 }
 
-function _detachEntry(entry, el) {
-	const obs = entry.extraObservers?.get(el);
-	if (!obs) return;
-	obs.disconnect();
-	entry.extraObservers.delete(el);
-	entry.seen.delete(el);
-}
-
+/**
+ * Register added elements with every watcher, then release the attribute observers of elements
+ * that left the document.
+ *
+ * Release goes by registration, not by selector: an element is released even when its classes or
+ * ancestors changed before removal, and an element moved within the batch stays connected and kept.
+ * Removals are looked at only while an attribute observer exists, and only up to the first one found:
+ * `removedNodes.length` is a DOM binding call, too costly to make for every record of every batch.
+ */
 function _dispatchWatchMutations(mutations) {
-	let hasActiveExtra = false;
+	let checkRemovals = false;
 	for (const entry of _extraAttrEntries) {
 		if (entry.extraObservers.size > 0) {
-			hasActiveExtra = true;
+			checkRemovals = true;
 			break;
 		}
 	}
+	let hasRemovals = false;
 
-	for (const { addedNodes, removedNodes } of mutations) {
-		for (const node of addedNodes) {
+	for (const rec of mutations) {
+		if (checkRemovals && !hasRemovals && rec.removedNodes.length > 0) hasRemovals = true;
+		for (const node of rec.addedNodes) {
 			if (node.nodeType !== Node.ELEMENT_NODE || !node.isConnected) continue;
 			for (const entry of _watchEntries) {
 				_collectTargets(node, entry, _attachEntry);
 			}
 		}
+	}
 
-		if (!hasActiveExtra) continue;
-		for (const node of removedNodes) {
-			if (node.nodeType !== Node.ELEMENT_NODE) continue;
-			for (const entry of _extraAttrEntries) {
-				if (entry.extraObservers.size === 0) continue;
-				_collectTargets(node, entry, _detachEntry);
-			}
+	if (!hasRemovals) return;
+
+	for (const entry of _extraAttrEntries) {
+		for (const [el, obs] of entry.extraObservers) {
+			if (el.isConnected) continue;
+			obs.disconnect();
+			entry.extraObservers.delete(el);
+			entry.seen.delete(el);
 		}
 	}
 }
 
 /**
- * Register a handler that is called on every DOM mutation (childList, subtree).
- * All handlers share a single MutationObserver, are coalesced once per animation frame,
- * and are guaranteed to run before any `watchElement` callbacks for newly added nodes.
+ * Register a handler for every `childList` mutation in the document.
  *
- * @param {function(MutationRecord[]): void} fn - The handler to register
+ * All handlers share one MutationObserver and receive the records batched once per animation frame,
+ * before any `watchElement` callback for the same newly added nodes. A throwing handler is reported
+ * through `reportError` and does not stop the others.
+ *
+ * @param {(mutations: MutationRecord[]) => void} fn
  */
 export function onMutation(fn) {
 	_mutationHandlers.push(fn);
 }
 
 /**
- * Watch for elements matching a selector: fires the callback when they first appear in the DOM
- * and whenever their observed attributes change thereafter. Always runs after `onMutation`
- * handlers on newly inserted nodes.
+ * Call `callback` for every element matching `selector`: once when it appears (or at once, if it is
+ * already in the DOM) and again whenever one of its watched attributes changes, at most once per frame.
  *
- * Class-only and appearance-only (`attributeFilter: []`) watchers create zero per-element
- * MutationObservers — DOM additions share one childList dispatcher, class changes share a
- * single subtree class observer backed by a WeakMap, and only non-class attributes allocate
- * dedicated per-element observers (cleaned up on removal).
+ * Cost: appearance-only and class-only watchers create no per-element observers; additions share one
+ * `childList` observer and class changes one subtree `class` observer. Only non-class attributes get a
+ * per-element observer, released once the element leaves the document.
  *
- * @param {string} selector - CSS selector for target elements
- * @param {function(HTMLElement): void} callback - Called on appearance and on each attribute change
+ * Contract:
+ * - The selector is tested only when an element is inserted. An element that starts to match later
+ *   through a class or ancestor change is not picked up, and a registered element keeps receiving
+ *   callbacks after it stops matching: callbacks recompute state from the element itself.
+ * - The appearance callback fires once per element instance; a non-class watcher fires it again when
+ *   the same instance is re-inserted after its removal.
+ * - A throwing callback is reported through `reportError` and does not stop the others.
+ *
+ * @param {string} selector
+ * @param {(element: HTMLElement) => void} callback
  * @param {object} [options]
- * @param {string[]} [options.attributeFilter=['class']] - Attributes to watch for changes (`[]` for appearance only)
+ * @param {string[]} [options.attributeFilter=['class']] - Attributes whose changes re-run the callback;
+ *   `[]` for appearance only
  */
 export function watchElement(selector, callback, { attributeFilter = ['class'] } = {}) {
 	const attrs = Array.isArray(attributeFilter) ? attributeFilter : [];

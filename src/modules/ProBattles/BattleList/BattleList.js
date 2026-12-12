@@ -1,5 +1,5 @@
 import { watchElement } from '../../../libs/modules/MutationHandler/MutationHandler.js';
-import { createRuleWatcher } from '../../../libs/modules/StyleRuleInterceptor/StyleRuleInterceptor.js';
+import { bindInsert, createRuleWatcher } from '../../../libs/modules/StyleRuleInterceptor/StyleRuleInterceptor.js';
 
 (function () {
 	const CARD_SELECTOR = '.ProBattlesComponentStyle-scrollBattlePick .modeLimitIcon';
@@ -64,19 +64,6 @@ import { createRuleWatcher } from '../../../libs/modules/StyleRuleInterceptor/St
 		tagSelection(row);
 		const raw = rowWatcher.resolveElement(row);
 		setAttrIfChanged(row, 'data-state', raw ? ROW_STATE_MAP.get(raw) : '');
-	}
-
-	function bindInsert(watcher, targetSelector, handler) {
-		watcher.onInsert(({ selector }) => {
-			if (selector.includes(':')) return;
-			try {
-				for (const el of document.querySelectorAll(targetSelector)) {
-					if (el.matches(selector)) handler(el);
-				}
-			} catch (e) {
-				// invalid selector — skip
-			}
-		});
 	}
 
 	bindInsert(nameWatcher, CARD_NAME_SELECTOR, tagCardFromName);

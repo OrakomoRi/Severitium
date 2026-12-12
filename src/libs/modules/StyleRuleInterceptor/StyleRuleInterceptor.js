@@ -1,163 +1,270 @@
-﻿const _simpleClassRe = /^\.([\w-]+)$/;
+﻿/** `.a`, or `.a.a.a` doubled for specificity: either matches exactly the elements carrying class `a`. */
+const _simpleClassRe = /^\.([\w-]+)(?:\.\1)*$/;
+/** Interaction-only and pseudo-element rules: they never describe the state of the element itself. */
+const _transientSelectorRe = /::|:(?:hover|active|focus|focus-visible|focus-within|before|after)\b/i;
 let _proxyInstalled = false;
 const _watchers = new Set();
 
-// Wraps CSSStyleSheet.prototype.insertRule once regardless of how many watchers are created.
+/**
+ * @typedef {object} RuleMatch
+ * @property {string} value - The entry of `values` the rule carries
+ * @property {string} selector - The rule's `selectorText`
+ */
+
+/**
+ * @typedef {object} CacheEntry
+ * @property {number} rank - Index in `values` of the cached value; lower wins
+ * @property {CSSStyleRule} rule - The rule the value came from, to evict it on `deleteRule`
+ */
+
+/**
+ * @typedef {object} RuleWatcher
+ * @property {(element: HTMLElement) => string} resolveElement
+ * @property {(callback: (match: RuleMatch) => void) => void} onInsert
+ * @property {() => void} destroy
+ */
+
+/** Call `method` on every watcher; a throw is reported and reaches neither the other watchers nor the caller. */
+function _forEachWatcher(method, ...args) {
+	for (const watcher of _watchers) {
+		try {
+			watcher[method](...args);
+		} catch (e) {
+			reportError(e);
+		}
+	}
+}
+
+/**
+ * Wrap `CSSStyleSheet.prototype.insertRule` and `deleteRule` once, whatever the number of watchers.
+ *
+ * The original method runs first and unchanged: its return value and its exceptions reach the caller
+ * as they are, and nothing a watcher throws afterwards can reach the page's own code. The wrapped
+ * methods are the ones installed at that moment, so earlier interceptors stay in the chain.
+ */
 function _installProxy() {
 	if (_proxyInstalled) return;
 	_proxyInstalled = true;
 
-	const _orig = CSSStyleSheet.prototype.insertRule;
+	const proto = CSSStyleSheet.prototype;
+	const _insert = proto.insertRule;
+	const _delete = proto.deleteRule;
 
-	CSSStyleSheet.prototype.insertRule = function (rule, index) {
-		const insertedIndex = _orig.call(this, rule, index);
-
+	// `rule` only keeps the native `length` of 1; `arguments` passes the call through exactly as made
+	proto.insertRule = function insertRule(rule) {
+		const insertedIndex = _insert.apply(this, arguments);
 		if (_watchers.size > 0) {
-			const cssRule = this.cssRules[insertedIndex];
-			if (cssRule?.selectorText && cssRule?.style) {
-				for (const watcher of _watchers) {
-					watcher._process(cssRule.selectorText, cssRule.style);
-				}
+			try {
+				const cssRule = this.cssRules[insertedIndex];
+				if (cssRule?.selectorText && cssRule.style) _forEachWatcher('_process', cssRule);
+			} catch (e) {
+				reportError(e);
 			}
 		}
-
 		return insertedIndex;
+	};
+
+	proto.deleteRule = function deleteRule(index) {
+		let cssRule = null;
+		if (_watchers.size > 0) {
+			try {
+				cssRule = this.cssRules[index] ?? null;
+			} catch (e) {
+				reportError(e);
+			}
+		}
+		const result = _delete.apply(this, arguments);
+		if (cssRule?.selectorText) _forEachWatcher('_evict', cssRule);
+		return result;
 	};
 }
 
 /**
- * Create a watcher that tracks which CSS selectors carry specific property values,
- * both from rules already in the document and from rules inserted afterwards.
+ * Track which CSS selectors carry given property values, in rules already in the document and in
+ * rules inserted or deleted afterwards.
  *
- * Solves the bidirectional timing problem: CSS rules and DOM elements may appear
- * in any order. Use resolveElement() when an element appears to check cached rules,
- * and onInsert() to react when a new matching rule is discovered.
+ * CSS rules and the elements they style may appear in either order: call `resolveElement()` when an
+ * element appears, and use `onInsert()` (or `bindInsert()`) to re-tag elements whose CSS arrives later.
+ *
+ * Covered: top-level style rules from the initial scan, `insertRule` and `deleteRule`. Not covered:
+ * rules nested in `@media`/`@supports`, `replace`/`replaceSync`, edits of a rule's declarations, and
+ * stylesheets added or removed as a whole. Rules for `:hover`, `:active`, `:focus*` and pseudo-elements
+ * are ignored: they describe a transient interaction or another box, not the element's state.
  *
  * @param {object} options
- * @param {string[]} options.values - Substrings to watch for in CSS property values (e.g. color fragments)
- * @param {string[]} [options.properties=['background','background-color']] - CSS properties to inspect
- * @param {string|null} [options.scope=null] - Optional CSS selector. When set, only rules whose selector
- *   matches at least one element within this scope are cached. Prevents unrelated rules (e.g. from other
- *   screens using the same color) from accumulating in the cache.
- *   Warning: only use this when CSS rules are guaranteed to be inserted after the scoped elements are
- *   in the DOM. If the game inserts CSS before rendering DOM (common), scoped elements won't exist yet
- *   and valid selectors will be silently rejected.
- * @returns {{
- *   resolveElement: (element: HTMLElement) => string,
- *   onInsert: (callback: (match: { value: string, selector: string }) => void) => void,
- *   destroy: () => void
- * }}
+ * @param {string[]} options.values - Substrings to look for in property values (e.g. color fragments),
+ *   in priority order: when an element matches several cached rules, the value listed first wins
+ * @param {string[]} [options.properties=['background', 'background-color']] - Properties to inspect
+ * @param {string|null} [options.scope=null] - Cache a rule only if an element currently in the DOM
+ *   matches both `scope` and the rule's selector (`scope:is(selector)`). A rule inserted before such
+ *   an element exists is dropped for good and never reaches `onInsert`, so use it only when the scoped
+ *   elements are guaranteed to render before their CSS.
+ * @returns {RuleWatcher}
  */
 export function createRuleWatcher({
 	values,
 	properties = ['background', 'background-color'],
 	scope = null,
 }) {
-	const seen = new Set();
-	// Simple single-class rules (.ksc-123 -> value) resolved in O(classList.length)
+	/**
+	 * Simple class rules by class name, resolved in O(classList.length).
+	 * @type {Map<string, CacheEntry>}
+	 */
 	const classCache = new Map();
-	// Compound/complex selectors (selector -> value) resolved via element.matches()
+	/**
+	 * Every other rule by selector, resolved through `element.matches()`.
+	 * @type {Map<string, CacheEntry>}
+	 */
 	const complexCache = new Map();
 	const insertListeners = [];
 
+	/** Whether an element in the DOM matches both `scope` and `selector`. */
 	function _matchesScope(selector) {
-		if (!scope) return true;
-		try {
-			return document.querySelector(`${scope}:is(${selector})`) !== null;
-		} catch (e) {
-			return false;
-		}
+		return document.querySelector(`${scope}:is(${selector})`) !== null;
 	}
 
-	function _process(selector, style) {
-		if (seen.has(selector)) return;
-
-		let propValues = null;
+	/** Index in `values` of the highest-priority value found in the inspected properties, or -1. */
+	function _rankOf(style) {
+		let best = -1;
 		for (const prop of properties) {
 			const raw = style.getPropertyValue(prop);
 			if (!raw) continue;
-			if (!propValues) propValues = [raw];
-			else propValues.push(raw);
+			const limit = best === -1 ? values.length : best;
+			for (let i = 0; i < limit; i += 1) {
+				if (raw.includes(values[i])) {
+					best = i;
+					break;
+				}
+			}
+			if (best === 0) break;
 		}
-		if (!propValues) return;
-
-		const value = values.find(v => propValues.some(raw => raw.includes(v)));
-		if (!value) return;
-
-		// When scope is set: only cache selector if it matches at least one scoped element.
-		// If scope elements aren't in DOM yet, the caller's onInsert handles late arrivals.
-		if (scope && !_matchesScope(selector)) return;
-
-		seen.add(selector);
-
-		const simpleMatch = selector.match(_simpleClassRe);
-		if (simpleMatch) {
-			classCache.set(simpleMatch[1], value);
-		} else {
-			complexCache.set(selector, value);
-		}
-
-		for (const cb of insertListeners) cb({ value, selector });
+		return best;
 	}
 
-	const entry = { _process };
+	/** The cache a selector belongs to, and its key there. */
+	function _cacheFor(selector) {
+		const simpleMatch = selector.match(_simpleClassRe);
+		return simpleMatch ? [classCache, simpleMatch[1]] : [complexCache, selector];
+	}
+
+	/** Cache the rule's value unless the selector already holds an equal or higher-priority one, then notify. */
+	function _process(rule) {
+		const selector = rule.selectorText;
+		if (_transientSelectorRe.test(selector)) return;
+
+		const rank = _rankOf(rule.style);
+		if (rank === -1) return;
+
+		const [cache, key] = _cacheFor(selector);
+		const known = cache.get(key);
+		if (known && known.rank <= rank) return;
+
+		if (cache === complexCache) {
+			// Validated once here, so resolveElement() and onInsert subscribers can call matches() unguarded
+			try {
+				document.documentElement.matches(selector);
+			} catch (e) {
+				return;
+			}
+		}
+		if (scope && !_matchesScope(selector)) return;
+
+		cache.set(key, { rank, rule });
+
+		const match = { value: values[rank], selector };
+		for (const cb of insertListeners) {
+			try {
+				cb(match);
+			} catch (e) {
+				reportError(e);
+			}
+		}
+	}
+
+	/** Drop the cached entry if it came from the deleted rule. */
+	function _evict(rule) {
+		const [cache, key] = _cacheFor(rule.selectorText);
+		if (cache.get(key)?.rule === rule) cache.delete(key);
+	}
+
+	const entry = { _process, _evict };
 	_watchers.add(entry);
 	_installProxy();
 
-	// Scan rules already in the document before this watcher was created
+	// Rules inserted before this watcher existed
 	for (const sheet of document.styleSheets) {
+		let rules;
 		try {
-			for (const rule of sheet.cssRules) {
-				if (rule.selectorText && rule.style) _process(rule.selectorText, rule.style);
-			}
+			rules = sheet.cssRules;
 		} catch (e) {
-			// cross-origin sheet — skip
+			continue; // cross-origin sheet
+		}
+		for (const rule of rules) {
+			if (rule.selectorText && rule.style) _process(rule);
 		}
 	}
 
 	return {
 		/**
-		 * Check whether any cached selector matches the element and return the associated value.
-		 * Returns '' if no match found.
+		 * The highest-priority value among the cached rules that match the element.
 		 *
 		 * @param {HTMLElement} element
-		 * @returns {string}
+		 * @returns {string} The matching entry of `values`, or `''` when no cached rule matches
 		 */
 		resolveElement(element) {
+			let best = values.length;
+
 			if (classCache.size > 0) {
 				for (const cls of element.classList) {
 					const hit = classCache.get(cls);
-					if (hit !== undefined) return hit;
+					if (hit && hit.rank < best) best = hit.rank;
 				}
 			}
 
-			for (const [selector, value] of complexCache) {
-				try {
-					if (element.matches(selector)) return value;
-				} catch (e) {
-					// invalid selector — skip
+			if (best > 0) {
+				for (const [selector, hit] of complexCache) {
+					if (hit.rank < best && element.matches(selector)) {
+						best = hit.rank;
+						if (best === 0) break;
+					}
 				}
 			}
-			return '';
+
+			return best < values.length ? values[best] : '';
 		},
 
 		/**
-		 * Subscribe to newly discovered selector–value associations.
-		 * Called whenever a CSS rule is inserted that matches a watched value
-		 * and whose selector has not been seen before.
+		 * Subscribe to new selector–value associations: called when a rule brings a watched value for a
+		 * selector that had none cached yet, or only a lower-priority one.
 		 *
-		 * @param {(match: { value: string, selector: string }) => void} callback
+		 * @param {(match: RuleMatch) => void} callback
 		 */
 		onInsert(callback) {
 			insertListeners.push(callback);
 		},
 
 		/**
-		 * Remove this watcher from the global interceptor.
-		 * The insertRule proxy itself remains installed.
+		 * Stop receiving rules. Values cached so far stay resolvable; the `insertRule`/`deleteRule`
+		 * wrappers stay installed for the other watchers.
 		 */
 		destroy() {
 			_watchers.delete(entry);
 		},
 	};
+}
+
+/**
+ * Re-tag elements already in the DOM when their CSS arrives after them: on each new association, run
+ * `handler` for every element matching `targetSelector` that the rule's selector matches.
+ *
+ * @param {RuleWatcher} watcher
+ * @param {string} targetSelector - The elements `handler` tags; a constant, valid selector
+ * @param {(element: HTMLElement) => void} handler - Recomputes the element's state from scratch
+ */
+export function bindInsert(watcher, targetSelector, handler) {
+	watcher.onInsert(({ selector }) => {
+		for (const el of document.querySelectorAll(targetSelector)) {
+			if (el.matches(selector)) handler(el);
+		}
+	});
 }

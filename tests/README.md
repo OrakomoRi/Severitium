@@ -18,9 +18,9 @@ No extra npm dependencies are required.
 Fast isolated `BrowserContext` tests executed via `node --test`:
 
 - `stats.test.js` — pure unit tests for quantile summaries, Welch's t-test, and Mann-Whitney U comparisons.
-- `mutation-handler.test.js` — `onMutation`, `watchElement` appearance/nested matching/class coalescing/`attributeFilter: []`/non-class attributes/node reuse, plus `O(1)` observer count bounds, disconnect cleanup, and `WeakRef` + forced GC leak checks.
+- `mutation-handler.test.js` — `onMutation`, `watchElement` appearance/nested matching/class coalescing/`attributeFilter: []`/non-class attributes/node reuse, failure isolation (a throwing handler or callback is reported and the batch continues), plus `O(1)` observer count bounds, disconnect cleanup by registration (re-classed, ancestor-dependent and moved elements), and `WeakRef` + forced GC leak checks.
 - `inline-style-remover.test.js` — `singleClearAllInlineStyle`, `continuousClearInlineStyle`, `continuousClearAllInlineStyle`, observer cleanup, and GC checks.
-- `style-rule-interceptor.test.js` — pre-existing rule scanning, dynamic `CSSStyleSheet.insertRule` interception, duplicate suppression, `properties`/`scope` filtering, and `destroy()`.
+- `style-rule-interceptor.test.js` — pre-existing rule scanning, dynamic `CSSStyleSheet.insertRule` interception, duplicate suppression, `properties`/`scope` filtering, `destroy()`, the host contract under a throwing subscriber (return value, native exceptions, `length`), `deleteRule` eviction, `values` priority across rules, interaction-only/pseudo-element rules ignored, and `bindInsert`.
 - `style-rule-inspector.test.js` — `elementHasStyleRule` (`like`/`exact`/case sensitivity) and `findElementsByStyleRule` uniqueness/scope rules.
 
 ### Layer 2 — Synthetic Performance & Memory Benchmarks (`tests/benchmarks/`)

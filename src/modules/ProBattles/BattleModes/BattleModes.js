@@ -1,5 +1,5 @@
 import { watchElement } from '../../../libs/modules/MutationHandler/MutationHandler.js';
-import { createRuleWatcher } from '../../../libs/modules/StyleRuleInterceptor/StyleRuleInterceptor.js';
+import { bindInsert, createRuleWatcher } from '../../../libs/modules/StyleRuleInterceptor/StyleRuleInterceptor.js';
 
 (function () {
 	const MODE_ITEM_SELECTOR = '.BattleModesComponentStyle-blockModesFilter > div';
@@ -53,27 +53,8 @@ import { createRuleWatcher } from '../../../libs/modules/StyleRuleInterceptor/St
 		}
 	}
 
-	itemStateWatcher.onInsert(({ selector }) => {
-		if (selector.includes(':')) return;
-		try {
-			for (const item of document.querySelectorAll(MODE_ITEM_SELECTOR)) {
-				if (item.matches(selector)) tagModeItem(item);
-			}
-		} catch (e) {
-			// invalid selector — skip
-		}
-	});
-
-	iconStateWatcher.onInsert(({ selector }) => {
-		if (selector.includes(':')) return;
-		try {
-			for (const icon of document.querySelectorAll(MODE_ICON_SELECTOR)) {
-				if (icon.matches(selector)) tagModeFromIcon(icon);
-			}
-		} catch (e) {
-			// invalid selector — skip
-		}
-	});
+	bindInsert(itemStateWatcher, MODE_ITEM_SELECTOR, tagModeItem);
+	bindInsert(iconStateWatcher, MODE_ICON_SELECTOR, tagModeFromIcon);
 
 	watchElement(MODE_ITEM_SELECTOR, tagModeItem);
 	watchElement(MODE_ICON_SELECTOR, tagModeFromIcon);

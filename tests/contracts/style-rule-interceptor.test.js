@@ -189,4 +189,199 @@ describe('StyleRuleInterceptor — behavioral contracts', () => {
 			});
 		});
 	});
+
+	it('keeps the host insertRule/deleteRule contract when a subscriber throws', async t => {
+		const moduleUrl = suite.requireModule(t, MODULE_PATH);
+		if (!moduleUrl) return;
+
+		await suite.withSandbox(async sandbox => {
+			const res = await sandbox.evaluate(async (mUrl, dUrl) => {
+				const reported = [];
+				window.reportError = e => reported.push(e.message);
+
+				const { createRuleWatcher } = await import(mUrl);
+				const { createDynamicStyleSheet } = await import(dUrl);
+				const { sheet } = createDynamicStyleSheet();
+
+				const failing = createRuleWatcher({ values: ['rgb(9, 9, 9)'], properties: ['color'] });
+				const healthy = createRuleWatcher({ values: ['rgb(9, 9, 9)'], properties: ['color'] });
+				failing.onInsert(() => {
+					throw new Error('subscriber failure');
+				});
+				const healthyEvents = [];
+				healthy.onInsert(m => healthyEvents.push(m.selector));
+
+				const index = sheet.insertRule('.iso-a { color: rgb(9, 9, 9); }', 0);
+				const ruleCount = sheet.cssRules.length;
+
+				let nativeError = null;
+				try {
+					sheet.insertRule('.iso-b { color: rgb(9, 9, 9); ', 99);
+				} catch (e) {
+					nativeError = e.name;
+				}
+
+				const el = document.createElement('div');
+				el.className = 'iso-a';
+				const resolvedBefore = healthy.resolveElement(el);
+				sheet.deleteRule(0);
+
+				return {
+					index,
+					ruleCount,
+					nativeError,
+					reported,
+					healthyEvents,
+					resolvedBefore,
+					resolvedAfterDelete: healthy.resolveElement(el),
+					insertRuleLength: CSSStyleSheet.prototype.insertRule.length,
+				};
+			}, moduleUrl, sandbox.runtimeUrl('dom.js'));
+
+			assert.equal(res.index, 0);
+			assert.equal(res.ruleCount, 1);
+			assert.equal(res.nativeError, 'IndexSizeError');
+			assert.deepEqual(res.reported, ['subscriber failure']);
+			assert.deepEqual(res.healthyEvents, ['.iso-a']);
+			assert.equal(res.resolvedBefore, 'rgb(9, 9, 9)');
+			assert.equal(res.resolvedAfterDelete, '');
+			assert.equal(res.insertRuleLength, 1);
+		});
+	});
+
+	it('picks the highest-priority value across rules regardless of class order or cache kind', async t => {
+		const moduleUrl = suite.requireModule(t, MODULE_PATH);
+		if (!moduleUrl) return;
+
+		await suite.withSandbox(async sandbox => {
+			const res = await sandbox.evaluate(async (mUrl, dUrl) => {
+				const { createRuleWatcher } = await import(mUrl);
+				const { createDynamicStyleSheet } = await import(dUrl);
+				const { sheet } = createDynamicStyleSheet();
+
+				const watcher = createRuleWatcher({
+					values: ['rgb(1, 1, 1)', 'rgb(2, 2, 2)', 'rgb(3, 3, 3)'],
+					properties: ['color'],
+				});
+				const events = [];
+				watcher.onInsert(m => events.push(`${m.selector}=${m.value}`));
+
+				sheet.insertRule('.pr-low { color: rgb(3, 3, 3); }', 0);
+				sheet.insertRule('.pr-high { color: rgb(1, 1, 1); }', 0);
+				sheet.insertRule('.pr-mid.pr-mid { color: rgb(2, 2, 2); }', 0);
+				sheet.insertRule('.pr-wrap > .pr-deep { color: rgb(1, 1, 1); }', 0);
+				// Same selector arriving again with a better value replaces the cached one
+				sheet.insertRule('.pr-upgrade { color: rgb(3, 3, 3); }', 0);
+				sheet.insertRule('.pr-upgrade { color: rgb(2, 2, 2); }', 0);
+				sheet.insertRule('.pr-upgrade { color: rgb(3, 3, 3); }', 0);
+
+				const make = (cls, parentCls) => {
+					const el = document.createElement('div');
+					el.className = cls;
+					if (parentCls) {
+						const parent = document.createElement('div');
+						parent.className = parentCls;
+						parent.appendChild(el);
+					}
+					return el;
+				};
+
+				return {
+					lowFirst: watcher.resolveElement(make('pr-low pr-high')),
+					highFirst: watcher.resolveElement(make('pr-high pr-low')),
+					doubledClass: watcher.resolveElement(make('pr-low pr-mid')),
+					complexBeatsSimple: watcher.resolveElement(make('pr-low pr-deep', 'pr-wrap')),
+					upgraded: watcher.resolveElement(make('pr-upgrade')),
+					events,
+				};
+			}, moduleUrl, sandbox.runtimeUrl('dom.js'));
+
+			assert.equal(res.lowFirst, 'rgb(1, 1, 1)');
+			assert.equal(res.highFirst, 'rgb(1, 1, 1)');
+			assert.equal(res.doubledClass, 'rgb(2, 2, 2)');
+			assert.equal(res.complexBeatsSimple, 'rgb(1, 1, 1)');
+			assert.equal(res.upgraded, 'rgb(2, 2, 2)');
+			assert.deepEqual(res.events.filter(e => e.startsWith('.pr-upgrade')), [
+				'.pr-upgrade=rgb(3, 3, 3)',
+				'.pr-upgrade=rgb(2, 2, 2)',
+			]);
+		});
+	});
+
+	it('ignores interaction-only and pseudo-element rules but keeps structural pseudo-classes', async t => {
+		const moduleUrl = suite.requireModule(t, MODULE_PATH);
+		if (!moduleUrl) return;
+
+		await suite.withSandbox(async sandbox => {
+			const res = await sandbox.evaluate(async (mUrl, dUrl) => {
+				const { createRuleWatcher } = await import(mUrl);
+				const { createDynamicStyleSheet } = await import(dUrl);
+				const { sheet } = createDynamicStyleSheet();
+
+				const watcher = createRuleWatcher({ values: ['rgb(7, 7, 7)'], properties: ['color'] });
+				const events = [];
+				watcher.onInsert(m => events.push(m.selector));
+
+				sheet.insertRule('.ps-btn.ps-btn:focus { color: rgb(7, 7, 7); }', 0);
+				sheet.insertRule('.ps-btn:hover { color: rgb(7, 7, 7); }', 0);
+				sheet.insertRule('.ps-btn::before { color: rgb(7, 7, 7); }', 0);
+				sheet.insertRule('.ps-list > .ps-item:last-child { color: rgb(7, 7, 7); }', 0);
+
+				const btn = document.createElement('button');
+				btn.className = 'ps-btn';
+				document.body.appendChild(btn);
+				btn.focus();
+
+				const list = document.createElement('div');
+				list.className = 'ps-list';
+				list.innerHTML = '<div class="ps-item"></div><div class="ps-item"></div>';
+				document.body.appendChild(list);
+
+				return {
+					focused: document.activeElement === btn,
+					btn: watcher.resolveElement(btn),
+					first: watcher.resolveElement(list.firstElementChild),
+					last: watcher.resolveElement(list.lastElementChild),
+					events,
+				};
+			}, moduleUrl, sandbox.runtimeUrl('dom.js'));
+
+			assert.equal(res.focused, true);
+			assert.equal(res.btn, '');
+			assert.equal(res.first, '');
+			assert.equal(res.last, 'rgb(7, 7, 7)');
+			assert.deepEqual(res.events, ['.ps-list > .ps-item:last-child']);
+		});
+	});
+
+	it('bindInsert re-tags elements already in the DOM, including structural selectors', async t => {
+		const moduleUrl = suite.requireModule(t, MODULE_PATH);
+		if (!moduleUrl) return;
+
+		await suite.withSandbox(async sandbox => {
+			const res = await sandbox.evaluate(async (mUrl, dUrl) => {
+				const mod = await import(mUrl);
+				if (typeof mod.bindInsert !== 'function') return { skipped: true };
+				const { createDynamicStyleSheet } = await import(dUrl);
+				const { sheet } = createDynamicStyleSheet();
+
+				const list = document.createElement('div');
+				list.className = 'bi-list';
+				list.innerHTML = '<div class="bi-item"></div><div class="bi-item"></div>';
+				document.body.appendChild(list);
+
+				const watcher = mod.createRuleWatcher({ values: ['rgb(5, 5, 5)'], properties: ['color'] });
+				mod.bindInsert(watcher, '.bi-list > .bi-item', el => {
+					el.dataset.state = watcher.resolveElement(el) ? 'on' : '';
+				});
+
+				sheet.insertRule('.bi-list > .bi-item:nth-child(2) { color: rgb(5, 5, 5); }', 0);
+
+				return [...list.children].map(el => el.dataset.state ?? null);
+			}, moduleUrl, sandbox.runtimeUrl('dom.js'));
+
+			if (res.skipped) return t.skip('bindInsert is not exported at this ref');
+			assert.deepEqual(res, [null, 'on']);
+		});
+	});
 });

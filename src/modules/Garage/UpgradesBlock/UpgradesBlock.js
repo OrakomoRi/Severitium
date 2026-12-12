@@ -1,8 +1,11 @@
 import { watchElement } from '../../../libs/modules/MutationHandler/MutationHandler.js';
-import { createRuleWatcher } from '../../../libs/modules/StyleRuleInterceptor/StyleRuleInterceptor.js';
+import { bindInsert, createRuleWatcher } from '../../../libs/modules/StyleRuleInterceptor/StyleRuleInterceptor.js';
 
 (function () {
 	const BUTTON_SELECTOR = '.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton';
+	// The action icon, as UpgradesBlock.css addresses it; the price coin sits deeper and is not matched
+	const ICON_IN_BUTTON = '> div > [class*="backgroundimage"i]';
+	const BUTTON_ICON_SELECTOR = `${BUTTON_SELECTOR} ${ICON_IN_BUTTON}`;
 	const NEXT_TIER_SELECTOR = '.TanksPartComponentStyle-tankPartUpgrades .TanksPartComponentStyle-nameUpgradeable + .TanksPartComponentStyle-nameUpgradeable';
 	const DOT_SELECTOR = '.TanksPartComponentStyle-tankPartUpgrades > div > div:has(.TanksPartComponentStyle-nameUpgradeable) + div > div';
 
@@ -30,11 +33,12 @@ import { createRuleWatcher } from '../../../libs/modules/StyleRuleInterceptor/St
 		properties: ['background-image'],
 	});
 
+	// The single place that decides a button's state; every trigger below only asks it to recompute
 	function tagButton(el) {
 		const raw = buttonWatcher.resolveElement(el);
 		let state = raw ? BUTTON_STATE_MAP.get(raw) : '';
 		if (state === 'rank') {
-			const icon = el.querySelector('[class*="backgroundimage"i]');
+			const icon = el.querySelector(`:scope ${ICON_IN_BUTTON}`);
 			if (icon && lockIconWatcher.resolveElement(icon)) state = 'rank-lock';
 		}
 		if (el.getAttribute('data-state') !== state) {
@@ -42,30 +46,17 @@ import { createRuleWatcher } from '../../../libs/modules/StyleRuleInterceptor/St
 		}
 	}
 
-	buttonWatcher.onInsert(({ selector }) => {
-		if (selector.includes(':')) return;
-		try {
-			for (const el of document.querySelectorAll(BUTTON_SELECTOR)) {
-				if (el.matches(selector)) tagButton(el);
-			}
-		} catch (e) {
-			// invalid selector — skip
-		}
-	});
+	function tagButtonOfIcon(icon) {
+		const button = icon.parentElement?.parentElement;
+		if (button?.matches(BUTTON_SELECTOR)) tagButton(button);
+	}
 
-	lockIconWatcher.onInsert(({ selector }) => {
-		if (selector.includes(':')) return;
-		try {
-			for (const btn of document.querySelectorAll(`${BUTTON_SELECTOR}[data-state="rank"]`)) {
-				const icon = btn.querySelector('[class*="backgroundimage"i]');
-				if (icon && icon.matches(selector)) btn.setAttribute('data-state', 'rank-lock');
-			}
-		} catch (e) {
-			// invalid selector — skip
-		}
-	});
+	bindInsert(buttonWatcher, BUTTON_SELECTOR, tagButton);
+	bindInsert(lockIconWatcher, BUTTON_ICON_SELECTOR, tagButtonOfIcon);
 
 	watchElement(BUTTON_SELECTOR, tagButton);
+	// The icon can be swapped or re-classed while the button's own class stays the same (rank <-> rank-lock)
+	watchElement(BUTTON_ICON_SELECTOR, tagButtonOfIcon);
 
 	const nextTierWatcher = createRuleWatcher({
 		values: ['rgb(255, 204, 0)'],
@@ -79,18 +70,7 @@ import { createRuleWatcher } from '../../../libs/modules/StyleRuleInterceptor/St
 		}
 	}
 
-	nextTierWatcher.onInsert(({ selector }) => {
-		if (selector.includes(':')) return;
-		try {
-			for (const el of document.querySelectorAll(NEXT_TIER_SELECTOR)) {
-				if (el.matches(selector) && el.getAttribute('data-state') !== 'next-mod') {
-					el.setAttribute('data-state', 'next-mod');
-				}
-			}
-		} catch (e) {
-			// invalid selector — skip
-		}
-	});
+	bindInsert(nextTierWatcher, NEXT_TIER_SELECTOR, tagNextTier);
 
 	watchElement(NEXT_TIER_SELECTOR, tagNextTier);
 
@@ -128,15 +108,8 @@ import { createRuleWatcher } from '../../../libs/modules/StyleRuleInterceptor/St
 		}
 	}
 
-	dotWatcher.onInsert(({ selector }) => {
-		if (selector.includes(':')) return;
-		try {
-			for (const el of document.querySelectorAll(`${DOT_SELECTOR}, ${DOT_SELECTOR} > div`)) {
-				if (!el.firstElementChild && el.matches(selector)) tagDotNode(el);
-			}
-		} catch (e) {
-			// invalid selector — skip
-		}
+	bindInsert(dotWatcher, `${DOT_SELECTOR}, ${DOT_SELECTOR} > div`, el => {
+		if (!el.firstElementChild) tagDotNode(el);
 	});
 
 	watchElement(`${DOT_SELECTOR}, ${DOT_SELECTOR} > div`, tagDot);

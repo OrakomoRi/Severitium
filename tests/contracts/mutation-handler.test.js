@@ -291,6 +291,60 @@ describe('MutationHandler — behavioral contracts', () => {
 	});
 });
 
+describe('MutationHandler — failure isolation', () => {
+	it('keeps dispatching the batch when an onMutation handler or a watch callback throws', async t => {
+		const moduleUrl = suite.requireModule(t, MODULE_PATH);
+		if (!moduleUrl) return;
+
+		await suite.withSandbox(async sandbox => {
+			const res = await sandbox.evaluate(async (mUrl, dUrl) => {
+				const reported = [];
+				window.reportError = e => reported.push(e.message);
+
+				const { onMutation, watchElement } = await import(mUrl);
+				const { flushMutationFrame } = await import(dUrl);
+
+				let laterHandlerRuns = 0;
+				onMutation(() => {
+					throw new Error('handler failure');
+				});
+				onMutation(() => {
+					laterHandlerRuns += 1;
+				});
+
+				let flakyCalls = 0;
+				watchElement('.t-flaky', () => {
+					flakyCalls += 1;
+					if (flakyCalls === 1) throw new Error('callback failure');
+				});
+				let steadyCalls = 0;
+				watchElement('.t-flaky', () => {
+					steadyCalls += 1;
+				});
+
+				const el = document.createElement('div');
+				el.className = 't-flaky';
+				document.body.appendChild(el);
+				await flushMutationFrame();
+				const afterAppear = { flakyCalls, steadyCalls };
+
+				el.classList.add('changed');
+				await flushMutationFrame();
+
+				return { laterHandlerRuns, afterAppear, flakyCalls, steadyCalls, reported };
+			}, moduleUrl, sandbox.runtimeUrl('dom.js'));
+
+			assert.ok(res.laterHandlerRuns >= 1);
+			assert.deepEqual(res.afterAppear, { flakyCalls: 1, steadyCalls: 1 });
+			// The element stayed registered despite the first failure, so its class change reached it again
+			assert.equal(res.flakyCalls, 2);
+			assert.equal(res.steadyCalls, 2);
+			assert.ok(res.reported.includes('handler failure'));
+			assert.ok(res.reported.includes('callback failure'));
+		});
+	});
+});
+
 describe('MutationHandler — resource & optimization invariants', () => {
 	it('uses O(1) MutationObservers across 500 elements with multiple class watchers', async t => {
 		const moduleUrl = suite.requireModule(t, MODULE_PATH);
@@ -397,6 +451,59 @@ describe('MutationHandler — resource & optimization invariants', () => {
 			assert.ok(res.whileMounted.activeObservers >= res.baselineActive + 50);
 			assert.ok(res.afterUnmount.observersDisconnected >= 50);
 			assert.equal(res.afterUnmount.activeObservers, res.baselineActive);
+		});
+	});
+
+	it('releases attribute observers by registration, even when the element no longer matches its selector', async t => {
+		const moduleUrl = suite.requireModule(t, MODULE_PATH);
+		if (!moduleUrl) return;
+
+		await suite.withSandbox(async sandbox => {
+			const res = await sandbox.evaluate(async (mUrl, dUrl) => {
+				const { watchElement } = await import(mUrl);
+				const { createCardGrid, flushMutationFrame } = await import(dUrl);
+
+				let calls = 0;
+				// Ancestor-dependent selector: a removed card alone no longer matches it
+				watchElement('.t-list .t-card .t-qty', () => {
+					calls += 1;
+				}, { attributeFilter: ['style'] });
+
+				const baselineActive = window.__probe.snapshot().activeObservers;
+				const grid = createCardGrid(20);
+				document.body.appendChild(grid);
+				await flushMutationFrame();
+				const whileMounted = window.__probe.snapshot().activeObservers - baselineActive;
+
+				// Re-class one qty before its removal, remove single cards, and move one card within the grid
+				const cards = [...grid.children];
+				cards[0].querySelector('.t-qty').className = 't-renamed';
+				for (const card of cards.slice(0, 10)) card.remove();
+				grid.appendChild(cards[10]);
+				await flushMutationFrame();
+				const afterPartial = window.__probe.snapshot().activeObservers - baselineActive;
+
+				// The moved card is still observed
+				const callsBefore = calls;
+				cards[10].querySelector('.t-qty').style.color = 'blue';
+				await flushMutationFrame();
+				const movedStillObserved = calls === callsBefore + 1;
+
+				grid.remove();
+				await flushMutationFrame();
+
+				return {
+					whileMounted,
+					afterPartial,
+					movedStillObserved,
+					afterAll: window.__probe.snapshot().activeObservers - baselineActive,
+				};
+			}, moduleUrl, sandbox.runtimeUrl('dom.js'));
+
+			assert.equal(res.whileMounted, 20);
+			assert.equal(res.afterPartial, 10);
+			assert.equal(res.movedStillObserved, true);
+			assert.equal(res.afterAll, 0);
 		});
 	});
 

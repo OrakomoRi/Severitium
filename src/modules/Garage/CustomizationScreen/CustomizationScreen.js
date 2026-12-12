@@ -1,5 +1,5 @@
 import { watchElement } from '../../../libs/modules/MutationHandler/MutationHandler.js';
-import { createRuleWatcher } from '../../../libs/modules/StyleRuleInterceptor/StyleRuleInterceptor.js';
+import { bindInsert, createRuleWatcher } from '../../../libs/modules/StyleRuleInterceptor/StyleRuleInterceptor.js';
 
 (function () {
 	const SCREEN_SELECTOR = '.GarageCommonStyle-positionContentAlteration';
@@ -7,6 +7,9 @@ import { createRuleWatcher } from '../../../libs/modules/StyleRuleInterceptor/St
 	const CARD_COIN_SELECTOR = '.SkinsAndAlterationsStyle-SkinsVerticalComponent .SkinCellStyle-discountCell .GarageCommonStyle-iconCoinSmall';
 	const PREVIEW_SELECTOR = `${SCREEN_SELECTOR} > div:first-child > div:first-child > div.-backgroundImageContain`;
 	const BUTTON_SELECTOR = `${SCREEN_SELECTOR} .SquarePriceButtonComponentStyle-commonBlockButton`;
+	// The action icon, as CustomizationScreen.css addresses it; the price coin sits deeper and is not matched
+	const ICON_IN_BUTTON = '> div > [class*="backgroundimage"i]';
+	const BUTTON_ICON_SELECTOR = `${BUTTON_SELECTOR} ${ICON_IN_BUTTON}`;
 
 	const CURRENCY_MAP = new Map([
 		['crystalSmall', 'crystal'],
@@ -73,50 +76,32 @@ import { createRuleWatcher } from '../../../libs/modules/StyleRuleInterceptor/St
 		setAttrIfChanged(preview, 'data-unavailable', unavailablePreviewWatcher.resolveElement(preview) ? 'true' : '');
 	}
 
+	// The single place that decides a button's state; every trigger below only asks it to recompute
 	function tagActionButton(button) {
 		const raw = buttonWatcher.resolveElement(button);
 		let state = raw ? BUTTON_STATE_MAP.get(raw) : '';
 		if (state === 'rank') {
-			const icon = button.querySelector('[class*="backgroundimage"i]');
+			const icon = button.querySelector(`:scope ${ICON_IN_BUTTON}`);
 			if (icon && lockIconWatcher.resolveElement(icon)) state = 'rank-lock';
 		}
 		setAttrIfChanged(button, 'data-state', state);
 	}
 
-	function bindInsert(watcher, targetSelector, handler) {
-		watcher.onInsert(({ selector }) => {
-			if (selector.includes(':')) return;
-			try {
-				for (const el of document.querySelectorAll(targetSelector)) {
-					if (el.matches(selector)) handler(el);
-				}
-			} catch (e) {
-				// invalid selector — skip
-			}
-		});
+	function tagButtonOfIcon(icon) {
+		const button = icon.parentElement?.parentElement;
+		if (button?.matches(BUTTON_SELECTOR)) tagActionButton(button);
 	}
 
 	bindInsert(selectedWatcher, CARD_SELECTOR, tagCardSelection);
 	bindInsert(currencyWatcher, CARD_COIN_SELECTOR, tagCardCurrency);
 	bindInsert(unavailablePreviewWatcher, PREVIEW_SELECTOR, tagPreviewState);
 	bindInsert(buttonWatcher, BUTTON_SELECTOR, tagActionButton);
-
-	lockIconWatcher.onInsert(({ selector }) => {
-		if (selector.includes(':')) return;
-		try {
-			for (const button of document.querySelectorAll(`${BUTTON_SELECTOR}[data-state='rank']`)) {
-				const icon = button.querySelector('[class*="backgroundimage"i]');
-				if (icon && icon.matches(selector)) {
-					setAttrIfChanged(button, 'data-state', 'rank-lock');
-				}
-			}
-		} catch (e) {
-			// invalid selector — skip
-		}
-	});
+	bindInsert(lockIconWatcher, BUTTON_ICON_SELECTOR, tagButtonOfIcon);
 
 	watchElement(CARD_SELECTOR, tagCardSelection);
 	watchElement(CARD_COIN_SELECTOR, tagCardCurrency);
 	watchElement(PREVIEW_SELECTOR, tagPreviewState);
 	watchElement(BUTTON_SELECTOR, tagActionButton);
+	// The icon can be swapped or re-classed while the button's own class stays the same (rank <-> rank-lock)
+	watchElement(BUTTON_ICON_SELECTOR, tagButtonOfIcon);
 })();

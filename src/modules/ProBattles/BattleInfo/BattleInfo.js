@@ -1,5 +1,5 @@
 import { watchElement } from '../../../libs/modules/MutationHandler/MutationHandler.js';
-import { createRuleWatcher } from '../../../libs/modules/StyleRuleInterceptor/StyleRuleInterceptor.js';
+import { bindInsert, createRuleWatcher } from '../../../libs/modules/StyleRuleInterceptor/StyleRuleInterceptor.js';
 
 (function () {
 	const COPY_BLOCK_SELECTOR = '.BattleInfoComponentStyle-invite > div:first-child';
@@ -34,28 +34,11 @@ import { createRuleWatcher } from '../../../libs/modules/StyleRuleInterceptor/St
 		if (row) setAttrIfChanged(row, 'data-state', disabled ? 'disabled' : '');
 	}
 
-	copiedWatcher.onInsert(({ selector }) => {
-		if (selector.includes(':')) return;
-		try {
-			for (const block of document.querySelectorAll(COPY_BLOCK_SELECTOR)) {
-				const text = block.querySelector('p');
-				if (text && text.matches(selector)) tagCopyBlock(block);
-			}
-		} catch (e) {
-			// invalid selector — skip
-		}
+	bindInsert(copiedWatcher, `${COPY_BLOCK_SELECTOR} p`, text => {
+		const block = text.closest(COPY_BLOCK_SELECTOR);
+		if (block?.querySelector('p') === text) tagCopyBlock(block);
 	});
-
-	disabledReportWatcher.onInsert(({ selector }) => {
-		if (selector.includes(':')) return;
-		try {
-			for (const link of document.querySelectorAll(REPORT_LINK_SELECTOR)) {
-				if (link.matches(selector)) tagReportLink(link);
-			}
-		} catch (e) {
-			// invalid selector — skip
-		}
-	});
+	bindInsert(disabledReportWatcher, REPORT_LINK_SELECTOR, tagReportLink);
 
 	watchElement(COPY_BLOCK_SELECTOR, tagCopyBlock);
 	watchElement(REPORT_LINK_SELECTOR, tagReportLink);
