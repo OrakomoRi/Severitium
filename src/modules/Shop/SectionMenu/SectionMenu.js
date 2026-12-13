@@ -1,5 +1,5 @@
 import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandler.js';
-import { elementHasStyleRule } from '../../../libs/modules/StyleRuleInspector/StyleRuleInspector.js';
+import { createRuleWatcher } from '../../../libs/modules/StyleRuleInterceptor/StyleRuleInterceptor.js';
 
 (function () {
 	// Background the game gives the active section
@@ -8,16 +8,14 @@ import { elementHasStyleRule } from '../../../libs/modules/StyleRuleInspector/St
 	const ITEM_SELECTOR = 'div > div';
 	const MENU_ITEM_SELECTOR = `${MENU_SELECTOR} > ${ITEM_SELECTOR}`;
 
+	const ruleWatcher = createRuleWatcher({ values: [ACTIVE_COLOR] });
+
 	// The active item, kept so a click does not have to query every item
 	let currentActive = null;
 
 	/** Mark an item active when the game's own stylesheet does, bypassing Severitium's overrides. */
 	function applyDataState(element) {
-		const isActive = elementHasStyleRule(element, {
-			properties: ['background', 'background-color'],
-			value: ACTIVE_COLOR
-		});
-		if (isActive) {
+		if (ruleWatcher.resolveElement(element)) {
 			element.setAttribute('data-state', 'active');
 			currentActive = element;
 		} else {

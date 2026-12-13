@@ -1,28 +1,26 @@
 import { onMutation, watchElement } from '../../../libs/modules/MutationHandler/MutationHandler.js';
-import { elementHasStyleRule } from '../../../libs/modules/StyleRuleInspector/StyleRuleInspector.js';
+import { createRuleWatcher } from '../../../libs/modules/StyleRuleInterceptor/StyleRuleInterceptor.js';
 import { RARITY_COLORS } from '../../../libs/modules/constants/RarityColors.js';
 
 (function () {
 	const BUTTON_SELECTOR = '.GarageSuppliesComponentStyle-containerButtons .GarageCommonStyle-bigActionButton';
 
-	// Currency of a price icon, by a fragment of its background image URL
-	const ICON_KEYWORDS = {
-		crystalSmall: 'crystal',
-		ruby: 'ruby',
-	};
+	// Currency of a price icon, by a fragment of its background image URL (`crystalSmall.<hash>.svg`)
+	const CURRENCY_BY_ICON = new Map([
+		['crystalSmall', 'crystal'],
+		['ruby', 'ruby'],
+	]);
+
+	const iconWatcher = createRuleWatcher({
+		values: [...CURRENCY_BY_ICON.keys()],
+		properties: ['background-image', 'background'],
+	});
 
 	/** Tag a supply purchase button with the currency of its price icon, or `disabled` without one. */
 	function tagButton(el) {
 		const icon = el.querySelector('.GarageCommonStyle-iconCoinSmall');
-		if (!icon) {
-			el.setAttribute('data-price', 'disabled');
-			return;
-		}
-
-		const key = Object.keys(ICON_KEYWORDS).find(k =>
-			elementHasStyleRule(icon, { properties: ['background-image', 'background'], value: k, caseInsensitive: true })
-		);
-		el.setAttribute('data-price', key ? ICON_KEYWORDS[key] : 'disabled');
+		const currency = icon && CURRENCY_BY_ICON.get(iconWatcher.resolveElement(icon));
+		el.setAttribute('data-price', currency || 'disabled');
 	}
 
 	onMutation(mutations => {
@@ -39,12 +37,17 @@ import { RARITY_COLORS } from '../../../libs/modules/constants/RarityColors.js';
 		}
 	});
 
+	const rarityByColor = new Map(
+		Object.entries(RARITY_COLORS).flatMap(([rarity, colors]) =>
+			colors.map(color => [`rgb(${color})`, rarity])
+		)
+	);
+
+	const colorWatcher = createRuleWatcher({ values: [...rarityByColor.keys()], properties: ['color'] });
+
 	/** Tag a paint title with the rarity its text color stands for. */
 	function tagRarity(el) {
-		const match = Object.entries(RARITY_COLORS).find(([, colors]) =>
-			colors.some(color => elementHasStyleRule(el, { properties: ['color'], value: `rgb(${color})`, match: 'exact' }))
-		);
-		el.setAttribute('data-rarity', match ? match[0] : '');
+		el.setAttribute('data-rarity', rarityByColor.get(colorWatcher.resolveElement(el)) ?? '');
 	}
 
 	watchElement('.PaintsCollectionComponentStyle-headlinePaint > h3', tagRarity);
