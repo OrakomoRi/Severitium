@@ -4541,6 +4541,12 @@
       "date": "2026-12-12",
       "comment": "1.10.0+build30 feat: enhance button animations and UI interactions",
       "hash": "fdbdb314922b01c27408b92416362e20a5ad5f2c"
+    },
+    {
+      "version": "1.10.0+build31",
+      "date": "2026-12-13",
+      "comment": "1.10.0+build31 refactor: enhance currency handling in buttons",
+      "hash": "f72c905433e6a6b79f0cabe9d60d91e84405d220"
     }
   ]
 }
