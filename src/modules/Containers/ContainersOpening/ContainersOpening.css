@@ -46,6 +46,7 @@
 
 .AnimationOpenContainerComponentStyle-rewardContainer > div {
 	position: relative;
+	overflow: hidden;
 	outline: none;
 	box-shadow: none;
 	background: none;
@@ -62,7 +63,14 @@
 	position: absolute;
 	top: 0;
 	left: 0;
-	border-top-left-radius: var(--severitium-border-radius);
+	right: unset;
+	bottom: unset;
+	width: 1.5em;
+	height: auto;
+	aspect-ratio: 1 / 1;
+	border-radius: 0;
+	box-shadow: none;
+	pointer-events: none;
 }
 
 /* Opened containers rewards block & all elements inside it */
@@ -105,6 +113,7 @@
 
 .ReceivedRewardsComponentStyle-rewards .ReceivedRewardsComponentStyle-stringRewards > div {
 	position: relative;
+	overflow: hidden;
 	outline: none;
 	box-shadow: none;
 	background: none;
@@ -116,13 +125,104 @@
 	margin: 0;
 }
 
+/* Opened containers single reward's rarity corner container */
+
+.ReceivedRewardsComponentStyle-rewards .ReceivedRewardsComponentStyle-stringRewards > div .RewardCardComponentStyle-cornerBlock {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	pointer-events: none;
+}
+
 /* Opened containers single reward's rarity (on edge) */
 
 .ReceivedRewardsComponentStyle-rewards .ReceivedRewardsComponentStyle-stringRewards > div .RewardCardComponentStyle-cornerBlock > div {
 	position: absolute;
 	top: 0;
 	left: 0;
-	border-top-left-radius: var(--severitium-border-radius);
+	right: unset;
+	bottom: unset;
+	width: 1.5em;
+	height: auto;
+	aspect-ratio: 1 / 1;
+	border-radius: 0;
+	box-shadow: none;
+	pointer-events: none;
+}
+
+/* CUSTOM RARITY COLORS */
+
+/* Common */
+
+.AnimationOpenContainerComponentStyle-rewardContainer > div[data-rarity='common'] > div:first-child,
+.ReceivedRewardsComponentStyle-rewards .ReceivedRewardsComponentStyle-stringRewards > div[data-rarity='common'] .RewardCardComponentStyle-cornerBlock > div {
+	background: linear-gradient(135deg, var(--severitium-common-color) 0%, var(--severitium-common-color) 50%, transparent 50%);
+}
+
+/* Uncommon */
+
+.AnimationOpenContainerComponentStyle-rewardContainer > div[data-rarity='uncommon'] > div:first-child,
+.ReceivedRewardsComponentStyle-rewards .ReceivedRewardsComponentStyle-stringRewards > div[data-rarity='uncommon'] .RewardCardComponentStyle-cornerBlock > div {
+	background: linear-gradient(135deg, var(--severitium-uncommon-color) 0%, var(--severitium-uncommon-color) 50%, transparent 50%);
+}
+
+/* Rare */
+
+.AnimationOpenContainerComponentStyle-rewardContainer > div[data-rarity='rare'] > div:first-child,
+.ReceivedRewardsComponentStyle-rewards .ReceivedRewardsComponentStyle-stringRewards > div[data-rarity='rare'] .RewardCardComponentStyle-cornerBlock > div {
+	background: linear-gradient(135deg, var(--severitium-rare-color) 0%, var(--severitium-rare-color) 50%, transparent 50%);
+}
+
+/* Epic */
+
+.AnimationOpenContainerComponentStyle-rewardContainer > div[data-rarity='epic'] > div:first-child,
+.ReceivedRewardsComponentStyle-rewards .ReceivedRewardsComponentStyle-stringRewards > div[data-rarity='epic'] .RewardCardComponentStyle-cornerBlock > div {
+	background: linear-gradient(135deg, var(--severitium-epic-color) 0%, var(--severitium-epic-color) 50%, transparent 50%);
+}
+
+/* Legendary */
+
+.AnimationOpenContainerComponentStyle-rewardContainer > div[data-rarity='legendary'] > div:first-child,
+.ReceivedRewardsComponentStyle-rewards .ReceivedRewardsComponentStyle-stringRewards > div[data-rarity='legendary'] .RewardCardComponentStyle-cornerBlock > div {
+	background: linear-gradient(135deg, var(--severitium-legendary-color) 0%, var(--severitium-legendary-color) 50%, transparent 50%);
+}
+
+/* Mythical */
+
+.AnimationOpenContainerComponentStyle-rewardContainer > div[data-rarity='mythical'] > div:first-child,
+.ReceivedRewardsComponentStyle-rewards .ReceivedRewardsComponentStyle-stringRewards > div[data-rarity='mythical'] .RewardCardComponentStyle-cornerBlock > div {
+	background: linear-gradient(135deg, var(--severitium-mythical-color) 0%, var(--severitium-mythical-color) 50%, transparent 50%);
+}
+
+/* REWARD AMOUNTS */
+
+/* Default reward amount text (supplies and other items) */
+
+.AnimationOpenContainerComponentStyle-rewardContainer > div .RewardCardComponentStyle-rewardCount > div > span,
+.ReceivedRewardsComponentStyle-rewards .ReceivedRewardsComponentStyle-stringRewards > div .RewardCardComponentStyle-rewardCount > div > span {
+	color: var(--severitium-extra-light-gray-text-color);
+}
+
+/* Crystal reward amount text */
+
+.AnimationOpenContainerComponentStyle-rewardContainer > div .RewardCardComponentStyle-rewardCount > div > span[data-currency='crystal'],
+.ReceivedRewardsComponentStyle-rewards .ReceivedRewardsComponentStyle-stringRewards > div .RewardCardComponentStyle-rewardCount > div > span[data-currency='crystal'] {
+	color: var(--severitium-crystal-color);
+}
+
+/* Tancoin reward amount text */
+
+.AnimationOpenContainerComponentStyle-rewardContainer > div .RewardCardComponentStyle-rewardCount > div > span[data-currency='tancoin'],
+.ReceivedRewardsComponentStyle-rewards .ReceivedRewardsComponentStyle-stringRewards > div .RewardCardComponentStyle-rewardCount > div > span[data-currency='tancoin'] {
+	color: var(--severitium-tancoin-color);
+}
+
+/* Ruby reward amount text */
+
+.AnimationOpenContainerComponentStyle-rewardContainer > div .RewardCardComponentStyle-rewardCount > div > span[data-currency='ruby'],
+.ReceivedRewardsComponentStyle-rewards .ReceivedRewardsComponentStyle-stringRewards > div .RewardCardComponentStyle-rewardCount > div > span[data-currency='ruby'] {
+	color: var(--severitium-ruby-color);
 }
 
 /* Open more button */
