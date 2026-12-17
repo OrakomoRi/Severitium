@@ -4547,6 +4547,12 @@
       "date": "2026-12-13",
       "comment": "1.10.0+build31 refactor: enhance currency handling in buttons",
       "hash": "f72c905433e6a6b79f0cabe9d60d91e84405d220"
+    },
+    {
+      "version": "1.10.0+build32",
+      "date": "2026-12-17",
+      "comment": "1.10.0+build32 feat: enhance modal currency display",
+      "hash": "6d38f92ff4f2687e574040dcd67eeb536f45ebea"
     }
   ]
 }
