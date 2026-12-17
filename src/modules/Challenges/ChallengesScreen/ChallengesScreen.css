@@ -409,6 +409,7 @@
 	border-radius: var(--severitium-border-radius);
 	border: .1em solid var(--severitium-green-button-border-color);
 	box-shadow: none;
+	cursor: pointer;
 	transition: border .2s ease;
 }
 
@@ -532,7 +533,7 @@
 	color: var(--severitium-gold-button-color);
 }
 
-/* Common challenges premium unclaimed items */
+/* Common and elite challenges premium unclaimed items */
 
 .ChallengeTierComponentStyle-blockTier .TierItemComponentStyle-getItemNowPremium {
 	background: none;
@@ -540,10 +541,11 @@
 	border-radius: var(--severitium-border-radius);
 	border: .1em solid var(--severitium-gold-button-border-color);
 	box-shadow: none;
+	cursor: pointer;
 	transition: border .2s ease;
 }
 
-/* Common challenges premium unclaimed items on hover */
+/* Common and elite challenges premium unclaimed items on hover */
 
 .ChallengeTierComponentStyle-blockTier .TierItemComponentStyle-getItemNowPremium:hover {
 	background-color: var(--severitium-gold-button-background);
@@ -621,9 +623,9 @@
 	display: none;
 }
 
-/* Item custom icon */
+/* Item custom icon (locked and claimed only) */
 
-.QuestsChallengesComponentStyle-containerTiers:has(> div > .QuestsChallengesComponentStyle-eventTier) .ChallengeTierComponentStyle-blockTier .-flexCenterAlignCenterColumn::before {
+.QuestsChallengesComponentStyle-containerTiers:has(> div > .QuestsChallengesComponentStyle-eventTier) .ChallengeTierComponentStyle-blockTier .-flexCenterAlignCenterColumn:not(.TierItemComponentStyle-getItemNowPremium)::before {
 	content: '';
 	position: absolute;
 	top: .5em;
@@ -654,7 +656,7 @@
 
 /* Elite challenges unavailable items */
 
-.QuestsChallengesComponentStyle-containerTiers:has(> div > .QuestsChallengesComponentStyle-eventTier) .ChallengeTierComponentStyle-blockTier .-flexCenterAlignCenterColumn:not(:has(> img[src*='iconchecker'i])) {
+.QuestsChallengesComponentStyle-containerTiers:has(> div > .QuestsChallengesComponentStyle-eventTier) .ChallengeTierComponentStyle-blockTier .-flexCenterAlignCenterColumn:not(:has(> img[src*='iconchecker'i])):not(.TierItemComponentStyle-getItemNowPremium) {
 	background: none;
 	background: linear-gradient(transparent 0%, var(--severitium-gray-button-background) 100%);
 	border-radius: var(--severitium-border-radius);
@@ -665,12 +667,12 @@
 
 /* Unavailable item custom icon */
 
-.QuestsChallengesComponentStyle-containerTiers:has(> div > .QuestsChallengesComponentStyle-eventTier) .ChallengeTierComponentStyle-blockTier .-flexCenterAlignCenterColumn:not(:has(> img[src*='iconchecker'i]))::before {
+.QuestsChallengesComponentStyle-containerTiers:has(> div > .QuestsChallengesComponentStyle-eventTier) .ChallengeTierComponentStyle-blockTier .-flexCenterAlignCenterColumn:not(:has(> img[src*='iconchecker'i])):not(.TierItemComponentStyle-getItemNowPremium)::before {
 	-webkit-mask-image: var(--severitium-game-items-lock-icon);
 			mask-image: var(--severitium-game-items-lock-icon);
 }
 
-/* Elite challenges available items */
+/* Elite challenges claimed items */
 
 .QuestsChallengesComponentStyle-containerTiers:has(> div > .QuestsChallengesComponentStyle-eventTier) .ChallengeTierComponentStyle-blockTier .-flexCenterAlignCenterColumn:has(> img[src*='iconchecker'i]) {
 	background: none;
@@ -681,11 +683,17 @@
 	pointer-events: none;
 }
 
-/* Available item custom icon */
+/* Claimed item custom icon */
 
 .QuestsChallengesComponentStyle-containerTiers:has(> div > .QuestsChallengesComponentStyle-eventTier) .ChallengeTierComponentStyle-blockTier .-flexCenterAlignCenterColumn:has(> img[src*='iconchecker'i])::before {
 	-webkit-mask-image: var(--severitium-general-action-double-checkmark-outline-icon);
 			mask-image: var(--severitium-general-action-double-checkmark-outline-icon);
+}
+
+/* Claimed item image */
+
+.QuestsChallengesComponentStyle-containerTiers:has(> div > .QuestsChallengesComponentStyle-eventTier) .ChallengeTierComponentStyle-blockTier .-flexCenterAlignCenterColumn:has(> img[src*='iconchecker'i]) > .-backgroundImageContain {
+	opacity: .5;
 }
 
 /* PROGRESSBAR */
@@ -1178,7 +1186,7 @@
 
 /* Claim all inactive button */
 
-.QuestsChallengesComponentStyle-containerTiers:not(:has(.ChallengeTierComponentStyle-blockTier .TierItemComponentStyle-getItemNow)) + .ChallengePurchaseComponentStyle-blockPurchase > div:first-of-type {
+.QuestsChallengesComponentStyle-containerTiers:not(:has(.ChallengeTierComponentStyle-blockTier :is(.TierItemComponentStyle-getItemNow, .TierItemComponentStyle-getItemNowPremium))) + .ChallengePurchaseComponentStyle-blockPurchase > div:first-of-type {
 	margin: 0;
 	outline: none;
 	box-shadow: none;
@@ -1191,13 +1199,13 @@
 
 /* Button text */
 
-.QuestsChallengesComponentStyle-containerTiers:not(:has(.ChallengeTierComponentStyle-blockTier .TierItemComponentStyle-getItemNow)) + .ChallengePurchaseComponentStyle-blockPurchase > div:first-of-type > span {
+.QuestsChallengesComponentStyle-containerTiers:not(:has(.ChallengeTierComponentStyle-blockTier :is(.TierItemComponentStyle-getItemNow, .TierItemComponentStyle-getItemNowPremium))) + .ChallengePurchaseComponentStyle-blockPurchase > div:first-of-type > span {
 	color: var(--severitium-gray-button-color);
 }
 
 /* Claim all active button */
 
-.QuestsChallengesComponentStyle-containerTiers:has(.ChallengeTierComponentStyle-blockTier .TierItemComponentStyle-getItemNow) + .ChallengePurchaseComponentStyle-blockPurchase > div:first-of-type {
+.QuestsChallengesComponentStyle-containerTiers:has(.ChallengeTierComponentStyle-blockTier :is(.TierItemComponentStyle-getItemNow, .TierItemComponentStyle-getItemNowPremium)) + .ChallengePurchaseComponentStyle-blockPurchase > div:first-of-type {
 	margin: 0;
 	outline: none;
 	box-shadow: none;
@@ -1209,7 +1217,7 @@
 
 /* Button on hover */
 
-.QuestsChallengesComponentStyle-containerTiers:has(.ChallengeTierComponentStyle-blockTier .TierItemComponentStyle-getItemNow) + .ChallengePurchaseComponentStyle-blockPurchase > div:first-of-type:hover {
+.QuestsChallengesComponentStyle-containerTiers:has(.ChallengeTierComponentStyle-blockTier :is(.TierItemComponentStyle-getItemNow, .TierItemComponentStyle-getItemNowPremium)) + .ChallengePurchaseComponentStyle-blockPurchase > div:first-of-type:hover {
 	outline: none;
 	box-shadow: none;
 	background: var(--severitium-green-button-background);
@@ -1219,13 +1227,13 @@
 
 /* Button text */
 
-.QuestsChallengesComponentStyle-containerTiers:has(.ChallengeTierComponentStyle-blockTier .TierItemComponentStyle-getItemNow) + .ChallengePurchaseComponentStyle-blockPurchase > div:first-of-type > span {
+.QuestsChallengesComponentStyle-containerTiers:has(.ChallengeTierComponentStyle-blockTier :is(.TierItemComponentStyle-getItemNow, .TierItemComponentStyle-getItemNowPremium)) + .ChallengePurchaseComponentStyle-blockPurchase > div:first-of-type > span {
 	color: var(--severitium-green-button-color);
 }
 
 /* Button hotkey */
 
-.QuestsChallengesComponentStyle-containerTiers:has(.ChallengeTierComponentStyle-blockTier .TierItemComponentStyle-getItemNow) + .ChallengePurchaseComponentStyle-blockPurchase > div:first-of-type h3[class*='hotkey'i] {
+.QuestsChallengesComponentStyle-containerTiers:has(.ChallengeTierComponentStyle-blockTier :is(.TierItemComponentStyle-getItemNow, .TierItemComponentStyle-getItemNowPremium)) + .ChallengePurchaseComponentStyle-blockPurchase > div:first-of-type h3[class*='hotkey'i] {
 	background: transparent;
 	border: var(--severitium-gray-color) dashed .1em;
 	border-radius: var(--severitium-border-radius);
