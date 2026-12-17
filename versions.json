@@ -4553,6 +4553,12 @@
       "date": "2026-12-17",
       "comment": "1.10.0+build32 feat: enhance modal currency display",
       "hash": "6d38f92ff4f2687e574040dcd67eeb536f45ebea"
+    },
+    {
+      "version": "1.10.0+build33",
+      "date": "2026-12-18",
+      "comment": "1.10.0+build33 feat: enhance clan modal styles",
+      "hash": "d0951a83a8108e19c4efec1a9f915458b2847800"
     }
   ]
 }
