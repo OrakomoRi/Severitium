@@ -55,8 +55,8 @@
 
 /* Inner element (modal window) */
 
-.ModalStyle-rootHover > div:not([class*='battlepick'i]):not(:has(.-spinner)):not(:has(> .ReCaptchaComponentStyle-captchaBlock)),
-.ModalStyle-shaded > div:not([class*='battlepick'i]):not(:has(.-spinner)):not(:has(> .ReCaptchaComponentStyle-captchaBlock)),
+.ModalStyle-rootHover > div:not([class*='battlepick'i]):not(.ClanCreateComponentStyle-blockCreatureClan):not(:has(.-spinner)):not(:has(> .ReCaptchaComponentStyle-captchaBlock)),
+.ModalStyle-shaded > div:not([class*='battlepick'i]):not(.ClanCreateComponentStyle-blockCreatureClan):not(:has(.-spinner)):not(:has(> .ReCaptchaComponentStyle-captchaBlock)),
 .DialogContainerComponentStyle-container {
 	position: relative;
 	display: flex;
