@@ -4571,6 +4571,12 @@
       "date": "2026-12-18",
       "comment": "1.10.0+build35 style: update challenge component styles",
       "hash": "0fd3d88c535466609e0871e7b75051e066476805"
+    },
+    {
+      "version": "1.10.0+build36",
+      "date": "2026-12-18",
+      "comment": "1.10.0+build36 feat: enhance reward card styling and functionality",
+      "hash": "2574a3301db0b53c91511f49e94c99b7fdb47e37"
     }
   ]
 }
