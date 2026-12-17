@@ -4565,6 +4565,12 @@
       "date": "2026-12-18",
       "comment": "1.10.0+build34 fix: adjust CSS selectors for sidebar preview",
       "hash": "26350cf674599c6853e18fbff617894d4be2dd15"
+    },
+    {
+      "version": "1.10.0+build35",
+      "date": "2026-12-18",
+      "comment": "1.10.0+build35 style: update challenge component styles",
+      "hash": "0fd3d88c535466609e0871e7b75051e066476805"
     }
   ]
 }
