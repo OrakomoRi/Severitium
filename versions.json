@@ -4559,6 +4559,12 @@
       "date": "2026-12-18",
       "comment": "1.10.0+build33 feat: enhance clan modal styles",
       "hash": "d0951a83a8108e19c4efec1a9f915458b2847800"
+    },
+    {
+      "version": "1.10.0+build34",
+      "date": "2026-12-18",
+      "comment": "1.10.0+build34 fix: adjust CSS selectors for sidebar preview",
+      "hash": "26350cf674599c6853e18fbff617894d4be2dd15"
     }
   ]
 }
