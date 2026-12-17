@@ -175,21 +175,99 @@
 	color: var(--severitium-main-color);
 }
 
+/* Currency icons inside modal */
+
+:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) :is(img[src*='/ruby.'i], img[src*='/rubyBlack.'i], img[src*='/crystalSmall'i], img[src*='/coin.'i], img[src*='/coinBlack.'i], img[src*='/tancoin.'i]) {
+	object-fit: none;
+	object-position: 9999px 9999px;
+	-webkit-mask-position: center center;
+			mask-position: center center;
+	-webkit-mask-repeat: no-repeat;
+			mask-repeat: no-repeat;
+	-webkit-mask-size: contain;
+			mask-size: contain;
+}
+
+/* Inline currency icon wrapper inside modal text and buttons */
+
+:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) div:has(> :only-child):has(> :is(img[src*='/ruby.'i], img[src*='/rubyBlack.'i], img[src*='/crystalSmall'i], img[src*='/coin.'i], img[src*='/coinBlack.'i], img[src*='/tancoin.'i])):has(+ span) {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 1em;
+	height: 1em;
+	margin: 0 .25em;
+	vertical-align: -.2em;
+	flex: 0 0 auto;
+}
+
+/* Inline currency icon inside wrapper */
+
+:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) div:has(> :only-child):has(> :is(img[src*='/ruby.'i], img[src*='/rubyBlack.'i], img[src*='/crystalSmall'i], img[src*='/coin.'i], img[src*='/coinBlack.'i], img[src*='/tancoin.'i])):has(+ span) > img {
+	width: 1em;
+	height: 1em;
+	margin: 0;
+}
+
+/* Inline currency amount next to wrapper */
+
+:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) div:has(> :only-child):has(> :is(img[src*='/ruby.'i], img[src*='/rubyBlack.'i], img[src*='/crystalSmall'i], img[src*='/coin.'i], img[src*='/coinBlack.'i], img[src*='/tancoin.'i])) + span {
+	font-size: 1em;
+	margin: 0;
+	padding: 0;
+	white-space: nowrap;
+}
+
+/* Inline crystal icon size inside garage buy and upgrade modals */
+
+:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) img.DialogBuyGarageItemComponentStyle-marginLeftCrystal {
+	width: 1em;
+	height: 1em;
+	vertical-align: -.2em;
+}
+
+/* Ruby icon inside modal */
+
+:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) :is(img[src*='/ruby.'i], img[src*='/rubyBlack.'i]) {
+	background-color: var(--severitium-ruby-color);
+	-webkit-mask-image: var(--severitium-game-currency-ruby-icon);
+			mask-image: var(--severitium-game-currency-ruby-icon);
+}
+
+/* Tancoin icon inside modal */
+
+:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) :is(img[src*='/coin.'i], img[src*='/coinBlack.'i], img[src*='/tancoin.'i]) {
+	background-color: var(--severitium-tancoin-color);
+	-webkit-mask-image: var(--severitium-game-currency-tancoin-icon);
+			mask-image: var(--severitium-game-currency-tancoin-icon);
+}
+
+/* Crystal icon inside modal */
+
+:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) img[src*='/crystalSmall'i] {
+	background-color: var(--severitium-crystal-color);
+	-webkit-mask-image: var(--severitium-game-currency-crystal-icon);
+			mask-image: var(--severitium-game-currency-crystal-icon);
+}
+
 /* Highlighted text for rubies */
 
-.ModalStyle-shaded > div:not([class*='battlepick'i]) .DialogContainerComponentStyle-contentContainer img[src*='ruby'i] + span[class]:not([class*='common'i]) {
+:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) :is(img[src*='/ruby.'i], img[src*='/rubyBlack.'i]) + span,
+:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) div:has(> :is(img[src*='/ruby.'i], img[src*='/rubyBlack.'i])) + span {
 	color: var(--severitium-ruby-color);
 }
 
 /* Highlighted text for tancoins */
 
-.ModalStyle-shaded > div:not([class*='battlepick'i]) .DialogContainerComponentStyle-contentContainer img[src*='coin'i] + span[class]:not([class*='common'i]) {
+:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) :is(img[src*='/coin.'i], img[src*='/coinBlack.'i], img[src*='/tancoin.'i]) + span,
+:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) div:has(> :is(img[src*='/coin.'i], img[src*='/coinBlack.'i], img[src*='/tancoin.'i])) + span {
 	color: var(--severitium-tancoin-color);
 }
 
 /* Highlighted text for crystals */
 
-.ModalStyle-shaded > div:not([class*='battlepick'i]) .DialogContainerComponentStyle-contentContainer img[src*='crystal'i] + span[class]:not([class*='common'i]) {
+:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) img[src*='/crystalSmall'i] + span,
+:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) div:has(> img[src*='/crystalSmall'i]) + span {
 	color: var(--severitium-crystal-color);
 }
 
@@ -298,6 +376,42 @@
 .ModalStyle-shaded > div:not([class*='battlepick'i]) .-buttonsContainer0 > div:nth-child(2):has(h3[class*='hotkey'i]) span,
 .ModalStyle-shaded > div div.DialogContainerComponentStyle-enterButton span {
 	color: var(--severitium-green-button-color);
+}
+
+/* Apply button text containing inline currency */
+
+:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) div.DialogContainerComponentStyle-enterButton > span:has(> div > :is(img[src*='/ruby.'i], img[src*='/rubyBlack.'i], img[src*='/crystalSmall'i], img[src*='/coin.'i], img[src*='/coinBlack.'i], img[src*='/tancoin.'i])) {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	white-space: nowrap;
+}
+
+/* Ruby currency amount inside apply button */
+
+:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) .DialogContainerComponentStyle-footerContainer > div.DialogContainerComponentStyle-enterButton :is(img[src*='/ruby.'i], img[src*='/rubyBlack.'i]) + span,
+:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) .DialogContainerComponentStyle-footerContainer > div.DialogContainerComponentStyle-enterButton div:has(> :is(img[src*='/ruby.'i], img[src*='/rubyBlack.'i])) + span,
+:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) div.DialogContainerComponentStyle-enterButton :is(img[src*='/ruby.'i], img[src*='/rubyBlack.'i]) + span,
+:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) div.DialogContainerComponentStyle-enterButton div:has(> :is(img[src*='/ruby.'i], img[src*='/rubyBlack.'i])) + span {
+	color: var(--severitium-ruby-color);
+}
+
+/* Crystal currency amount inside apply button */
+
+:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) .DialogContainerComponentStyle-footerContainer > div.DialogContainerComponentStyle-enterButton img[src*='/crystalSmall'i] + span,
+:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) .DialogContainerComponentStyle-footerContainer > div.DialogContainerComponentStyle-enterButton div:has(> img[src*='/crystalSmall'i]) + span,
+:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) div.DialogContainerComponentStyle-enterButton img[src*='/crystalSmall'i] + span,
+:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) div.DialogContainerComponentStyle-enterButton div:has(> img[src*='/crystalSmall'i]) + span {
+	color: var(--severitium-crystal-color);
+}
+
+/* Tancoin currency amount inside apply button */
+
+:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) .DialogContainerComponentStyle-footerContainer > div.DialogContainerComponentStyle-enterButton :is(img[src*='/coin.'i], img[src*='/coinBlack.'i], img[src*='/tancoin.'i]) + span,
+:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) .DialogContainerComponentStyle-footerContainer > div.DialogContainerComponentStyle-enterButton div:has(> :is(img[src*='/coin.'i], img[src*='/coinBlack.'i], img[src*='/tancoin.'i])) + span,
+:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) div.DialogContainerComponentStyle-enterButton :is(img[src*='/coin.'i], img[src*='/coinBlack.'i], img[src*='/tancoin.'i]) + span,
+:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) div.DialogContainerComponentStyle-enterButton div:has(> :is(img[src*='/coin.'i], img[src*='/coinBlack.'i], img[src*='/tancoin.'i])) + span {
+	color: var(--severitium-tancoin-color);
 }
 
 /* Apply red (warning) button of the modal window */
@@ -725,26 +839,6 @@
 	font-size: 1em;
 	color: var(--severitium-extra-light-gray-text-color);
 	text-align: center;
-}
-
-/* Currency amounts inside modal */
-
-/* Ruby currency amount inside modal */
-
-.ModalStyle-rootHover > div > div:has(> [class*='head'i]) + div > div > div > img[src*='ruby'i] + span {
-	color: var(--severitium-ruby-color);
-}
-
-/* Tancoin currency amount inside modal */
-
-.ModalStyle-rootHover > div > div:has(> [class*='head'i]) + div > div > div > img[src*='coin'i] + span {
-	color: var(--severitium-tancoin-color);
-}
-
-/* Crystal currency amount inside modal */
-
-.ModalStyle-rootHover > div > div:has(> [class*='head'i]) + div > div > div > img[src*='crystal'i] + span {
-	color: var(--severitium-crystal-color);
 }
 
 /* CONVERT DIALOG */
