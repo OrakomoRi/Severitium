@@ -5,7 +5,7 @@ import { bindInsert, createRuleWatcher } from '../../../libs/modules/StyleRuleIn
 	const SCREEN_SELECTOR = '.GarageCommonStyle-positionContentAlteration';
 	const CARD_SELECTOR = '.SkinsAndAlterationsStyle-SkinsVerticalComponent > div';
 	const CARD_COIN_SELECTOR = '.SkinsAndAlterationsStyle-SkinsVerticalComponent .SkinCellStyle-discountCell .GarageCommonStyle-iconCoinSmall';
-	const PREVIEW_SELECTOR = `${SCREEN_SELECTOR} > div:first-child > div:first-child > div.-backgroundImageContain`;
+	const PREVIEW_SELECTOR = `${SCREEN_SELECTOR} > div:first-child > div:first-child div.-backgroundImageContain`;
 	const BUTTON_SELECTOR = `${SCREEN_SELECTOR} .SquarePriceButtonComponentStyle-commonBlockButton`;
 	// The action icon, as CustomizationScreen.css addresses it; the price coin sits deeper and is not matched
 	const ICON_IN_BUTTON = '> div > [class*="backgroundimage"i]';
