@@ -177,7 +177,7 @@
 
 /* Currency icons inside modal */
 
-:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) :is(img[src*='/ruby.'i], img[src*='/rubyBlack.'i], img[src*='/crystalSmall'i], img[src*='/coin.'i], img[src*='/coinBlack.'i], img[src*='/tancoin.'i]) {
+:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) :is(img[src*='/ruby.'i], img[src*='/rubyBlack.'i], img[src*='/crystal.'i], img[src*='/crystalSmall'i], img[src*='/coin.'i], img[src*='/coinBlack.'i], img[src*='/tancoin.'i]) {
 	object-fit: none;
 	object-position: 9999px 9999px;
 	-webkit-mask-position: center center;
@@ -190,7 +190,7 @@
 
 /* Inline currency icon wrapper inside modal text and buttons */
 
-:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) div:has(> :only-child):has(> :is(img[src*='/ruby.'i], img[src*='/rubyBlack.'i], img[src*='/crystalSmall'i], img[src*='/coin.'i], img[src*='/coinBlack.'i], img[src*='/tancoin.'i])):has(+ span) {
+:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) div:has(> :only-child):has(> :is(img[src*='/ruby.'i], img[src*='/rubyBlack.'i], img[src*='/crystal.'i], img[src*='/crystalSmall'i], img[src*='/coin.'i], img[src*='/coinBlack.'i], img[src*='/tancoin.'i])):has(+ span) {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -203,7 +203,7 @@
 
 /* Inline currency icon inside wrapper */
 
-:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) div:has(> :only-child):has(> :is(img[src*='/ruby.'i], img[src*='/rubyBlack.'i], img[src*='/crystalSmall'i], img[src*='/coin.'i], img[src*='/coinBlack.'i], img[src*='/tancoin.'i])):has(+ span) > img {
+:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) div:has(> :only-child):has(> :is(img[src*='/ruby.'i], img[src*='/rubyBlack.'i], img[src*='/crystal.'i], img[src*='/crystalSmall'i], img[src*='/coin.'i], img[src*='/coinBlack.'i], img[src*='/tancoin.'i])):has(+ span) > img {
 	width: 1em;
 	height: 1em;
 	margin: 0;
@@ -211,7 +211,7 @@
 
 /* Inline currency amount next to wrapper */
 
-:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) div:has(> :only-child):has(> :is(img[src*='/ruby.'i], img[src*='/rubyBlack.'i], img[src*='/crystalSmall'i], img[src*='/coin.'i], img[src*='/coinBlack.'i], img[src*='/tancoin.'i])) + span {
+:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) div:has(> :only-child):has(> :is(img[src*='/ruby.'i], img[src*='/rubyBlack.'i], img[src*='/crystal.'i], img[src*='/crystalSmall'i], img[src*='/coin.'i], img[src*='/coinBlack.'i], img[src*='/tancoin.'i])) + span {
 	font-size: 1em;
 	margin: 0;
 	padding: 0;
@@ -244,7 +244,7 @@
 
 /* Crystal icon inside modal */
 
-:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) img[src*='/crystalSmall'i] {
+:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) :is(img[src*='/crystal.'i], img[src*='/crystalSmall'i]) {
 	background-color: var(--severitium-crystal-color);
 	-webkit-mask-image: var(--severitium-game-currency-crystal-icon);
 			mask-image: var(--severitium-game-currency-crystal-icon);
@@ -266,8 +266,8 @@
 
 /* Highlighted text for crystals */
 
-:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) img[src*='/crystalSmall'i] + span,
-:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) div:has(> img[src*='/crystalSmall'i]) + span {
+:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) :is(img[src*='/crystal.'i], img[src*='/crystalSmall'i]) + span,
+:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) div:has(> :is(img[src*='/crystal.'i], img[src*='/crystalSmall'i])) + span {
 	color: var(--severitium-crystal-color);
 }
 
