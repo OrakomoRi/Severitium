@@ -247,14 +247,73 @@
 
 /* Clan invite modal */
 
+/* Modal container */
+
+.ModalStyle-shaded > .ClanInvitationsComponentStyle-invitationContent {
+	align-items: stretch;
+	gap: 1.25em;
+	padding: 1.5em 1.75em;
+}
+
 /* Header container of the modal */
 
+.ClanInvitationsComponentStyle-commonBlock {
+	width: 100%;
+	height: auto;
+	margin: 0;
+	align-items: center;
+	justify-content: space-between;
+}
+
 .ClanInvitationsComponentStyle-invitationsLine {
+	width: auto;
+	height: auto;
+	margin: 0;
+	padding: 0;
 	background-color: transparent;
 }
 
+.ClanInvitationsComponentStyle-invitationsLine::before {
+	content: none;
+	display: none;
+}
+
 .ClanInvitationsComponentStyle-invitationsLine span {
+	margin: 0;
 	color: var(--severitium-white-text-color);
+}
+
+.ClanInvitationsComponentStyle-invitationLineContinues {
+	width: auto;
+	height: auto;
+	background-color: transparent;
+}
+
+.ClanInvitationsComponentStyle-commonBlock .DialogContainerComponentStyle-imgClose {
+	position: static;
+	margin: 0;
+}
+
+/* Input and send row inside clan invite modal */
+
+.ClanInvitationsComponentStyle-blockInformationClanInvitation {
+	width: 100%;
+	height: auto;
+	margin: 0;
+	align-items: flex-start;
+	gap: 1em;
+}
+
+.ClanInvitationsComponentStyle-blockInformationClanInvitation .SearchInputComponentStyle-search {
+	flex: 1 1 auto;
+	width: auto;
+	min-width: 0;
+	height: auto;
+	margin: 0;
+}
+
+.ClanInvitationsComponentStyle-blockInformationClanInvitation .SearchInputComponentStyle-searchInput {
+	width: 100%;
 }
 
 /* Input inside clan invite modal */
@@ -262,21 +321,27 @@
 /* Input */
 
 .ClanInvitationsComponentStyle-blockInformationClanInvitation .SearchInputComponentStyle-searchInput input {
+	width: 100%;
+	height: 3em;
+	padding-left: .25em;
 	box-shadow: none;
 	border-radius: 0;
 	border-bottom: .1em solid var(--severitium-light-gray-color);
 	color: var(--severitium-white-text-color);
+	transition: border-color .2s ease, color .2s ease;
 }
 
 /* Input on hover */
 
 .ClanInvitationsComponentStyle-blockInformationClanInvitation .SearchInputComponentStyle-searchInput input:hover {
+	background-color: transparent;
 	box-shadow: none;
 }
 
 /* Input on focus */
 
 .ClanInvitationsComponentStyle-blockInformationClanInvitation .SearchInputComponentStyle-searchInput input:focus {
+	box-shadow: none;
 	border-color: var(--severitium-white-color);
 }
 
@@ -361,7 +426,19 @@
 	background-color: var(--severitium-green-color);
 }
 
+/* Validation error text under input */
+
+.ClanInvitationsComponentStyle-blockInformationClanInvitation .SearchInputComponentStyle-searchInput + span {
+	color: var(--severitium-red-text-color);
+}
+
 /* Invite user button */
+
+.ClanInvitationsComponentStyle-sendButton {
+	flex-shrink: 0;
+	height: 3em;
+	margin: 0;
+}
 
 /* Disabled button */
 
@@ -371,7 +448,7 @@
 	pointer-events: none;
 	background-color: var(--severitium-light-transparent-background3);
 	border-radius: var(--severitium-border-radius);
-	border: transparent solid .1em;
+	border: .1em solid var(--severitium-dark-gray-color);
 	outline: none;
 	box-shadow: none;
 }
@@ -381,7 +458,7 @@
 .ClanInvitationsComponentStyle-sendButton[class*='disabled'i] > span {
 	color: var(--severitium-white-text-color);
 	text-shadow: none;
-	opacity: .25;
+	opacity: .4;
 }
 
 /* Enabled button */
@@ -400,6 +477,7 @@
 /* Button on hover */
 
 .ClanInvitationsComponentStyle-sendButton:not([class*='disabled'i]):hover {
+	background-color: var(--severitium-green-button-background);
 	outline: none;
 	box-shadow: none;
 	border: var(--severitium-green-button-border-color-hover) solid .1em;
@@ -407,40 +485,85 @@
 
 /* Button text */
 
-/* Button */
-
 .ClanInvitationsComponentStyle-sendButton:not([class*='disabled'i]) > span {
 	color: var(--severitium-green-button-color);
 }
 
 /* Table of invites */
 
+.ClanInvitationsHeaderStyle-members {
+	flex: 1 1 auto;
+	width: 100%;
+	height: auto;
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	align-items: stretch;
+	justify-content: flex-start;
+}
+
+.ClanInvitationsHeaderStyle-members .ClanCommonStyle-tableInvite {
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	display: flex;
+	flex-direction: column;
+}
+
 /* Table header */
 
 /* Table header block */
 
 .ClanInvitationsHeaderStyle-members thead {
+	width: 100%;
+	height: 2.5em;
+	flex-shrink: 0;
 	background: none;
-	margin-bottom: .25em;
+	margin: 0 0 .313em 0;
+}
+
+/* Table header row */
+
+.ClanInvitationsHeaderStyle-members thead tr {
+	width: 100%;
+	height: 100%;
+	display: flex;
+	align-items: stretch;
+	overflow: hidden;
+	background-color: var(--severitium-dark-transparent-background1);
+	border: .1em solid var(--severitium-dark-gray-color);
+	border-radius: var(--severitium-border-radius);
 }
 
 /* Table header cell */
 
 .ClanInvitationsHeaderStyle-members thead tr th {
-	background-color: var(--severitium-light-transparent-background3);
-	border-radius: var(--severitium-border-radius);
+	flex: 1 1 50%;
+	width: 50%;
+	height: 100%;
+	padding: 0 1em;
+	background-color: transparent;
+	border-radius: 0;
+	display: flex;
+	align-items: center;
 }
 
-/* Name and actions header cells */
+/* Header cell divider */
 
-.ClanInvitationsHeaderStyle-members thead tr th.ClanInvitationsHeaderStyle-nameColumnHeader,
-.ClanInvitationsHeaderStyle-members thead tr th.ClanInvitationsHeaderStyle-actionsColumnHeader {
-	width: calc(50% - (.25em / 2));
+.ClanInvitationsHeaderStyle-members thead tr th + th {
+	border-left: .1em solid var(--severitium-dark-gray-color);
+}
+
+/* Active sorting column header (no background highlight) */
+
+.ClanInvitationsHeaderStyle-members thead tr th.TableComponentStyle-activeHeaderColumn {
+	background-color: transparent;
 }
 
 /* Table header cell's text */
 
 .ClanInvitationsHeaderStyle-members thead tr th h2 {
+	margin: 0;
 	color: var(--severitium-white-text-color);
 }
 
@@ -449,6 +572,9 @@
 /* Table body container */
 
 .ClanInvitationsHeaderStyle-members .TableComponentStyle-tBody {
+	width: 100%;
+	flex: 1 1 auto;
+	min-height: 0;
 	background-color: transparent;
 }
 
@@ -456,6 +582,7 @@
 
 .ClanInvitationsHeaderStyle-members .TableComponentStyle-tBody .ClanCommonStyle-row,
 .ClanInvitationsHeaderStyle-members .TableComponentStyle-tBody .ClanCommonStyle-rowEmpty {
+	width: 100%;
 	margin-bottom: .25em;
 	border-radius: var(--severitium-border-radius);
 }
@@ -470,8 +597,16 @@
 /* Filled row */
 
 .ClanInvitationsHeaderStyle-members .TableComponentStyle-tBody .ClanCommonStyle-row {
-	background-color: var(--severitium-light-transparent-background3);
+	background-color: var(--severitium-dark-transparent-background2);
+	border: .1em solid var(--severitium-dark-gray-color);
 	opacity: 1;
+	transition: background-color .2s ease;
+}
+
+/* Filled row on hover */
+
+.ClanInvitationsHeaderStyle-members .TableComponentStyle-tBody .ClanCommonStyle-row:hover {
+	background-color: var(--severitium-dark-transparent-background1);
 }
 
 /* Texts in a row */

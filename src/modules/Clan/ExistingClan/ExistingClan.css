@@ -983,18 +983,74 @@
 	color: var(--severitium-gray-button-color);
 }
 
-/* Price text */
+/* Price container (additional slot & profile edit) */
 
-/* Red text (not enough money) */
-
-.ClanProfileEditComponentStyle-priceContainer:has(+ [class*='button'i][class*='disabled'i]) > span {
-	color: var(--severitium-red-text-color);
+.ClanProfileEditComponentStyle-priceContainer {
+	gap: .35em;
 }
 
-/* Default text */
+/* Price currency icon */
 
-.ClanProfileEditComponentStyle-priceContainer:has(+ [class*='button'i]:not([class*='disabled'i])) > span {
-	color: var(--severitium-gold-text-color);
+.ClanProfileEditComponentStyle-priceContainer > img {
+	margin: 0;
+	object-fit: none;
+	object-position: 9999px 9999px;
+	-webkit-mask-position: center center;
+			mask-position: center center;
+	-webkit-mask-repeat: no-repeat;
+			mask-repeat: no-repeat;
+	-webkit-mask-size: contain;
+			mask-size: contain;
+}
+
+/* Price text */
+
+.ClanProfileEditComponentStyle-priceContainer > span {
+	margin: 0;
+	line-height: 1;
+	text-shadow: none;
+}
+
+/* Ruby price icon and text */
+
+.ClanProfileEditComponentStyle-priceContainer > :is(img[src*='/ruby.'i], img[src*='/rubyBlack.'i]) {
+	background-color: var(--severitium-ruby-color);
+	-webkit-mask-image: var(--severitium-game-currency-ruby-icon);
+			mask-image: var(--severitium-game-currency-ruby-icon);
+}
+
+.ClanProfileEditComponentStyle-priceContainer > :is(img[src*='/ruby.'i], img[src*='/rubyBlack.'i]) + span {
+	color: var(--severitium-ruby-color);
+}
+
+/* Tancoin price icon and text */
+
+.ClanProfileEditComponentStyle-priceContainer > :is(img[src*='/coin.'i], img[src*='/coinBlack.'i], img[src*='/tancoin.'i]) {
+	background-color: var(--severitium-tancoin-color);
+	-webkit-mask-image: var(--severitium-game-currency-tancoin-icon);
+			mask-image: var(--severitium-game-currency-tancoin-icon);
+}
+
+.ClanProfileEditComponentStyle-priceContainer > :is(img[src*='/coin.'i], img[src*='/coinBlack.'i], img[src*='/tancoin.'i]) + span {
+	color: var(--severitium-tancoin-color);
+}
+
+/* Crystal price icon and text */
+
+.ClanProfileEditComponentStyle-priceContainer > img[src*='/crystal'i] {
+	background-color: var(--severitium-crystal-color);
+	-webkit-mask-image: var(--severitium-game-currency-crystal-icon);
+			mask-image: var(--severitium-game-currency-crystal-icon);
+}
+
+.ClanProfileEditComponentStyle-priceContainer > img[src*='/crystal'i] + span {
+	color: var(--severitium-crystal-color);
+}
+
+/* Dimmed price when action button is disabled */
+
+.ClanProfileEditComponentStyle-priceContainer:has(+ [class*='button'i][class*='disabled'i]) {
+	opacity: .5;
 }
 
 /* Save button */
