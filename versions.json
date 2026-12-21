@@ -4601,6 +4601,12 @@
       "date": "2026-12-22",
       "comment": "1.10.0+build40 feat: style PRO battle creation screen and refactor checkboxes",
       "hash": "f43738948f086d7ccc34e6578abbc2777e3cd93a"
+    },
+    {
+      "version": "1.10.0+build41",
+      "date": "2026-12-22",
+      "comment": "1.10.0+build41 style: enhance RankupModal styling and animations",
+      "hash": "d3ced84aa8bb8c18757893b5463c38b413709eae"
     }
   ]
 }
