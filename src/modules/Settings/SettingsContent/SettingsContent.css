@@ -234,7 +234,7 @@
 
 /* Setting label for active checkbox */
 
-.CheckBoxComponentStyle-oneSetting .CheckBoxStyle-checkbox:has(input[data-state='on']) + div label {
+.CheckBoxComponentStyle-oneSetting .CheckBoxStyle-checkbox:has(input:checked) + div label {
 	color: var(--severitium-white-text-color);
 }
 

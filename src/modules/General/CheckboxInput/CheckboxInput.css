@@ -8,7 +8,7 @@
 
 /* Original checkbox input */
 
-.CheckBoxStyle-checkbox input[type="checkbox"] {
+.CheckBoxStyle-checkbox input[type='checkbox'] {
 	position: absolute;
 	height: 1px;
 	width: 1px;
@@ -18,7 +18,7 @@
 
 /* Custom checkbox */
 
-.CheckBoxStyle-checkbox input[type="checkbox"] + span {
+.CheckBoxStyle-checkbox input[type='checkbox'] + span {
 	position: relative;
 	width: 3em;
 	height: 1.5em;
@@ -26,12 +26,12 @@
 	border-radius: 1.5em;
 	border: .1em solid var(--severitium-light-gray-color);
 	display: inline-block;
-	transition: background-color .2s;
+	transition: background-color .2s ease;
 }
 
 /* Custom checkbox indicator */
 
-.CheckBoxStyle-checkbox input[type="checkbox"] + span::before {
+.CheckBoxStyle-checkbox input[type='checkbox'] + span::before {
 	content: '';
 	position: absolute;
 	top: .25em;
@@ -39,46 +39,100 @@
 	width: .9em;
 	height: .9em;
 	border-radius: 50%;
-	transition: -webkit-transform .2s;
-	transition: transform .2s;
-	transition: transform .2s, -webkit-transform .2s;
-}
-
-/* Custom checkbox indicator for different states */
-
-.CheckBoxStyle-checkbox input[type="checkbox"][data-state] + span::before {
 	background: none;
 	background-color: var(--severitium-white-color);
+	transition: -webkit-transform .2s ease;
+	transition: transform .2s ease;
+	transition: transform .2s ease, -webkit-transform .2s ease;
 }
 
 /* Custom checkbox for "off" state */
 
-.CheckBoxStyle-checkbox input[type="checkbox"][data-state="off"] + span {
+.CheckBoxStyle-checkbox input[type='checkbox']:not(:checked) + span {
 	background-color: var(--severitium-light-gray-color);
 }
 
 /* Custom checkbox indicator for "off" state */
 
-.CheckBoxStyle-checkbox input[type="checkbox"][data-state="off"] + span::before {
+.CheckBoxStyle-checkbox input[type='checkbox']:not(:checked) + span::before {
 	-webkit-transform: translateX(0);
 	        transform: translateX(0);
 }
 
 /* Custom checkbox for "on" state */
 
-.CheckBoxStyle-checkbox input[type="checkbox"][data-state="on"] + span {
+.CheckBoxStyle-checkbox input[type='checkbox']:checked + span {
 	background-color: var(--severitium-main-color);
 }
 
 /* Custom checkbox indicator for "on" state */
 
-.CheckBoxStyle-checkbox input[type="checkbox"][data-state="on"] + span::before {
+.CheckBoxStyle-checkbox input[type='checkbox']:checked + span::before {
 	-webkit-transform: translateX(1.5em);
 	        transform: translateX(1.5em);
 }
 
-/* Custom checkbox class when it is just initialized */
+/* Keyframes for checkboxes remounted by React on toggle */
 
-input[type="checkbox"].no-transition + span::before {
-	transition: none;
+@keyframes severitium-checkbox-track-on {
+	from {
+		background-color: var(--severitium-light-gray-color);
+	}
+	to {
+		background-color: var(--severitium-main-color);
+	}
+}
+
+@keyframes severitium-checkbox-track-off {
+	from {
+		background-color: var(--severitium-main-color);
+	}
+	to {
+		background-color: var(--severitium-light-gray-color);
+	}
+}
+
+@keyframes severitium-checkbox-knob-on {
+	from {
+		-webkit-transform: translateX(0);
+		        transform: translateX(0);
+	}
+	to {
+		-webkit-transform: translateX(1.5em);
+		        transform: translateX(1.5em);
+	}
+}
+
+@keyframes severitium-checkbox-knob-off {
+	from {
+		-webkit-transform: translateX(1.5em);
+		        transform: translateX(1.5em);
+	}
+	to {
+		-webkit-transform: translateX(0);
+		        transform: translateX(0);
+	}
+}
+
+.CheckBoxStyle-checkbox input[type='checkbox'][data-animate='on'] + span {
+	animation: severitium-checkbox-track-on .2s ease;
+}
+
+.CheckBoxStyle-checkbox input[type='checkbox'][data-animate='on'] + span::before {
+	animation: severitium-checkbox-knob-on .2s ease;
+}
+
+.CheckBoxStyle-checkbox input[type='checkbox'][data-animate='off'] + span {
+	animation: severitium-checkbox-track-off .2s ease;
+}
+
+.CheckBoxStyle-checkbox input[type='checkbox'][data-animate='off'] + span::before {
+	animation: severitium-checkbox-knob-off .2s ease;
+}
+
+/* Disabled checkbox */
+
+.CheckBoxStyle-checkbox input[type='checkbox']:disabled + span {
+	opacity: .45;
+	cursor: default;
 }

@@ -86,6 +86,46 @@
 	color: var(--severitium-main-color);
 }
 
+/* Private battle lock icon on the selected card */
+
+.BattleInfoComponentStyle-blockCard .modeLimitIcon > div:not(.BattleCardComponentStyle-mapName) > .-flexStartAlignStretch > .-backgroundImageContain:first-child {
+	background-image: none;
+	background-color: var(--severitium-main-color);
+	-webkit-mask-image: var(--severitium-game-items-lock-icon);
+			mask-image: var(--severitium-game-items-lock-icon);
+	-webkit-mask-size: contain;
+			mask-size: contain;
+	-webkit-mask-position: center;
+			mask-position: center;
+	-webkit-mask-repeat: no-repeat;
+			mask-repeat: no-repeat;
+}
+
+/* Own battle indicator on the selected card */
+
+.BattleInfoComponentStyle-blockCard .modeLimitIcon > div:not(.BattleCardComponentStyle-mapName) div:has(> img[src*='ourBattle'i]) > img[src*='ourBattle'i] {
+	display: none;
+}
+
+.BattleInfoComponentStyle-blockCard .modeLimitIcon > div:not(.BattleCardComponentStyle-mapName) div:has(> img[src*='ourBattle'i])::before {
+	content: '';
+	display: block;
+	flex-shrink: 0;
+	align-self: center;
+	width: .55em;
+	height: .55em;
+	margin-right: .35em;
+	background-color: var(--severitium-gold-text-color);
+	-webkit-mask-image: var(--severitium-general-decorative-filled-circle-icon);
+			mask-image: var(--severitium-general-decorative-filled-circle-icon);
+	-webkit-mask-size: contain;
+			mask-size: contain;
+	-webkit-mask-position: center;
+			mask-position: center;
+	-webkit-mask-repeat: no-repeat;
+			mask-repeat: no-repeat;
+}
+
 /* Divider under the battle name */
 
 .BattleInfoComponentStyle-blockCard .modeLimitIcon > .BattleCardComponentStyle-line {

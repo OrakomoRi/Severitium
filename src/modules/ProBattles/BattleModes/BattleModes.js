@@ -4,6 +4,7 @@ import { bindInsert, createRuleWatcher } from '../../../libs/modules/StyleRuleIn
 (function () {
 	const MODE_ITEM_SELECTOR = '.BattleModesComponentStyle-blockModesFilter > div';
 	const MODE_ICON_SELECTOR = `${MODE_ITEM_SELECTOR} > .-maskImageContain`;
+	const SEARCH_BUTTON_SELECTOR = '.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-button + div:not(:has(.BattleModesComponentStyle-search))';
 
 	// Container backgrounds distinguish selected vs selected-inactive (empty) modes
 	const ITEM_STATE_MAP = new Map([
@@ -53,9 +54,16 @@ import { bindInsert, createRuleWatcher } from '../../../libs/modules/StyleRuleIn
 		}
 	}
 
+	function tagSearchButton(button) {
+		const raw = itemStateWatcher.resolveElement(button);
+		setAttrIfChanged(button, 'data-state', raw === 'rgba(118, 255, 51, 0.25)' ? 'active' : '');
+	}
+
 	bindInsert(itemStateWatcher, MODE_ITEM_SELECTOR, tagModeItem);
+	bindInsert(itemStateWatcher, SEARCH_BUTTON_SELECTOR, tagSearchButton);
 	bindInsert(iconStateWatcher, MODE_ICON_SELECTOR, tagModeFromIcon);
 
 	watchElement(MODE_ITEM_SELECTOR, tagModeItem);
+	watchElement(SEARCH_BUTTON_SELECTOR, tagSearchButton);
 	watchElement(MODE_ICON_SELECTOR, tagModeFromIcon);
 })();

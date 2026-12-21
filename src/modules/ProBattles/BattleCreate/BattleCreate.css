@@ -1,0 +1,934 @@
+/* BATTLE CREATION */
+
+/* Main container height (prevents clipping the START button behind the footer bar) */
+
+.BattleCreateComponentStyle-mainContainer {
+	flex: 1 1 0;
+	height: auto;
+	min-height: 0;
+}
+
+/* Horizontal cards scroller scrollbar */
+
+.BattleCreateComponentStyle-mainContainer .BattleCreateComponentStyle-scrollBattlePick {
+	scrollbar-color: var(--severitium-dark-gray-color) transparent;
+}
+
+.BattleCreateComponentStyle-mainContainer .BattleCreateComponentStyle-scrollBattlePick::-webkit-scrollbar {
+	height: .5em;
+}
+
+.BattleCreateComponentStyle-mainContainer .BattleCreateComponentStyle-scrollBattlePick::-webkit-scrollbar-track {
+	background: transparent;
+}
+
+.BattleCreateComponentStyle-mainContainer .BattleCreateComponentStyle-scrollBattlePick::-webkit-scrollbar-thumb {
+	background-color: var(--severitium-dark-gray-color);
+	border-radius: var(--severitium-border-radius);
+}
+
+.BattleCreateComponentStyle-mainContainer .BattleCreateComponentStyle-scrollBattlePick::-webkit-scrollbar-thumb:hover {
+	background-color: var(--severitium-gray-color);
+}
+
+/* MAP THEME SIDEBAR (UNIFIED WITH BATTLE MODES SIDEBAR) */
+
+/* Sidebar outer container (collapsed) */
+
+.BattleCreateComponentStyle-mainContainer > div:first-child:has(.BattleModesComponentStyle-button) {
+	box-sizing: border-box;
+	background-color: var(--severitium-dark-transparent-background2);
+	border-right: .1em solid var(--severitium-gray-color);
+	transition: background-color .2s ease;
+}
+
+/* Sidebar outer container (expanded overlay) */
+
+.BattleCreateComponentStyle-mainContainer > div:first-child:has(.BattleModesComponentStyle-search) {
+	background-color: var(--severitium-dark-transparent-background4);
+	-webkit-backdrop-filter: blur(.5em);
+			backdrop-filter: blur(.5em);
+}
+
+/* Remove duplicate inner sidebar background and right border */
+
+.BattleCreateComponentStyle-mainContainer > div:first-child:has(.BattleModesComponentStyle-button) > div,
+.BattleCreateComponentStyle-mainContainer > div:first-child:has(.BattleModesComponentStyle-button) > div > div {
+	width: 100%;
+	background-color: transparent;
+	border-right: none;
+}
+
+/* Toggle header button (no rectangular hover tint) */
+
+.BattleCreateComponentStyle-mainContainer > div:first-child .BattleModesComponentStyle-button,
+.BattleCreateComponentStyle-mainContainer > div:first-child .BattleModesComponentStyle-button:hover {
+	width: 100%;
+	background-color: transparent;
+}
+
+/* Collapsed toggle icon (...) */
+
+.BattleCreateComponentStyle-mainContainer > div:first-child .BattleModesComponentStyle-button > div:first-child > .-maskImageContain {
+	background-color: var(--severitium-extra-light-gray-color);
+	transition: background-color .2s ease;
+}
+
+.BattleCreateComponentStyle-mainContainer > div:first-child .BattleModesComponentStyle-button:hover > div:first-child > .-maskImageContain {
+	background-color: var(--severitium-white-color);
+}
+
+/* Expanded close icon (custom cross matching modals & BattleModes) */
+
+.BattleCreateComponentStyle-mainContainer > div:first-child:has(.BattleModesComponentStyle-search) .BattleModesComponentStyle-button > div:first-child > .-maskImageContain {
+	width: 1em;
+	height: 1em;
+	background-color: var(--severitium-white-color);
+	-webkit-mask-image: var(--severitium-general-action-cross-icon);
+			mask-image: var(--severitium-general-action-cross-icon);
+}
+
+.BattleCreateComponentStyle-mainContainer > div:first-child:has(.BattleModesComponentStyle-search) .BattleModesComponentStyle-button > div:first-child:hover > .-maskImageContain {
+	background-color: var(--severitium-red-color);
+}
+
+/* Theme filter items (base, available, selected, inactive — borderless) */
+
+.BattleCreateComponentStyle-mainContainer > div:first-child > div > div > div:nth-child(n + 3) {
+	box-sizing: border-box;
+	margin-left: auto;
+	margin-right: auto;
+	border: none;
+	border-radius: var(--severitium-border-radius);
+	background-color: transparent;
+	box-shadow: none;
+	transition: background-color .2s ease;
+}
+
+.BattleCreateComponentStyle-mainContainer > div:first-child > div > div > div:nth-child(n + 3):hover {
+	box-shadow: none;
+}
+
+.BattleCreateComponentStyle-mainContainer > div:first-child > div > div > div:nth-child(n + 3) > .-maskImageContain {
+	transition: background-color .2s ease, opacity .2s ease;
+}
+
+.BattleCreateComponentStyle-mainContainer > div:first-child > div > div > div:nth-child(n + 3) > div > p {
+	transition: color .2s ease, opacity .2s ease;
+}
+
+/* Available theme */
+
+.BattleCreateComponentStyle-mainContainer > div:first-child > div > div > div:nth-child(n + 3)[data-state='available'] {
+	background-color: transparent;
+	cursor: pointer;
+}
+
+.BattleCreateComponentStyle-mainContainer > div:first-child > div > div > div:nth-child(n + 3)[data-state='available'] > .-maskImageContain {
+	background-color: var(--severitium-extra-light-gray-color);
+	opacity: 1;
+}
+
+.BattleCreateComponentStyle-mainContainer > div:first-child > div > div > div:nth-child(n + 3)[data-state='available'] > div > p {
+	color: var(--severitium-white-text-color);
+	opacity: 1;
+}
+
+/* Available theme on hover */
+
+.BattleCreateComponentStyle-mainContainer > div:first-child > div > div > div:nth-child(n + 3)[data-state='available']:hover {
+	background-color: var(--severitium-light-transparent-background3);
+}
+
+.BattleCreateComponentStyle-mainContainer > div:first-child > div > div > div:nth-child(n + 3)[data-state='available']:hover > .-maskImageContain {
+	background-color: var(--severitium-white-color);
+}
+
+.BattleCreateComponentStyle-mainContainer > div:first-child > div > div > div:nth-child(n + 3)[data-state='available']:hover > div > p {
+	color: var(--severitium-white-text-color);
+}
+
+/* Selected theme */
+
+.BattleCreateComponentStyle-mainContainer > div:first-child > div > div > div:nth-child(n + 3)[data-state='selected'],
+.BattleCreateComponentStyle-mainContainer > div:first-child > div > div > div:nth-child(n + 3)[data-state='selected']:hover {
+	background-color: color-mix(in srgb, var(--severitium-main-color) 10%, transparent);
+	cursor: default;
+}
+
+.BattleCreateComponentStyle-mainContainer > div:first-child > div > div > div:nth-child(n + 3)[data-state='selected'] > .-maskImageContain,
+.BattleCreateComponentStyle-mainContainer > div:first-child > div > div > div:nth-child(n + 3)[data-state='selected']:hover > .-maskImageContain {
+	background-color: var(--severitium-main-color);
+	opacity: 1;
+}
+
+.BattleCreateComponentStyle-mainContainer > div:first-child > div > div > div:nth-child(n + 3)[data-state='selected'] > div > p,
+.BattleCreateComponentStyle-mainContainer > div:first-child > div > div > div:nth-child(n + 3)[data-state='selected']:hover > div > p {
+	color: var(--severitium-main-color);
+	opacity: 1;
+}
+
+/* Selected theme with no available maps */
+
+.BattleCreateComponentStyle-mainContainer > div:first-child > div > div > div:nth-child(n + 3)[data-state='selected-inactive'],
+.BattleCreateComponentStyle-mainContainer > div:first-child > div > div > div:nth-child(n + 3)[data-state='selected-inactive']:hover {
+	background-color: color-mix(in srgb, var(--severitium-main-color) 6%, transparent);
+	cursor: default;
+}
+
+.BattleCreateComponentStyle-mainContainer > div:first-child > div > div > div:nth-child(n + 3)[data-state='selected-inactive'] > .-maskImageContain,
+.BattleCreateComponentStyle-mainContainer > div:first-child > div > div > div:nth-child(n + 3)[data-state='selected-inactive']:hover > .-maskImageContain {
+	background-color: var(--severitium-main-color);
+	opacity: .45;
+}
+
+.BattleCreateComponentStyle-mainContainer > div:first-child > div > div > div:nth-child(n + 3)[data-state='selected-inactive'] > div > p,
+.BattleCreateComponentStyle-mainContainer > div:first-child > div > div > div:nth-child(n + 3)[data-state='selected-inactive']:hover > div > p {
+	color: var(--severitium-main-color);
+	opacity: .5;
+}
+
+/* Inactive theme */
+
+.BattleCreateComponentStyle-mainContainer > div:first-child > div > div > div:nth-child(n + 3)[data-state='inactive'],
+.BattleCreateComponentStyle-mainContainer > div:first-child > div > div > div:nth-child(n + 3)[data-state='inactive']:hover {
+	background-color: transparent;
+	cursor: default;
+}
+
+.BattleCreateComponentStyle-mainContainer > div:first-child > div > div > div:nth-child(n + 3)[data-state='inactive'] > .-maskImageContain,
+.BattleCreateComponentStyle-mainContainer > div:first-child > div > div > div:nth-child(n + 3)[data-state='inactive']:hover > .-maskImageContain {
+	background-color: var(--severitium-gray-color);
+	opacity: .4;
+}
+
+.BattleCreateComponentStyle-mainContainer > div:first-child > div > div > div:nth-child(n + 3)[data-state='inactive'] > div > p,
+.BattleCreateComponentStyle-mainContainer > div:first-child > div > div > div:nth-child(n + 3)[data-state='inactive']:hover > div > p {
+	color: var(--severitium-gray-color);
+	opacity: .5;
+}
+
+/* FORMAT CARDS */
+
+/* Base format card (neutral dark-gray placeholder before artwork loads) */
+
+.BattleCreateComponentStyle-scrollBattlePick .FormatsSectionComponentStyle-card {
+	border-radius: var(--severitium-border-radius);
+	background: none;
+	background-color: var(--severitium-dark-gray-color);
+	background-image: linear-gradient(180deg, var(--severitium-dark-transparent-background4) 0%, var(--severitium-dark-transparent-background1) 45%, var(--severitium-black-color) 100%);
+	transition: box-shadow .2s ease;
+}
+
+/* Unselected format card */
+
+.BattleCreateComponentStyle-scrollBattlePick .FormatsSectionComponentStyle-card.FormatsSectionComponentStyle-unSelectedCard {
+	box-shadow: 0 0 0 .1em var(--severitium-dark-gray-color);
+}
+
+.BattleCreateComponentStyle-scrollBattlePick .FormatsSectionComponentStyle-card.FormatsSectionComponentStyle-unSelectedCard:hover {
+	box-shadow: 0 0 0 .1em var(--severitium-gray-color);
+}
+
+/* Selected format card */
+
+.BattleCreateComponentStyle-scrollBattlePick .FormatsSectionComponentStyle-card.FormatsSectionComponentStyle-selectedCard,
+.BattleCreateComponentStyle-scrollBattlePick .FormatsSectionComponentStyle-card.FormatsSectionComponentStyle-selectedCard:hover {
+	box-shadow: 0 0 0 .1em var(--severitium-main-color);
+}
+
+/* Format card artwork layer (hidden until loaded so pre-load stays neutral dark-gray) */
+
+.BattleCreateComponentStyle-scrollBattlePick .FormatsSectionComponentStyle-card > .-backgroundImage {
+	opacity: 0;
+	background-color: transparent;
+	background-image: none;
+	transition: opacity .25s ease, -webkit-transform .2s ease, -webkit-filter .2s ease;
+	transition: opacity .25s ease, transform .2s ease, filter .2s ease;
+	transition: opacity .25s ease, transform .2s ease, filter .2s ease, -webkit-transform .2s ease, -webkit-filter .2s ease;
+}
+
+.BattleCreateComponentStyle-scrollBattlePick .FormatsSectionComponentStyle-card > .-backgroundImage[data-loaded='true'] {
+	opacity: 1;
+}
+
+/* Format card artwork (original colors with subtle neutral dark top/bottom shading) */
+
+.BattleCreateComponentStyle-scrollBattlePick .FormatsSectionComponentStyle-card.FormatsSectionComponentStyle-selectedCard > .-backgroundImage,
+.BattleCreateComponentStyle-scrollBattlePick .FormatsSectionComponentStyle-card.FormatsSectionComponentStyle-selectedCard:hover > .-backgroundImage,
+.BattleCreateComponentStyle-scrollBattlePick .FormatsSectionComponentStyle-card.FormatsSectionComponentStyle-unSelectedCard > .-backgroundImage,
+.BattleCreateComponentStyle-scrollBattlePick .FormatsSectionComponentStyle-card.FormatsSectionComponentStyle-unSelectedCard:hover > .-backgroundImage {
+	background-color: transparent;
+	background-image:
+		linear-gradient(360deg, var(--severitium-dark-transparent-background4) 0%, transparent 40%),
+		linear-gradient(180deg, var(--severitium-dark-transparent-background1) 0%, transparent 30%),
+		var(--sv-format-image);
+	background-blend-mode: normal, normal, normal;
+}
+
+.BattleCreateComponentStyle-scrollBattlePick .FormatsSectionComponentStyle-card.FormatsSectionComponentStyle-selectedCard > .-backgroundImage,
+.BattleCreateComponentStyle-scrollBattlePick .FormatsSectionComponentStyle-card.FormatsSectionComponentStyle-selectedCard:hover > .-backgroundImage {
+	-webkit-filter: none;
+			filter: none;
+}
+
+.BattleCreateComponentStyle-scrollBattlePick .FormatsSectionComponentStyle-card.FormatsSectionComponentStyle-unSelectedCard > .-backgroundImage {
+	-webkit-filter: brightness(.75);
+			filter: brightness(.75);
+}
+
+.BattleCreateComponentStyle-scrollBattlePick .FormatsSectionComponentStyle-card.FormatsSectionComponentStyle-unSelectedCard:hover > .-backgroundImage {
+	-webkit-filter: brightness(.95);
+			filter: brightness(.95);
+}
+
+/* Format card title */
+
+.BattleCreateComponentStyle-scrollBattlePick .FormatsSectionComponentStyle-card .FormatsSectionComponentStyle-modeName > h2 {
+	color: var(--severitium-white-text-color);
+	transition: color .2s ease;
+}
+
+.BattleCreateComponentStyle-scrollBattlePick .FormatsSectionComponentStyle-card.FormatsSectionComponentStyle-selectedCard .FormatsSectionComponentStyle-modeName > h2 {
+	color: var(--severitium-main-color);
+}
+
+/* Active battles count pill */
+
+.BattleCreateComponentStyle-scrollBattlePick .FormatsSectionComponentStyle-card .FormatsSectionComponentStyle-numberBattles {
+	background-color: var(--severitium-main-color);
+}
+
+.BattleCreateComponentStyle-scrollBattlePick .FormatsSectionComponentStyle-card .FormatsSectionComponentStyle-numberBattles > p {
+	color: var(--severitium-black-text-color);
+}
+
+/* Empty battles count pill */
+
+.BattleCreateComponentStyle-scrollBattlePick .FormatsSectionComponentStyle-card .FormatsSectionComponentStyle-numberBattles[data-empty='true'] {
+	background-color: var(--severitium-dark-gray-color);
+}
+
+.BattleCreateComponentStyle-scrollBattlePick .FormatsSectionComponentStyle-card .FormatsSectionComponentStyle-numberBattles[data-empty='true'] > p {
+	color: var(--severitium-light-gray-text-color);
+}
+
+/* Format description */
+
+.BattleCreateComponentStyle-scrollBattlePick .FormatsSectionComponentStyle-card .FormatsSectionComponentStyle-modeDescription > p {
+	color: var(--severitium-extra-light-gray-text-color);
+	transition: opacity .2s ease;
+}
+
+/* Format card footer bar ("CHOOSE" / "CHOSEN") */
+
+.BattleCreateComponentStyle-scrollBattlePick .FormatsSectionComponentStyle-card > div:last-child {
+	border-top: .1em solid var(--severitium-dark-gray-color);
+	background: none;
+	background-color: transparent;
+	transition: background-color .2s ease, border-color .2s ease;
+}
+
+.BattleCreateComponentStyle-scrollBattlePick .FormatsSectionComponentStyle-card.FormatsSectionComponentStyle-unSelectedCard:hover > div:last-child {
+	background-color: var(--severitium-light-transparent-background3);
+}
+
+.BattleCreateComponentStyle-scrollBattlePick .FormatsSectionComponentStyle-card > div:last-child > h2 {
+	color: var(--severitium-extra-light-gray-text-color);
+	transition: color .2s ease;
+}
+
+.BattleCreateComponentStyle-scrollBattlePick .FormatsSectionComponentStyle-card.FormatsSectionComponentStyle-unSelectedCard:hover > div:last-child > h2 {
+	color: var(--severitium-white-text-color);
+}
+
+/* Selected format card footer bar */
+
+.BattleCreateComponentStyle-scrollBattlePick .FormatsSectionComponentStyle-card.FormatsSectionComponentStyle-selectedCard > div:last-child {
+	border-top-color: color-mix(in srgb, var(--severitium-main-color) 40%, transparent);
+	background: linear-gradient(0deg, color-mix(in srgb, var(--severitium-main-color) 20%, transparent) 0%, transparent 100%);
+}
+
+.BattleCreateComponentStyle-scrollBattlePick .FormatsSectionComponentStyle-card.FormatsSectionComponentStyle-selectedCard > div:last-child > h2 {
+	color: var(--severitium-main-color);
+}
+
+/* GAME MODE CARDS */
+
+/* Base game mode card */
+
+.BattleCreateComponentStyle-scrollBattlePick .blockCard {
+	background-color: var(--severitium-dark-transparent-background2);
+	border-radius: var(--severitium-border-radius);
+	box-shadow: 0 0 0 .1em var(--severitium-dark-gray-color);
+	transition: background-color .2s ease, box-shadow .2s ease;
+}
+
+.BattleCreateComponentStyle-scrollBattlePick .blockCard:hover {
+	background-color: var(--severitium-dark-transparent-background1);
+	box-shadow: 0 0 0 .1em var(--severitium-gray-color);
+}
+
+/* Selected game mode card */
+
+.BattleCreateComponentStyle-scrollBattlePick .blockCard[data-selected='true'],
+.BattleCreateComponentStyle-scrollBattlePick .blockCard[data-selected='true']:hover {
+	background-color: color-mix(in srgb, var(--severitium-main-color) 10%, transparent);
+	box-shadow: 0 0 0 .1em var(--severitium-main-color);
+}
+
+/* Game mode full name */
+
+.BattleCreateComponentStyle-scrollBattlePick .blockCard > h2:first-of-type {
+	color: var(--severitium-extra-light-gray-text-color);
+	transition: color .2s ease;
+}
+
+.BattleCreateComponentStyle-scrollBattlePick .blockCard:hover > h2:first-of-type {
+	color: var(--severitium-white-text-color);
+}
+
+.BattleCreateComponentStyle-scrollBattlePick .blockCard[data-selected='true'] > h2:first-of-type,
+.BattleCreateComponentStyle-scrollBattlePick .blockCard[data-selected='true']:hover > h2:first-of-type {
+	color: var(--severitium-main-color);
+}
+
+/* Game mode short code */
+
+.BattleCreateComponentStyle-scrollBattlePick .blockCard > h2:nth-of-type(2) {
+	color: var(--severitium-light-gray-text-color);
+	transition: color .2s ease;
+}
+
+.BattleCreateComponentStyle-scrollBattlePick .blockCard[data-selected='true'] > h2:nth-of-type(2),
+.BattleCreateComponentStyle-scrollBattlePick .blockCard[data-selected='true']:hover > h2:nth-of-type(2) {
+	color: color-mix(in srgb, var(--severitium-main-color) 55%, transparent);
+}
+
+/* Game mode icon */
+
+.BattleCreateComponentStyle-scrollBattlePick .blockCard > div:last-child {
+	background-color: var(--severitium-extra-light-gray-color);
+	transition: background-color .2s ease;
+}
+
+.BattleCreateComponentStyle-scrollBattlePick .blockCard:hover > div:last-child {
+	background-color: var(--severitium-white-color);
+}
+
+.BattleCreateComponentStyle-scrollBattlePick .blockCard[data-selected='true'] > div:last-child,
+.BattleCreateComponentStyle-scrollBattlePick .blockCard[data-selected='true']:hover > div:last-child {
+	background-color: var(--severitium-main-color);
+}
+
+/* MAP CARDS */
+
+/* Base map card */
+
+.BattleCreateComponentStyle-scrollBattlePick .-backgroundImageCover:has(> .MapCardComponentStyle-message) {
+	border-radius: var(--severitium-border-radius);
+	box-shadow: 0 0 0 .1em var(--severitium-dark-gray-color);
+	transition: box-shadow .2s ease;
+}
+
+.BattleCreateComponentStyle-scrollBattlePick .-backgroundImageCover:has(> .MapCardComponentStyle-message):hover {
+	box-shadow: 0 0 0 .1em var(--severitium-gray-color);
+}
+
+/* Selected map card */
+
+.BattleCreateComponentStyle-scrollBattlePick .-backgroundImageCover:has(> .MapCardComponentStyle-selectedPanel),
+.BattleCreateComponentStyle-scrollBattlePick .-backgroundImageCover:has(> .MapCardComponentStyle-selectedPanel):hover {
+	box-shadow: 0 0 0 .1em var(--severitium-main-color);
+}
+
+/* Map title */
+
+.BattleCreateComponentStyle-scrollBattlePick .-backgroundImageCover > .MapCardComponentStyle-message > span {
+	color: var(--severitium-white-text-color);
+	transition: color .2s ease;
+}
+
+.BattleCreateComponentStyle-scrollBattlePick .-backgroundImageCover:has(> .MapCardComponentStyle-selectedPanel) > .MapCardComponentStyle-message > span {
+	color: var(--severitium-main-color);
+}
+
+/* Selected map original badge icon */
+
+.BattleCreateComponentStyle-scrollBattlePick .MapCardComponentStyle-selectedPanel > .MapCardComponentStyle-imgSelectCard {
+	display: none;
+}
+
+/* Selected map custom badge icon */
+
+.BattleCreateComponentStyle-scrollBattlePick .MapCardComponentStyle-selectedPanel::after {
+	content: '';
+	display: block;
+	width: 1.5em;
+	height: 1.5em;
+	margin-left: auto;
+	background-color: var(--severitium-main-color);
+	-webkit-mask-image: var(--severitium-general-action-mount-icon);
+			mask-image: var(--severitium-general-action-mount-icon);
+	-webkit-mask-size: contain;
+			mask-size: contain;
+	-webkit-mask-position: center;
+			mask-position: center;
+	-webkit-mask-repeat: no-repeat;
+			mask-repeat: no-repeat;
+	-webkit-filter: drop-shadow(0 0 .2em var(--severitium-black-color));
+			filter: drop-shadow(0 0 .2em var(--severitium-black-color));
+}
+
+/* RIGHT PANEL SHELL */
+
+.BattleCreateComponentStyle-mainContainer > .ProBattlesComponentStyle-rightPanel {
+	box-sizing: border-box;
+	background-color: var(--severitium-dark-transparent-background2);
+	border-left: .1em solid var(--severitium-gray-color);
+}
+
+.BattleCreateComponentStyle-mainContainer .BattleOptionsComponentStyle-rightBlock {
+	width: 100%;
+	height: 100%;
+	justify-content: space-between;
+}
+
+/* BATTLE PREVIEW CARD (UNIFIED WITH BATTLE LIST & BATTLE INFO) */
+
+.BattleOptionsComponentStyle-informationBlock .InformationComponentStyle-blockCard {
+	border-radius: var(--severitium-border-radius);
+	box-shadow: 0 0 0 .1em var(--severitium-dark-gray-color);
+	overflow: hidden;
+}
+
+/* Battle name on preview card */
+
+.BattleOptionsComponentStyle-informationBlock .InformationComponentStyle-nameNotOurBattle > span {
+	color: var(--severitium-white-text-color);
+}
+
+/* Divider under battle name */
+
+.BattleOptionsComponentStyle-informationBlock .BattleCardComponentStyle-line {
+	background-color: var(--severitium-light-transparent-background3);
+}
+
+/* Battle options row on preview card */
+
+.BattleOptionsComponentStyle-informationBlock .BattleCardComponentStyle-enableIconSettings {
+	margin-left: .75em;
+	gap: .4em;
+}
+
+.BattleOptionsComponentStyle-informationBlock .BattleCardComponentStyle-enableIconSettings .-maskImageContain {
+	margin-left: 0;
+	background-color: var(--severitium-extra-light-gray-color);
+	-webkit-filter: drop-shadow(0 0 .15em var(--severitium-black-color));
+			filter: drop-shadow(0 0 .15em var(--severitium-black-color));
+}
+
+/* Map name on preview card */
+
+.BattleOptionsComponentStyle-informationBlock .InformationComponentStyle-styleMapName > span:first-child {
+	color: var(--severitium-extra-light-gray-text-color);
+}
+
+/* Bottom info values container */
+
+.BattleOptionsComponentStyle-informationBlock .InformationComponentStyle-commonBlockForLimitBattle {
+	gap: .75em;
+}
+
+/* Bottom info values (time, players, score — clean borderless layout) */
+
+.BattleOptionsComponentStyle-informationBlock .BattleCardComponentStyle-battleInfoCreateBattle {
+	width: auto;
+	min-width: 0;
+	max-width: none;
+	margin: 0;
+	padding: 0;
+	background-color: transparent;
+	border: none;
+	border-radius: 0;
+}
+
+.BattleOptionsComponentStyle-informationBlock .BattleCardComponentStyle-battleInfoCreateBattle > span:first-child {
+	color: var(--severitium-light-gray-text-color);
+}
+
+/* BATTLE NAME & LIMIT INPUTS */
+
+/* Remove game's blurry input backdrop */
+
+.BattleOptionsComponentStyle-rightBlock .InputComponentStyle-blurBackground {
+	display: none;
+}
+
+/* Battle name & numeric limit inputs */
+
+.BattleOptionsComponentStyle-rightBlock .BattleCreateComponentStyle-formNameBattle input.InputComponentStyle-input,
+.BattleOptionsComponentStyle-rightBlock .BattleOptionsComponentStyle-parameters .BattleCreateInputStyle-settings input.InputComponentStyle-input {
+	box-sizing: border-box;
+	background: none;
+	background-color: var(--severitium-dark-transparent-background1);
+	border: .1em solid var(--severitium-dark-gray-color);
+	border-radius: var(--severitium-border-radius);
+	color: var(--severitium-white-text-color);
+	box-shadow: none;
+	transition: border-color .2s ease;
+}
+
+.BattleOptionsComponentStyle-rightBlock .BattleCreateComponentStyle-formNameBattle input.InputComponentStyle-input:hover,
+.BattleOptionsComponentStyle-rightBlock .BattleOptionsComponentStyle-parameters .BattleCreateInputStyle-settings input.InputComponentStyle-input:hover {
+	border-color: var(--severitium-gray-color);
+	box-shadow: none;
+}
+
+.BattleOptionsComponentStyle-rightBlock .BattleCreateComponentStyle-formNameBattle input.InputComponentStyle-input:focus,
+.BattleOptionsComponentStyle-rightBlock .BattleOptionsComponentStyle-parameters .BattleCreateInputStyle-settings input.InputComponentStyle-input:focus {
+	border-color: var(--severitium-white-color);
+	box-shadow: none;
+}
+
+/* Private lock icon inside the battle name input when Private option is enabled */
+
+.BattleOptionsComponentStyle-rightBlock .BattleCreateComponentStyle-formNameBattle button[type='submit'] {
+	display: none;
+}
+
+.BattleOptionsComponentStyle-rightBlock:has(.BattleOptionsSectionComponentStyle-checkBoxSettingsCreateBattle[data-option='private'] input:checked) .BattleCreateComponentStyle-formNameBattle input.InputComponentStyle-input {
+	padding-right: 2.5em;
+}
+
+.BattleOptionsComponentStyle-rightBlock:has(.BattleOptionsSectionComponentStyle-checkBoxSettingsCreateBattle[data-option='private'] input:checked) .BattleCreateComponentStyle-formNameBattle::after {
+	content: '';
+	position: absolute;
+	right: .85em;
+	top: 50%;
+	-webkit-transform: translateY(-50%);
+			transform: translateY(-50%);
+	width: 1.05em;
+	height: 1.05em;
+	pointer-events: none;
+	background-color: var(--severitium-main-color);
+	-webkit-mask-image: var(--severitium-game-items-lock-icon);
+			mask-image: var(--severitium-game-items-lock-icon);
+	-webkit-mask-size: contain;
+			mask-size: contain;
+	-webkit-mask-position: center;
+			mask-position: center;
+	-webkit-mask-repeat: no-repeat;
+			mask-repeat: no-repeat;
+}
+
+/* Parameter input icons (players, time, mode score) */
+
+.BattleOptionsComponentStyle-rightBlock .BattleOptionsComponentStyle-parameters .BattleCreateInputStyle-settings:nth-child(1) > div:first-child {
+	background-image: none;
+	background-color: var(--severitium-extra-light-gray-color);
+	-webkit-mask-image: var(--severitium-game-icons-user-icon);
+			mask-image: var(--severitium-game-icons-user-icon);
+	-webkit-mask-size: contain;
+			mask-size: contain;
+	-webkit-mask-position: center;
+			mask-position: center;
+	-webkit-mask-repeat: no-repeat;
+			mask-repeat: no-repeat;
+}
+
+.BattleOptionsComponentStyle-rightBlock .BattleOptionsComponentStyle-parameters .BattleCreateInputStyle-settings:nth-child(2) > div:first-child {
+	background-image: none;
+	background-color: var(--severitium-extra-light-gray-color);
+	-webkit-mask-image: var(--severitium-game-items-timer-icon);
+			mask-image: var(--severitium-game-items-timer-icon);
+	-webkit-mask-size: contain;
+			mask-size: contain;
+	-webkit-mask-position: center;
+			mask-position: center;
+	-webkit-mask-repeat: no-repeat;
+			mask-repeat: no-repeat;
+}
+
+.BattleOptionsComponentStyle-rightBlock .BattleOptionsComponentStyle-parameters .BattleCreateInputStyle-settings:nth-child(3) > div:first-child {
+	-webkit-filter: brightness(0) invert(.85);
+			filter: brightness(0) invert(.85);
+}
+
+/* RANK RANGE DROPDOWNS */
+
+.BattleOptionsComponentStyle-rightBlock .RankRangeSelectorStyle-rankRangeSelectorLabel {
+	color: var(--severitium-light-gray-text-color);
+}
+
+.BattleOptionsComponentStyle-rightBlock .RankRangeSelectorStyle-selectData .DropDownStyle-dropdownControl {
+	width: 100%;
+	height: 2.75em;
+	justify-content: space-between;
+	background-color: var(--severitium-dark-transparent-background1);
+	border: .1em solid var(--severitium-dark-gray-color);
+	border-radius: var(--severitium-border-radius);
+	transition: border-color .2s ease, background-color .2s ease;
+}
+
+.BattleOptionsComponentStyle-rightBlock .RankRangeSelectorStyle-selectData .DropDownStyle-dropdownControl:hover {
+	border-color: var(--severitium-gray-color);
+	background-color: var(--severitium-light-transparent-background3);
+}
+
+.BattleOptionsComponentStyle-rightBlock .RankRangeSelectorStyle-selectData .DropDownStyle-dropdownPlaceholder > span {
+	color: var(--severitium-white-text-color);
+}
+
+/* Rank dropdown popup list */
+
+.BattleOptionsComponentStyle-rightBlock .RankRangeSelectorStyle-selectData .DropDownStyle-dropdownMenu {
+	background-color: var(--severitium-dark-transparent-background4);
+	border: .1em solid var(--severitium-gray-color);
+	border-radius: var(--severitium-border-radius);
+	-webkit-backdrop-filter: blur(.5em);
+			backdrop-filter: blur(.5em);
+}
+
+.BattleOptionsComponentStyle-rightBlock .RankRangeSelectorStyle-selectData .DropDownStyle-innerContainerStyle {
+	background-color: transparent;
+	scrollbar-color: var(--severitium-dark-gray-color) transparent;
+}
+
+.BattleOptionsComponentStyle-rightBlock .RankRangeSelectorStyle-selectData .DropDownStyle-innerContainerStyle::-webkit-scrollbar-thumb {
+	background-color: var(--severitium-dark-gray-color);
+	border-radius: var(--severitium-border-radius);
+}
+
+.BattleOptionsComponentStyle-rightBlock .RankRangeSelectorStyle-selectData .DropDownStyle-innerContainerStyle::-webkit-scrollbar-thumb:hover {
+	background-color: var(--severitium-gray-color);
+}
+
+.BattleOptionsComponentStyle-rightBlock .RankRangeSelectorStyle-selectData .DropDownStyle-innerContainerStyle > div {
+	transition: background-color .2s ease;
+}
+
+.BattleOptionsComponentStyle-rightBlock .RankRangeSelectorStyle-selectData .DropDownStyle-innerContainerStyle > div:hover {
+	background-color: var(--severitium-light-transparent-background3);
+}
+
+.BattleOptionsComponentStyle-rightBlock .RankRangeSelectorStyle-selectData .DropDownStyle-innerContainerStyle > div span {
+	color: var(--severitium-white-text-color);
+}
+
+/* BATTLE OPTIONS LIST (COLLAPSED & EXPANDED) */
+
+/* Collapsed options box */
+
+.BattleOptionsComponentStyle-rightBlock .BattleOptionsComponentStyle-commonBlockCheckBoxCreateBattle {
+	box-sizing: border-box;
+	background-color: var(--severitium-dark-transparent-background1);
+	border: .1em solid var(--severitium-dark-gray-color);
+	border-radius: var(--severitium-border-radius);
+	overflow: hidden;
+	transition: border-color .2s ease;
+}
+
+.BattleOptionsComponentStyle-rightBlock .BattleOptionsComponentStyle-commonBlockCheckBoxCreateBattle:hover {
+	border-color: var(--severitium-gray-color);
+}
+
+/* Expanded options title ("CUSTOM OPTIONS:") */
+
+.BattleOptionsComponentStyle-rightBlock > div:first-child:has(.SettingsComponentStyle-scrollCreateBattle) > span {
+	color: var(--severitium-white-text-color);
+	letter-spacing: .05em;
+}
+
+/* Expanded options scroll container */
+
+.BattleOptionsComponentStyle-rightBlock > div:first-child > div > .SettingsComponentStyle-scrollCreateBattle {
+	box-sizing: border-box;
+	background-color: var(--severitium-dark-transparent-background1);
+	border: .1em solid var(--severitium-dark-gray-color);
+	border-radius: var(--severitium-border-radius);
+}
+
+/* Options list scrollbar (collapsed & expanded) */
+
+.BattleOptionsComponentStyle-rightBlock .SettingsComponentStyle-scrollCreateBattle {
+	scrollbar-color: var(--severitium-dark-gray-color) transparent;
+}
+
+.BattleOptionsComponentStyle-rightBlock .SettingsComponentStyle-scrollCreateBattle::-webkit-scrollbar-thumb {
+	background-color: var(--severitium-dark-gray-color);
+	border-radius: var(--severitium-border-radius);
+}
+
+.BattleOptionsComponentStyle-rightBlock .SettingsComponentStyle-scrollCreateBattle::-webkit-scrollbar-thumb:hover {
+	background-color: var(--severitium-gray-color);
+}
+
+/* Single option row */
+
+.BattleOptionsComponentStyle-rightBlock .BattleOptionsSectionComponentStyle-checkBoxSettingsCreateBattle {
+	width: 100%;
+}
+
+.BattleOptionsComponentStyle-rightBlock .BattleOptionsSectionComponentStyle-checkBoxSettingsCreateBattle > div {
+	box-sizing: border-box;
+	width: 100%;
+	border-bottom: .1em solid var(--severitium-dark-gray-color);
+	transition: background-color .2s ease;
+}
+
+.BattleOptionsComponentStyle-rightBlock .BattleOptionsSectionComponentStyle-checkBoxSettingsCreateBattle:last-child > div {
+	border-bottom: none;
+}
+
+.BattleOptionsComponentStyle-rightBlock .BattleOptionsSectionComponentStyle-checkBoxSettingsCreateBattle > div:hover {
+	background: none;
+	background-color: var(--severitium-light-transparent-background3);
+}
+
+/* Option icon (dimmed when off, bright when on) */
+
+.BattleOptionsComponentStyle-rightBlock .BattleOptionsSectionComponentStyle-checkBoxSettingsCreateBattle > div > div:first-child > .-maskImageContain {
+	background-color: var(--severitium-light-gray-color);
+	transition: background-color .2s ease;
+}
+
+.BattleOptionsComponentStyle-rightBlock .BattleOptionsSectionComponentStyle-checkBoxSettingsCreateBattle:has(input:checked) > div > div:first-child > .-maskImageContain {
+	background-color: var(--severitium-white-color);
+}
+
+/* Option label (dimmed when off, bright when on) */
+
+.BattleOptionsComponentStyle-rightBlock .BattleOptionsSectionComponentStyle-checkBoxSettingsCreateBattle > div > div:first-child > label {
+	color: var(--severitium-light-gray-text-color);
+	cursor: pointer;
+	transition: color .2s ease;
+}
+
+.BattleOptionsComponentStyle-rightBlock .BattleOptionsSectionComponentStyle-checkBoxSettingsCreateBattle:has(input:checked) > div > div:first-child > label {
+	color: var(--severitium-white-text-color);
+}
+
+/* Expanded options "CLOSE" button */
+
+.BattleOptionsComponentStyle-rightBlock > div:first-child:has(.SettingsComponentStyle-scrollCreateBattle) > div > div:last-child:has(> span) {
+	box-sizing: border-box;
+	background: none;
+	background-color: var(--severitium-gray-button-background);
+	border: .1em solid var(--severitium-gray-button-border-color);
+	border-radius: var(--severitium-border-radius);
+	box-shadow: none;
+	transition: border-color .2s ease;
+}
+
+.BattleOptionsComponentStyle-rightBlock > div:first-child:has(.SettingsComponentStyle-scrollCreateBattle) > div > div:last-child:has(> span):hover {
+	background: none;
+	background-color: var(--severitium-gray-button-background);
+	border-color: var(--severitium-gray-button-border-color-hover);
+	box-shadow: none;
+}
+
+.BattleOptionsComponentStyle-rightBlock > div:first-child:has(.SettingsComponentStyle-scrollCreateBattle) > div > div:last-child:has(> span) > span {
+	color: var(--severitium-gray-button-color);
+}
+
+/* RESET ALL & START BUTTON */
+
+/* Reset all row */
+
+.BattleOptionsComponentStyle-rightBlock > div:has(> a),
+.BattleOptionsComponentStyle-rightBlock > div:has(> a):hover {
+	width: 100%;
+	padding: 0 2em;
+	justify-content: flex-end;
+	box-sizing: border-box;
+	background: none;
+}
+
+.BattleOptionsComponentStyle-rightBlock > div:has(> a) > a {
+	width: auto;
+	margin: 0;
+	color: var(--severitium-light-gray-text-color);
+	transition: color .2s ease;
+}
+
+.BattleOptionsComponentStyle-rightBlock > div:has(> a) > a:hover {
+	color: var(--severitium-main-color);
+}
+
+/* Start button wrapper (full width & height matching BattleInfo join buttons) */
+
+.BattleOptionsComponentStyle-rightBlock > div:last-child:has(.JoinToBattleComponentStyle-buttonJoin) {
+	width: 100%;
+	height: 6em;
+	flex-shrink: 0;
+	box-sizing: border-box;
+}
+
+/* Start button tooltip wrapper when disabled with rank requirement text */
+
+.BattleOptionsComponentStyle-rightBlock > div:last-child:has(.JoinToBattleComponentStyle-buttonJoin) > div:not(.JoinToBattleComponentStyle-buttonJoin) {
+	width: 100%;
+	height: 100%;
+	box-sizing: border-box;
+}
+
+/* Start button base */
+
+.BattleOptionsComponentStyle-rightBlock .JoinToBattleComponentStyle-buttonJoin {
+	position: relative;
+	width: 100%;
+	height: 100%;
+	box-sizing: border-box;
+	outline: none;
+	box-shadow: none;
+	border-radius: 0;
+	transition: border-color .2s ease;
+}
+
+/* Start button enabled */
+
+.BattleOptionsComponentStyle-rightBlock .JoinToBattleComponentStyle-buttonJoin:not(.ButtonComponentStyle-disabled) {
+	background: none;
+	background-color: var(--severitium-green-button-background);
+	border: var(--severitium-green-button-border-color) solid .1em;
+}
+
+.BattleOptionsComponentStyle-rightBlock .JoinToBattleComponentStyle-buttonJoin:not(.ButtonComponentStyle-disabled):hover {
+	box-shadow: none;
+	background-color: var(--severitium-green-button-background);
+	border-color: var(--severitium-green-button-border-color-hover);
+}
+
+.BattleOptionsComponentStyle-rightBlock .JoinToBattleComponentStyle-buttonJoin:not(.ButtonComponentStyle-disabled) > span {
+	color: var(--severitium-green-button-color);
+}
+
+/* Start button disabled */
+
+.BattleOptionsComponentStyle-rightBlock .JoinToBattleComponentStyle-buttonJoin.ButtonComponentStyle-disabled,
+.BattleOptionsComponentStyle-rightBlock .JoinToBattleComponentStyle-buttonJoin.ButtonComponentStyle-disabled:hover {
+	background: none;
+	background-color: var(--severitium-gray-button-background);
+	border: transparent solid .1em;
+	box-shadow: none;
+}
+
+.BattleOptionsComponentStyle-rightBlock .JoinToBattleComponentStyle-buttonJoin.ButtonComponentStyle-disabled > span {
+	color: var(--severitium-gray-button-color);
+	opacity: .5;
+}
+
+.BattleOptionsComponentStyle-rightBlock .JoinToBattleComponentStyle-buttonJoin.ButtonComponentStyle-disabled > h3.-commonBlockForHotKey {
+	opacity: .4;
+}
+
+/* Start button hotkey ("SPACE") */
+
+.BattleOptionsComponentStyle-rightBlock .JoinToBattleComponentStyle-buttonJoin > h3.-commonBlockForHotKey {
+	background: transparent;
+	border: var(--severitium-gray-color) dashed .1em;
+	border-radius: var(--severitium-border-radius);
+	color: var(--severitium-dark-white-text-color);
+	box-shadow: none;
+}

@@ -248,6 +248,21 @@
 	background-color: var(--severitium-white-color);
 }
 
+/* Collapsed search button when a search query is active */
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-button + div:not(:has(.BattleModesComponentStyle-search))[data-state='active'] {
+	background-color: color-mix(in srgb, var(--severitium-main-color) 15%, transparent);
+}
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-button + div:not(:has(.BattleModesComponentStyle-search))[data-state='active']:hover {
+	background-color: color-mix(in srgb, var(--severitium-main-color) 25%, transparent);
+}
+
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-button + div:not(:has(.BattleModesComponentStyle-search))[data-state='active'] > .-maskImageContain,
+.ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-button + div:not(:has(.BattleModesComponentStyle-search))[data-state='active']:hover > .-maskImageContain {
+	background-color: var(--severitium-main-color);
+}
+
 /* Expanded search container */
 
 .ProBattlesComponentStyle-mainContainer .BattleModesComponentStyle-button + div:has(.BattleModesComponentStyle-search) {

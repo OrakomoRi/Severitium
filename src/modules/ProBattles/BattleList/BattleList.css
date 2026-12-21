@@ -41,7 +41,8 @@
 
 /* Battle created by the player */
 
-.ProBattlesComponentStyle-scrollBattlePick .modeLimitIcon[data-state='own'] {
+.ProBattlesComponentStyle-scrollBattlePick .modeLimitIcon[data-state='own'],
+.ProBattlesComponentStyle-table > tbody > tr.modeLimitIcon:has(img[src*='ourBattle'i]) {
 	--sv-battle-accent: var(--severitium-gold-text-color);
 	--sv-battle-name: var(--severitium-gold-text-color);
 }
@@ -49,7 +50,8 @@
 /* Selected battle */
 
 .ProBattlesComponentStyle-scrollBattlePick .modeLimitIcon[data-selected='true'],
-.ProBattlesComponentStyle-table > tbody > tr.modeLimitIcon[data-selected='true'] {
+.ProBattlesComponentStyle-table > tbody > tr.modeLimitIcon[data-selected='true'],
+.ProBattlesComponentStyle-table > tbody > tr.modeLimitIcon[data-selected='true']:has(img[src*='ourBattle'i]) {
 	--sv-battle-border: var(--severitium-main-color);
 	--sv-battle-name: var(--severitium-main-color);
 }
@@ -106,6 +108,48 @@
 .ProBattlesComponentStyle-scrollBattlePick .modeLimitIcon > div:not(.BattleCardComponentStyle-mapName) .BattleCardComponentStyle-containerTicker > span {
 	color: var(--sv-battle-name);
 	transition: color .2s ease;
+}
+
+/* Private battle lock icon on a tile */
+
+.ProBattlesComponentStyle-scrollBattlePick .modeLimitIcon > div:not(.BattleCardComponentStyle-mapName) > .-flexStartAlignStretch > .-backgroundImageContain:first-child {
+	background-image: none;
+	background-color: var(--sv-battle-name);
+	-webkit-mask-image: var(--severitium-game-items-lock-icon);
+			mask-image: var(--severitium-game-items-lock-icon);
+	-webkit-mask-size: contain;
+			mask-size: contain;
+	-webkit-mask-position: center;
+			mask-position: center;
+	-webkit-mask-repeat: no-repeat;
+			mask-repeat: no-repeat;
+	transition: background-color .2s ease;
+}
+
+/* Own battle indicator on a tile */
+
+.ProBattlesComponentStyle-scrollBattlePick .modeLimitIcon > div:not(.BattleCardComponentStyle-mapName) div:has(> img[src*='ourBattle'i]) > img[src*='ourBattle'i] {
+	display: none;
+}
+
+.ProBattlesComponentStyle-scrollBattlePick .modeLimitIcon > div:not(.BattleCardComponentStyle-mapName) div:has(> img[src*='ourBattle'i])::before {
+	content: '';
+	display: block;
+	flex-shrink: 0;
+	align-self: center;
+	width: .55em;
+	height: .55em;
+	margin-right: .35em;
+	background-color: var(--sv-battle-name);
+	-webkit-mask-image: var(--severitium-general-decorative-filled-circle-icon);
+			mask-image: var(--severitium-general-decorative-filled-circle-icon);
+	-webkit-mask-size: contain;
+			mask-size: contain;
+	-webkit-mask-position: center;
+			mask-position: center;
+	-webkit-mask-repeat: no-repeat;
+			mask-repeat: no-repeat;
+	transition: background-color .2s ease;
 }
 
 /* Divider under the battle name */
@@ -332,6 +376,45 @@
 .ProBattlesComponentStyle-table > tbody > tr.modeLimitIcon > .ProBattlesComponentStyle-cellName > div:first-child span {
 	color: var(--sv-battle-name);
 	transition: color .2s ease;
+}
+
+/* Private battle lock icon in a row */
+
+.ProBattlesComponentStyle-table > tbody > tr.modeLimitIcon > .ProBattlesComponentStyle-cellName .BattleCreateComponentStyle-imagePrivate {
+	background-color: var(--sv-battle-name);
+	-webkit-mask-image: var(--severitium-game-items-lock-icon);
+			mask-image: var(--severitium-game-items-lock-icon);
+	transition: background-color .2s ease;
+}
+
+/* Own battle indicator in a row */
+
+.ProBattlesComponentStyle-table > tbody > tr.modeLimitIcon > .ProBattlesComponentStyle-cellName > div:first-child > img[src*='ourBattle'i] {
+	display: none;
+}
+
+.ProBattlesComponentStyle-table > tbody > tr.modeLimitIcon > .ProBattlesComponentStyle-cellName > div:first-child > img[src*='ourBattle'i] + div {
+	display: inline-flex;
+	align-items: center;
+	gap: .4em;
+}
+
+.ProBattlesComponentStyle-table > tbody > tr.modeLimitIcon > .ProBattlesComponentStyle-cellName > div:first-child > img[src*='ourBattle'i] + div::before {
+	content: '';
+	display: block;
+	flex-shrink: 0;
+	width: .55em;
+	height: .55em;
+	background-color: var(--sv-battle-name);
+	-webkit-mask-image: var(--severitium-general-decorative-filled-circle-icon);
+			mask-image: var(--severitium-general-decorative-filled-circle-icon);
+	-webkit-mask-size: contain;
+			mask-size: contain;
+	-webkit-mask-position: center;
+			mask-position: center;
+	-webkit-mask-repeat: no-repeat;
+			mask-repeat: no-repeat;
+	transition: background-color .2s ease;
 }
 
 /* Original crystal icon of the fund */
