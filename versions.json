@@ -4589,6 +4589,12 @@
       "date": "2026-12-18",
       "comment": "1.10.0+build38 style: update currency icon selectors in modal",
       "hash": "1cbed98b4096c0f841d347ae2d2a3911fd7fb707"
+    },
+    {
+      "version": "1.10.0+build39",
+      "date": "2026-12-21",
+      "comment": "1.10.0+build39 refactor: split modal styles into dedicated modules",
+      "hash": "41affd22700ebec672f0f6f3b78f975b36811c45"
     }
   ]
 }
