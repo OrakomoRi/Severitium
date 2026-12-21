@@ -4583,6 +4583,12 @@
       "date": "2026-12-18",
       "comment": "1.10.0+build37 feat: enhance clan invitation modal styles",
       "hash": "ac4e7f795dc8d6950db6ff08626d19c1f469f0fa"
+    },
+    {
+      "version": "1.10.0+build38",
+      "date": "2026-12-18",
+      "comment": "1.10.0+build38 style: update currency icon selectors in modal",
+      "hash": "1cbed98b4096c0f841d347ae2d2a3911fd7fb707"
     }
   ]
 }
