@@ -4595,6 +4595,12 @@
       "date": "2026-12-21",
       "comment": "1.10.0+build39 refactor: split modal styles into dedicated modules",
       "hash": "41affd22700ebec672f0f6f3b78f975b36811c45"
+    },
+    {
+      "version": "1.10.0+build40",
+      "date": "2026-12-22",
+      "comment": "1.10.0+build40 feat: style PRO battle creation screen and refactor checkboxes",
+      "hash": "f43738948f086d7ccc34e6578abbc2777e3cd93a"
     }
   ]
 }
