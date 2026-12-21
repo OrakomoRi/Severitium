@@ -1,7 +1,7 @@
 (function () {
 	'use strict';
 
-	const CLIENT_VERSION = '1.10.0+build40';
+	const CLIENT_VERSION = '1.10.0+build41';
 
 	const isLogging = false;
 

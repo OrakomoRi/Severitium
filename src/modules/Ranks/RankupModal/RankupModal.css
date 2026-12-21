@@ -2,6 +2,7 @@
 
 .ModalStyle-shaded > div.RankupComponentStyle-wrapper {
 	position: relative;
+	isolation: isolate;
 	width: 100%;
 	height: -webkit-fit-content;
 	height: -moz-fit-content;
@@ -15,8 +16,10 @@
 	padding: 1.5em 0;
 	margin: 0;
 	border-radius: 0;
-	border-left: none;
-	border-right: none;
+	outline: none;
+	border: none;
+	border-top: var(--severitium-gray-color) solid .1em;
+	border-bottom: var(--severitium-gray-color) solid .1em;
 	overflow: hidden;
 }
 
@@ -39,10 +42,11 @@
 	        mask-repeat: no-repeat;
 	-webkit-mask-size: contain;
 	        mask-size: contain;
-	-webkit-mask-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="-500 -500 1000 1000" xmlns:xlink="http://www.w3.org/1999/xlink"><defs><radialGradient id="a" cx="0" cy="0" r="500" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="currentColor"/><stop offset=".5" stop-color="currentColor" stop-opacity=".4"/><stop offset=".8" stop-color="currentColor" stop-opacity="0"/></radialGradient></defs><g fill="url(%23a)"><path id="b" d="M-100-500 0 0l100-500z"/><use href="%23b"/><use href="%23b" transform="rotate(45)"/><use href="%23b" transform="rotate(90)"/><use href="%23b" transform="rotate(135)"/><use href="%23b" transform="rotate(180)"/><use href="%23b" transform="rotate(225)"/><use href="%23b" transform="rotate(270)"/><use href="%23b" transform="rotate(315)"/></g></svg>');
-	        mask-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="-500 -500 1000 1000" xmlns:xlink="http://www.w3.org/1999/xlink"><defs><radialGradient id="a" cx="0" cy="0" r="500" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="currentColor"/><stop offset=".5" stop-color="currentColor" stop-opacity=".4"/><stop offset=".8" stop-color="currentColor" stop-opacity="0"/></radialGradient></defs><g fill="url(%23a)"><path id="b" d="M-100-500 0 0l100-500z"/><use href="%23b"/><use href="%23b" transform="rotate(45)"/><use href="%23b" transform="rotate(90)"/><use href="%23b" transform="rotate(135)"/><use href="%23b" transform="rotate(180)"/><use href="%23b" transform="rotate(225)"/><use href="%23b" transform="rotate(270)"/><use href="%23b" transform="rotate(315)"/></g></svg>');
+	-webkit-mask-image: var(--severitium-general-decorative-sunburst-icon);
+	        mask-image: var(--severitium-general-decorative-sunburst-icon);
 	z-index: -1;
-	opacity: .25;
+	opacity: .4;
+	pointer-events: none;
 	-webkit-animation: rotateRankup 10s linear infinite;
 	        animation: rotateRankup 10s linear infinite;
 }
@@ -107,6 +111,7 @@
 	font-size: 1.125em;
 	color: var(--severitium-white-text-color);
 	text-transform: uppercase;
+	letter-spacing: .05em;
 	padding: 0;
 	margin: 0;
 }
@@ -126,7 +131,7 @@
 
 /* Rankup modal button container */
 
-.RankupComponentStyle-wrapper .RankupRewardComponentStyle-rankWrapper .RankupRewardComponentStyle-buttonNext {
+.RankupComponentStyle-wrapper .RankupRewardComponentStyle-rankWrapper .RankupRewardComponentStyle-buttonNext:not(.SquarePriceButtonComponentStyle-commonBlockButton) {
 	background: none;
 	box-shadow: none;
 	border: none;
@@ -137,26 +142,37 @@
 
 /* Rankup modal button */
 
-.RankupComponentStyle-wrapper .RankupRewardComponentStyle-rankWrapper .RankupRewardComponentStyle-buttonNext > div.RankupRewardComponentStyle-buttonNext {
+.RankupComponentStyle-wrapper .RankupRewardComponentStyle-rankWrapper .SquarePriceButtonComponentStyle-commonBlockButton {
 	background: none;
 	outline: none;
 	box-shadow: none;
 	border-radius: var(--severitium-border-radius);
 	background-color: var(--severitium-green-button-background);
 	border: var(--severitium-green-button-border-color) solid .1em;
-	transition: border .2s ease;
+	transition: background-color .2s ease, border-color .2s ease;
 }
 
 /* Button on hover */
 
-.RankupComponentStyle-wrapper .RankupRewardComponentStyle-rankWrapper .RankupRewardComponentStyle-buttonNext > div.RankupRewardComponentStyle-buttonNext:hover {
+.RankupComponentStyle-wrapper .RankupRewardComponentStyle-rankWrapper .SquarePriceButtonComponentStyle-commonBlockButton:hover {
 	background-color: var(--severitium-green-button-background);
-	border: var(--severitium-green-button-border-color-hover) solid .1em;
+	border-color: var(--severitium-green-button-border-color-hover);
+	box-shadow: none;
+}
+
+/* Button on active */
+
+.RankupComponentStyle-wrapper .RankupRewardComponentStyle-rankWrapper .SquarePriceButtonComponentStyle-commonBlockButton:active {
+	background-color: var(--severitium-green-button-background-hover);
+	border-color: var(--severitium-green-button-border-color-hover);
+	box-shadow: none;
 }
 
 /* Button text */
 
-.RankupComponentStyle-wrapper .RankupRewardComponentStyle-rankWrapper .RankupRewardComponentStyle-buttonNext > div.RankupRewardComponentStyle-buttonNext h2 {
+.RankupComponentStyle-wrapper .RankupRewardComponentStyle-rankWrapper .SquarePriceButtonComponentStyle-commonBlockButton h2,
+.RankupComponentStyle-wrapper .RankupRewardComponentStyle-rankWrapper .SquarePriceButtonComponentStyle-commonBlockButton:hover h2,
+.RankupComponentStyle-wrapper .RankupRewardComponentStyle-rankWrapper .SquarePriceButtonComponentStyle-commonBlockButton:active h2 {
 	color: var(--severitium-green-button-color);
 	text-transform: uppercase;
 	font-size: 1em;
