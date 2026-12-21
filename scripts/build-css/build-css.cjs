@@ -26,6 +26,8 @@ const OUTPUT_DIR = process.env.OUTPUT_DIR || path.join(ROOT, 'dist');
 
 const BASE_DIRS = ['src/libs', 'src/core', 'src/utils'];
 const MODULES_DIR = 'src/modules';
+const MODULE_FIRST_DIRS = ['General'];
+const MODULE_LAST_DIRS = ['_easter-eggs'];
 const EXCLUDE_SUBDIR = '_variables';
 
 function collectCSS(dirPath, excludeDir) {
@@ -48,6 +50,26 @@ function collectCSS(dirPath, excludeDir) {
 	return files;
 }
 
+function getModuleSortBucket(relPath) {
+	const topDir = relPath.split('/')[0];
+	if (MODULE_FIRST_DIRS.includes(topDir)) return 0;
+	if (MODULE_LAST_DIRS.includes(topDir)) return 2;
+	return 1;
+}
+
+function sortModuleCSS(paths) {
+	const modulesRoot = path.join(ROOT, MODULES_DIR);
+	return paths.sort((a, b) => {
+		const relA = path.relative(modulesRoot, a).replace(/\\/g, '/');
+		const relB = path.relative(modulesRoot, b).replace(/\\/g, '/');
+		const bucketDiff = getModuleSortBucket(relA) - getModuleSortBucket(relB);
+		if (bucketDiff !== 0) return bucketDiff;
+		if (relA < relB) return -1;
+		if (relA > relB) return 1;
+		return 0;
+	});
+}
+
 async function main() {
 	console.log('Building CSS...');
 
@@ -57,8 +79,9 @@ async function main() {
 		.flatMap(dir => collectCSS(path.join(ROOT, dir)))
 		.sort();
 
-	const modulePaths = collectCSS(path.join(ROOT, MODULES_DIR), EXCLUDE_SUBDIR)
-		.sort();
+	const modulePaths = sortModuleCSS(
+		collectCSS(path.join(ROOT, MODULES_DIR), EXCLUDE_SUBDIR)
+	);
 
 	const combined = [...basePaths, ...modulePaths]
 		.map(f => fs.readFileSync(f, 'utf8'))

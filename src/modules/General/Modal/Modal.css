@@ -37,9 +37,7 @@
 
 /* Modal overlay */
 
-.ModalStyle-rootHover:not(:has(.-spinner)),
-.ModalStyle-root,
-.ModalStyle-shaded {
+.ModalStyle-shaded:not(:has(.-spinner)) {
 	position: absolute;
 	top: 0;
 	left: 0;
@@ -53,16 +51,11 @@
 	justify-content: center;
 }
 
-/* Inner element (modal window) */
+/* Base modal card skin (low specificity, no forced layout) */
 
-.ModalStyle-rootHover > div:not([class*='battlepick'i]):not(.ClanCreateComponentStyle-blockCreatureClan):not(:has(.-spinner)):not(:has(> .ReCaptchaComponentStyle-captchaBlock)),
-.ModalStyle-shaded > div:not([class*='battlepick'i]):not(.ClanCreateComponentStyle-blockCreatureClan):not(:has(.-spinner)):not(:has(> .ReCaptchaComponentStyle-captchaBlock)),
+.ModalStyle-shaded > div:where(:not([class*='battlepick'i], .ClanCreateComponentStyle-blockCreatureClan, .DialogPremiumAccountStyle-mainScreen, :has(.-spinner), :has(> .ReCaptchaComponentStyle-captchaBlock))),
 .DialogContainerComponentStyle-container {
 	position: relative;
-	display: flex;
-	align-items: stretch;
-	justify-content: flex-start;
-	gap: .5em;
 	background: var(--severitium-dark-transparent-background1);
 	-webkit-backdrop-filter: blur(.5em);
 			backdrop-filter: blur(.5em);
@@ -71,9 +64,18 @@
 	border-radius: var(--severitium-border-radius);
 }
 
+/* Standard dialog layout (only for card dialogs, not custom overlays) */
+
+.DialogContainerComponentStyle-container,
+.ModalStyle-shaded > div:where(:has(> .-contentContainer, > .-buttonsContainer)) {
+	display: flex;
+	align-items: stretch;
+	justify-content: flex-start;
+	gap: .5em;
+}
+
 /* Modal inner element for reCAPTCHA */
 
-.ModalStyle-rootHover > div:has(> .ReCaptchaComponentStyle-captchaBlock),
 .ModalStyle-shaded > div:has(> .ReCaptchaComponentStyle-captchaBlock) {
 	height: -webkit-fit-content;
 	height: -moz-fit-content;
@@ -97,8 +99,7 @@
 
 /* Header of the modal window */
 
-.ModalStyle-rootHover > div:not([class*='battlepick'i]) h1,
-.ModalStyle-shaded > div:not([class*='battlepick'i]) h1,
+.ModalStyle-shaded > div:where(:not([class*='battlepick'i])) h1,
 .DialogContainerComponentStyle-header > h1,
 .HeadlineComponentStyle-popupHeadlineContent span {
 	color: var(--severitium-white-text-color);
@@ -106,7 +107,6 @@
 
 /* Content container of the modal window */
 
-.ModalStyle-rootHover .-contentContainer,
 .ModalStyle-shaded .-contentContainer,
 .DialogContainerComponentStyle-contentContainer {
 	position: relative;
@@ -125,59 +125,26 @@
 /* Text of the modal window */
 
 .DialogContainerComponentStyle-contentContainer span[style*='color'i],
-.ModalStyle-shaded .-contentContainer span[style*='color'i],
-.ModalStyle-rootHover > div > div:has(> [class*='head'i]) + div > div > div[style*='color'i] {
+.ModalStyle-shaded .-contentContainer span[style*='color'i] {
 	color: var(--severitium-light-gray-text-color) !important;
 }
 
 /* Text of the modal window not forced */
 
 .DialogContainerComponentStyle-contentContainer span,
-.ModalStyle-shaded .-contentContainer span,
-.ModalStyle-rootHover > div > div:has(> [class*='head'i]) + div > div > div span {
+.ModalStyle-shaded .-contentContainer span {
 	color: var(--severitium-light-gray-text-color);
 }
 
-/* Modal disabled button */
+/* Highlighted text in rename modal */
 
-.ModalStyle-rootHover:not(:root):not(:root) > div div.ButtonComponentStyle-disabled:not(:root):not(:root):not(:root),
-.ModalStyle-shaded:not(:root):not(:root) > div div.ButtonComponentStyle-disabled:not(:root):not(:root):not(:root) {
-	pointer-events: none;
-	background-color: var(--severitium-light-transparent-background3);
-	border-radius: var(--severitium-border-radius);
-	border: transparent solid .1em;
-	outline: none;
-	box-shadow: none;
-}
-
-/* Button text */
-
-.ModalStyle-rootHover:not(:root):not(:root) > div div.ButtonComponentStyle-disabled:not(:root):not(:root):not(:root) > span,
-.ModalStyle-shaded:not(:root):not(:root) > div div.ButtonComponentStyle-disabled:not(:root):not(:root):not(:root) > span {
-	color: var(--severitium-white-text-color);
-	text-shadow: none;
-	opacity: .25;
-}
-
-/*
-	Highlighted text in modal for:
-	* Settings modal
-	* Friends modal
-	* Rename modal
-*/
-
-/* .ModalStyle-rootHover > div:not([class*='battlepick'i]) .DialogContainerComponentStyle-contentContainer span[class]:not([class*='common'i]), */
-.ModalStyle-rootHover > div:not([class*='battlepick'i]) .FriendListComponentStyle-commonBlockText span[class]:not([class*='common'i]),
-.ModalStyle-rootHover > div:not([class*='battlepick'i]) .PaidRenameDialogComponentStyle-messageBlock > span[class]:not([class*='common'i]),
-/* .ModalStyle-shaded > div:not([class*='battlepick'i]) .DialogContainerComponentStyle-contentContainer span[class]:not([class*='common'i]), */
-.ModalStyle-shaded > div:not([class*='battlepick'i]) .FriendListComponentStyle-commonBlockText span[class]:not([class*='common'i]),
-.ModalStyle-shaded > div:not([class*='battlepick'i]) .PaidRenameDialogComponentStyle-messageBlock > span[class]:not([class*='common'i]) {
+.ModalStyle-shaded > div:where(:not([class*='battlepick'i])) .PaidRenameDialogComponentStyle-messageBlock > span[class]:not([class*='common'i]) {
 	color: var(--severitium-main-color);
 }
 
 /* Currency icons inside modal */
 
-:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) :is(img[src*='/ruby.'i], img[src*='/rubyBlack.'i], img[src*='/crystal.'i], img[src*='/crystalSmall'i], img[src*='/coin.'i], img[src*='/coinBlack.'i], img[src*='/tancoin.'i]) {
+.ModalStyle-shaded > div:where(:not([class*='battlepick'i])) :is(img[src*='/ruby.'i], img[src*='/rubyBlack.'i], img[src*='/crystal.'i], img[src*='/crystalSmall'i], img[src*='/coin.'i], img[src*='/coinBlack.'i], img[src*='/tancoin.'i]):where(:not(.DialogPremiumAccountStyle-premiumImage)) {
 	object-fit: none;
 	object-position: 9999px 9999px;
 	-webkit-mask-position: center center;
@@ -190,7 +157,7 @@
 
 /* Inline currency icon wrapper inside modal text and buttons */
 
-:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) div:has(> :only-child):has(> :is(img[src*='/ruby.'i], img[src*='/rubyBlack.'i], img[src*='/crystal.'i], img[src*='/crystalSmall'i], img[src*='/coin.'i], img[src*='/coinBlack.'i], img[src*='/tancoin.'i])):has(+ span) {
+.ModalStyle-shaded > div:where(:not([class*='battlepick'i])) div:has(> :only-child):has(> :is(img[src*='/ruby.'i], img[src*='/rubyBlack.'i], img[src*='/crystal.'i], img[src*='/crystalSmall'i], img[src*='/coin.'i], img[src*='/coinBlack.'i], img[src*='/tancoin.'i])):has(+ span) {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -203,7 +170,7 @@
 
 /* Inline currency icon inside wrapper */
 
-:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) div:has(> :only-child):has(> :is(img[src*='/ruby.'i], img[src*='/rubyBlack.'i], img[src*='/crystal.'i], img[src*='/crystalSmall'i], img[src*='/coin.'i], img[src*='/coinBlack.'i], img[src*='/tancoin.'i])):has(+ span) > img {
+.ModalStyle-shaded > div:where(:not([class*='battlepick'i])) div:has(> :only-child):has(> :is(img[src*='/ruby.'i], img[src*='/rubyBlack.'i], img[src*='/crystal.'i], img[src*='/crystalSmall'i], img[src*='/coin.'i], img[src*='/coinBlack.'i], img[src*='/tancoin.'i])):has(+ span) > img {
 	width: 1em;
 	height: 1em;
 	margin: 0;
@@ -211,7 +178,7 @@
 
 /* Inline currency amount next to wrapper */
 
-:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) div:has(> :only-child):has(> :is(img[src*='/ruby.'i], img[src*='/rubyBlack.'i], img[src*='/crystal.'i], img[src*='/crystalSmall'i], img[src*='/coin.'i], img[src*='/coinBlack.'i], img[src*='/tancoin.'i])) + span {
+.ModalStyle-shaded > div:where(:not([class*='battlepick'i])) div:has(> :only-child):has(> :is(img[src*='/ruby.'i], img[src*='/rubyBlack.'i], img[src*='/crystal.'i], img[src*='/crystalSmall'i], img[src*='/coin.'i], img[src*='/coinBlack.'i], img[src*='/tancoin.'i])) + span {
 	font-size: 1em;
 	margin: 0;
 	padding: 0;
@@ -220,7 +187,7 @@
 
 /* Inline crystal icon size inside garage buy and upgrade modals */
 
-:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) img.DialogBuyGarageItemComponentStyle-marginLeftCrystal {
+.ModalStyle-shaded > div:where(:not([class*='battlepick'i])) img.DialogBuyGarageItemComponentStyle-marginLeftCrystal {
 	width: 1em;
 	height: 1em;
 	vertical-align: -.2em;
@@ -228,7 +195,7 @@
 
 /* Ruby icon inside modal */
 
-:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) :is(img[src*='/ruby.'i], img[src*='/rubyBlack.'i]) {
+.ModalStyle-shaded > div:where(:not([class*='battlepick'i])) :is(img[src*='/ruby.'i], img[src*='/rubyBlack.'i]):where(:not(.DialogPremiumAccountStyle-premiumImage)) {
 	background-color: var(--severitium-ruby-color);
 	-webkit-mask-image: var(--severitium-game-currency-ruby-icon);
 			mask-image: var(--severitium-game-currency-ruby-icon);
@@ -236,7 +203,7 @@
 
 /* Tancoin icon inside modal */
 
-:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) :is(img[src*='/coin.'i], img[src*='/coinBlack.'i], img[src*='/tancoin.'i]) {
+.ModalStyle-shaded > div:where(:not([class*='battlepick'i])) :is(img[src*='/coin.'i], img[src*='/coinBlack.'i], img[src*='/tancoin.'i]):where(:not(.DialogPremiumAccountStyle-premiumImage)) {
 	background-color: var(--severitium-tancoin-color);
 	-webkit-mask-image: var(--severitium-game-currency-tancoin-icon);
 			mask-image: var(--severitium-game-currency-tancoin-icon);
@@ -244,7 +211,7 @@
 
 /* Crystal icon inside modal */
 
-:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) :is(img[src*='/crystal.'i], img[src*='/crystalSmall'i]) {
+.ModalStyle-shaded > div:where(:not([class*='battlepick'i])) :is(img[src*='/crystal.'i], img[src*='/crystalSmall'i]):where(:not(.DialogPremiumAccountStyle-premiumImage)) {
 	background-color: var(--severitium-crystal-color);
 	-webkit-mask-image: var(--severitium-game-currency-crystal-icon);
 			mask-image: var(--severitium-game-currency-crystal-icon);
@@ -252,40 +219,28 @@
 
 /* Highlighted text for rubies */
 
-:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) :is(img[src*='/ruby.'i], img[src*='/rubyBlack.'i]) + span,
-:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) div:has(> :is(img[src*='/ruby.'i], img[src*='/rubyBlack.'i])) + span {
+.ModalStyle-shaded > div:where(:not([class*='battlepick'i])) :is(img[src*='/ruby.'i], img[src*='/rubyBlack.'i]) + span,
+.ModalStyle-shaded > div:where(:not([class*='battlepick'i])) div:has(> :is(img[src*='/ruby.'i], img[src*='/rubyBlack.'i])) + span {
 	color: var(--severitium-ruby-color);
 }
 
 /* Highlighted text for tancoins */
 
-:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) :is(img[src*='/coin.'i], img[src*='/coinBlack.'i], img[src*='/tancoin.'i]) + span,
-:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) div:has(> :is(img[src*='/coin.'i], img[src*='/coinBlack.'i], img[src*='/tancoin.'i])) + span {
+.ModalStyle-shaded > div:where(:not([class*='battlepick'i])) :is(img[src*='/coin.'i], img[src*='/coinBlack.'i], img[src*='/tancoin.'i]) + span,
+.ModalStyle-shaded > div:where(:not([class*='battlepick'i])) div:has(> :is(img[src*='/coin.'i], img[src*='/coinBlack.'i], img[src*='/tancoin.'i])) + span {
 	color: var(--severitium-tancoin-color);
 }
 
 /* Highlighted text for crystals */
 
-:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) :is(img[src*='/crystal.'i], img[src*='/crystalSmall'i]) + span,
-:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) div:has(> :is(img[src*='/crystal.'i], img[src*='/crystalSmall'i])) + span {
+.ModalStyle-shaded > div:where(:not([class*='battlepick'i])) :is(img[src*='/crystal.'i], img[src*='/crystalSmall'i]) + span,
+.ModalStyle-shaded > div:where(:not([class*='battlepick'i])) div:has(> :is(img[src*='/crystal.'i], img[src*='/crystalSmall'i])) + span {
 	color: var(--severitium-crystal-color);
 }
 
-/* 
-	Higlighted text in modal for:
-	* Successful purcase modal
-*/
-
-.ModalStyle-rootHover > div:not([class*='battlepick'i]) .SuccessfulPurchaseComponentStyle-reward span[class]:not([class*='common'i]),
-.ModalStyle-shaded > div:not([class*='battlepick'i]) .SuccessfulPurchaseComponentStyle-reward span[class]:not([class*='common'i]) {
-	color: var(--severitium-white-text-color);
-}
-
 /* Buttons block */
-/* Note: first selector may be deprecated! */
 
-.ModalStyle-rootHover > div:not([class*='battlepick'i]) > div:nth-child(3),
-.ModalStyle-shaded > div:not([class*='battlepick'i]) > div:nth-child(3),
+.ModalStyle-shaded > div:where(:not([class*='battlepick'i])) > div:nth-child(3):where(:has(h3[class*='hotkey'i], .DialogContainerComponentStyle-keyButton, .DialogContainerComponentStyle-enterButton)),
 .ModalStyle-shaded > .DialogContainerComponentStyle-container .DialogContainerComponentStyle-footerContainer {
 	width: 100%;
 	display: flex;
@@ -296,10 +251,7 @@
 
 /* Cancel button of the modal window */
 
-.ModalStyle-rootHover > div:not([class*='battlepick'i]) .DialogContainerComponentStyle-keyButton,
-.ModalStyle-shaded > div:not([class*='battlepick'i]) .-buttonsContainer > div:nth-child(1):has(h3[class*='hotkey'i]),
-.ModalStyle-shaded > div:not([class*='battlepick'i]) .-buttonsContainer0 > div:nth-child(1):has(h3[class*='hotkey'i]),
-.ModalStyle-shaded > .DialogContainerComponentStyle-container .DialogContainerComponentStyle-footerContainer > div:first-of-type:has(h3[class*='hotkey'i]),
+.ModalStyle-shaded > div:where(:not([class*='battlepick'i])) :where(.-buttonsContainer > div:nth-child(1), .DialogContainerComponentStyle-footerContainer > div:first-of-type):has(h3[class*='hotkey'i]),
 .ModalStyle-shaded > div div.DialogContainerComponentStyle-keyButton {
 	margin: 0;
 	outline: none;
@@ -312,34 +264,23 @@
 
 /* Cancel button on hover */
 
-.ModalStyle-rootHover > div:not([class*='battlepick'i]) .DialogContainerComponentStyle-keyButton:hover,
-.ModalStyle-shaded > div:not([class*='battlepick'i]) .-buttonsContainer > div:nth-child(1):has(h3[class*='hotkey'i]):hover,
-.ModalStyle-shaded > div:not([class*='battlepick'i]) .-buttonsContainer0 > div:nth-child(1):has(h3[class*='hotkey'i]):hover,
-.ModalStyle-shaded > .DialogContainerComponentStyle-container .DialogContainerComponentStyle-footerContainer > div:first-of-type:has(h3[class*='hotkey'i]):hover,
+.ModalStyle-shaded > div:where(:not([class*='battlepick'i])) :where(.-buttonsContainer > div:nth-child(1), .DialogContainerComponentStyle-footerContainer > div:first-of-type):has(h3[class*='hotkey'i]):hover,
 .ModalStyle-shaded > div div.DialogContainerComponentStyle-keyButton:hover {
 	border: var(--severitium-gray-button-border-color-hover) solid .1em;
 }
 
 /* Cancel button text */
 
-.ModalStyle-rootHover > div:not([class*='battlepick'i]) .DialogContainerComponentStyle-keyButton span,
-.ModalStyle-shaded > div:not([class*='battlepick'i]) .-buttonsContainer > div:nth-child(1):has(h3[class*='hotkey'i]) span,
-.ModalStyle-shaded > div:not([class*='battlepick'i]) .-buttonsContainer0 > div:nth-child(1):has(h3[class*='hotkey'i]) span,
-.ModalStyle-shaded > .DialogContainerComponentStyle-container .DialogContainerComponentStyle-footerContainer > div:first-of-type:has(h3[class*='hotkey'i]) span,
+.ModalStyle-shaded > div:where(:not([class*='battlepick'i])) :where(.-buttonsContainer > div:nth-child(1), .DialogContainerComponentStyle-footerContainer > div:first-of-type):has(h3[class*='hotkey'i]) span,
 .ModalStyle-shaded > div div.DialogContainerComponentStyle-keyButton span {
 	color: var(--severitium-gray-button-color);
 }
 
 /* Apply button of the modal window */
 
-.ModalStyle-rootHover > div:not([class*='battlepick'i]) .DialogContainerComponentStyle-enterButton,
-.ModalStyle-rootHover > div:not([class*='battlepick'i]) .SuccessfulPurchaseComponentStyle-content > div:last-child,
-.ModalStyle-shaded > .Need2FaDialogComponentStyle-container .-buttonsContainer > div:nth-child(2),
-.ModalStyle-shaded > .ChangeOwnerDialogComponentStyle-container .-buttonsContainer > div:nth-child(2),
-.ModalStyle-shaded > .RulesUpdatedComponentStyle-container .-buttonsContainer > div:nth-child(1):has(h3[class*='hotkey'i]):not(:root),
-.ModalStyle-shaded > .DialogContainerComponentStyle-container .DialogContainerComponentStyle-footerContainer > div:last-of-type:has(h3[class*='hotkey'i]),
-.ModalStyle-shaded > div:not([class*='battlepick'i]) .-buttonsContainer > div:nth-child(2):has(h3[class*='hotkey'i]),
-.ModalStyle-shaded > div:not([class*='battlepick'i]) .-buttonsContainer0 > div:nth-child(2):has(h3[class*='hotkey'i]),
+.ModalStyle-shaded > div:where(:not([class*='battlepick'i])) :where(.DialogContainerComponentStyle-footerContainer > div:last-of-type, .-buttonsContainer > div:nth-child(2)):has(h3[class*='hotkey'i]),
+.ModalStyle-shaded > div:where(.Need2FaDialogComponentStyle-container, .ChangeOwnerDialogComponentStyle-container, :has(.SelectTagDialogComponentStyle-selectTagDiv)) .-buttonsContainer > div:nth-child(2),
+.ModalStyle-shaded > .RulesUpdatedComponentStyle-container :where(.-buttonsContainer > div:nth-child(1)):has(h3[class*='hotkey'i]),
 .ModalStyle-shaded > div div.DialogContainerComponentStyle-enterButton {
 	margin: 0;
 	outline: none;
@@ -352,35 +293,25 @@
 
 /* Apply button on hover */
 
-.ModalStyle-rootHover > div:not([class*='battlepick'i]) .DialogContainerComponentStyle-enterButton:hover,
-.ModalStyle-rootHover > div:not([class*='battlepick'i]) .SuccessfulPurchaseComponentStyle-content > div:last-child:hover,
-.ModalStyle-shaded > .Need2FaDialogComponentStyle-container .-buttonsContainer > div:nth-child(2):hover,
-.ModalStyle-shaded > .ChangeOwnerDialogComponentStyle-container .-buttonsContainer > div:nth-child(2):hover,
-.ModalStyle-shaded > .RulesUpdatedComponentStyle-container .-buttonsContainer > div:nth-child(1):has(h3[class*='hotkey'i]):not(:root):hover,
-.ModalStyle-shaded > .DialogContainerComponentStyle-container .DialogContainerComponentStyle-footerContainer > div:last-of-type:has(h3[class*='hotkey'i]):hover,
-.ModalStyle-shaded > div:not([class*='battlepick'i]) .-buttonsContainer > div:nth-child(2):has(h3[class*='hotkey'i]):hover,
-.ModalStyle-shaded > div:not([class*='battlepick'i]) .-buttonsContainer0 > div:nth-child(2):has(h3[class*='hotkey'i]):hover,
+.ModalStyle-shaded > div:where(:not([class*='battlepick'i])) :where(.DialogContainerComponentStyle-footerContainer > div:last-of-type, .-buttonsContainer > div:nth-child(2)):has(h3[class*='hotkey'i]):hover,
+.ModalStyle-shaded > div:where(.Need2FaDialogComponentStyle-container, .ChangeOwnerDialogComponentStyle-container, :has(.SelectTagDialogComponentStyle-selectTagDiv)) .-buttonsContainer > div:nth-child(2):hover,
+.ModalStyle-shaded > .RulesUpdatedComponentStyle-container :where(.-buttonsContainer > div:nth-child(1)):has(h3[class*='hotkey'i]):hover,
 .ModalStyle-shaded > div div.DialogContainerComponentStyle-enterButton:hover {
 	border: var(--severitium-green-button-border-color-hover) solid .1em;
 }
 
 /* Apply button text */
 
-.ModalStyle-rootHover > div:not([class*='battlepick'i]) .DialogContainerComponentStyle-enterButton span,
-.ModalStyle-rootHover > div:not([class*='battlepick'i]) .SuccessfulPurchaseComponentStyle-content > div:last-child span,
-.ModalStyle-shaded > .Need2FaDialogComponentStyle-container .-buttonsContainer > div:nth-child(2) span,
-.ModalStyle-shaded > .ChangeOwnerDialogComponentStyle-container .-buttonsContainer > div:nth-child(2) span,
-.ModalStyle-shaded > .RulesUpdatedComponentStyle-container .-buttonsContainer > div:nth-child(1):has(h3[class*='hotkey'i]):not(:root) span,
-.ModalStyle-shaded > .DialogContainerComponentStyle-container .DialogContainerComponentStyle-footerContainer > div:last-of-type:has(h3[class*='hotkey'i]) span,
-.ModalStyle-shaded > div:not([class*='battlepick'i]) .-buttonsContainer > div:nth-child(2):has(h3[class*='hotkey'i]) span,
-.ModalStyle-shaded > div:not([class*='battlepick'i]) .-buttonsContainer0 > div:nth-child(2):has(h3[class*='hotkey'i]) span,
+.ModalStyle-shaded > div:where(:not([class*='battlepick'i])) :where(.DialogContainerComponentStyle-footerContainer > div:last-of-type, .-buttonsContainer > div:nth-child(2)):has(h3[class*='hotkey'i]) span,
+.ModalStyle-shaded > div:where(.Need2FaDialogComponentStyle-container, .ChangeOwnerDialogComponentStyle-container, :has(.SelectTagDialogComponentStyle-selectTagDiv)) .-buttonsContainer > div:nth-child(2) span,
+.ModalStyle-shaded > .RulesUpdatedComponentStyle-container :where(.-buttonsContainer > div:nth-child(1)):has(h3[class*='hotkey'i]) span,
 .ModalStyle-shaded > div div.DialogContainerComponentStyle-enterButton span {
 	color: var(--severitium-green-button-color);
 }
 
 /* Apply button text containing inline currency */
 
-:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) div.DialogContainerComponentStyle-enterButton > span:has(> div > :is(img[src*='/ruby.'i], img[src*='/rubyBlack.'i], img[src*='/crystalSmall'i], img[src*='/coin.'i], img[src*='/coinBlack.'i], img[src*='/tancoin.'i])) {
+.ModalStyle-shaded > div:where(:not([class*='battlepick'i])) div.DialogContainerComponentStyle-enterButton > span:has(> div > :is(img[src*='/ruby.'i], img[src*='/rubyBlack.'i], img[src*='/crystalSmall'i], img[src*='/coin.'i], img[src*='/coinBlack.'i], img[src*='/tancoin.'i])) {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -389,34 +320,28 @@
 
 /* Ruby currency amount inside apply button */
 
-:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) .DialogContainerComponentStyle-footerContainer > div.DialogContainerComponentStyle-enterButton :is(img[src*='/ruby.'i], img[src*='/rubyBlack.'i]) + span,
-:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) .DialogContainerComponentStyle-footerContainer > div.DialogContainerComponentStyle-enterButton div:has(> :is(img[src*='/ruby.'i], img[src*='/rubyBlack.'i])) + span,
-:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) div.DialogContainerComponentStyle-enterButton :is(img[src*='/ruby.'i], img[src*='/rubyBlack.'i]) + span,
-:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) div.DialogContainerComponentStyle-enterButton div:has(> :is(img[src*='/ruby.'i], img[src*='/rubyBlack.'i])) + span {
+.ModalStyle-shaded > div:where(:not([class*='battlepick'i])) div.DialogContainerComponentStyle-enterButton :is(img[src*='/ruby.'i], img[src*='/rubyBlack.'i]) + span,
+.ModalStyle-shaded > div:where(:not([class*='battlepick'i])) div.DialogContainerComponentStyle-enterButton div:has(> :is(img[src*='/ruby.'i], img[src*='/rubyBlack.'i])) + span {
 	color: var(--severitium-ruby-color);
 }
 
 /* Crystal currency amount inside apply button */
 
-:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) .DialogContainerComponentStyle-footerContainer > div.DialogContainerComponentStyle-enterButton img[src*='/crystalSmall'i] + span,
-:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) .DialogContainerComponentStyle-footerContainer > div.DialogContainerComponentStyle-enterButton div:has(> img[src*='/crystalSmall'i]) + span,
-:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) div.DialogContainerComponentStyle-enterButton img[src*='/crystalSmall'i] + span,
-:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) div.DialogContainerComponentStyle-enterButton div:has(> img[src*='/crystalSmall'i]) + span {
+.ModalStyle-shaded > div:where(:not([class*='battlepick'i])) div.DialogContainerComponentStyle-enterButton img[src*='/crystalSmall'i] + span,
+.ModalStyle-shaded > div:where(:not([class*='battlepick'i])) div.DialogContainerComponentStyle-enterButton div:has(> img[src*='/crystalSmall'i]) + span {
 	color: var(--severitium-crystal-color);
 }
 
 /* Tancoin currency amount inside apply button */
 
-:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) .DialogContainerComponentStyle-footerContainer > div.DialogContainerComponentStyle-enterButton :is(img[src*='/coin.'i], img[src*='/coinBlack.'i], img[src*='/tancoin.'i]) + span,
-:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) .DialogContainerComponentStyle-footerContainer > div.DialogContainerComponentStyle-enterButton div:has(> :is(img[src*='/coin.'i], img[src*='/coinBlack.'i], img[src*='/tancoin.'i])) + span,
-:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) div.DialogContainerComponentStyle-enterButton :is(img[src*='/coin.'i], img[src*='/coinBlack.'i], img[src*='/tancoin.'i]) + span,
-:is(.ModalStyle-shaded, .ModalStyle-rootHover) > div:not([class*='battlepick'i]) div.DialogContainerComponentStyle-enterButton div:has(> :is(img[src*='/coin.'i], img[src*='/coinBlack.'i], img[src*='/tancoin.'i])) + span {
+.ModalStyle-shaded > div:where(:not([class*='battlepick'i])) div.DialogContainerComponentStyle-enterButton :is(img[src*='/coin.'i], img[src*='/coinBlack.'i], img[src*='/tancoin.'i]) + span,
+.ModalStyle-shaded > div:where(:not([class*='battlepick'i])) div.DialogContainerComponentStyle-enterButton div:has(> :is(img[src*='/coin.'i], img[src*='/coinBlack.'i], img[src*='/tancoin.'i])) + span {
 	color: var(--severitium-tancoin-color);
 }
 
 /* Apply red (warning) button of the modal window */
 
-.ModalStyle-shaded > div:not([class*='battlepick'i], [class*='need2fa'i], [class*='changeowner'i]) .-buttonsContainer > div:nth-child(2) {
+.ModalStyle-shaded > div:where(:not([class*='battlepick'i], .Need2FaDialogComponentStyle-container, .ChangeOwnerDialogComponentStyle-container, :has(.SelectTagDialogComponentStyle-selectTagDiv))) .-buttonsContainer > div:nth-child(2) {
 	outline: none;
 	box-shadow: none;
 	border-radius: var(--severitium-border-radius);
@@ -427,42 +352,19 @@
 
 /* Button on hover */
 
-.ModalStyle-shaded > div:not([class*='battlepick'i], [class*='need2fa'i], [class*='changeowner'i]) .-buttonsContainer > div:nth-child(2):hover {
+.ModalStyle-shaded > div:where(:not([class*='battlepick'i], .Need2FaDialogComponentStyle-container, .ChangeOwnerDialogComponentStyle-container, :has(.SelectTagDialogComponentStyle-selectTagDiv))) .-buttonsContainer > div:nth-child(2):hover {
 	border: var(--severitium-red-button-border-color-hover) solid .1em;
 }
 
 /* Button text */
 
-.ModalStyle-shaded > div:not([class*='battlepick'i], [class*='need2fa'i], [class*='changeowner'i]) .-buttonsContainer > div:nth-child(2) > span {
+.ModalStyle-shaded > div:where(:not([class*='battlepick'i], .Need2FaDialogComponentStyle-container, .ChangeOwnerDialogComponentStyle-container, :has(.SelectTagDialogComponentStyle-selectTagDiv))) .-buttonsContainer > div:nth-child(2) > span {
 	color: var(--severitium-red-button-color);
 }
 
-/* Green (apply) button of the modal window */
+/* Gold (purchase) button of the modal window */
 
-.ModalStyle-shaded > div:has(.SelectTagDialogComponentStyle-selectTagDiv) .-buttonsContainer > div:nth-child(2):not(:root):nth-last-child(n) {
-	outline: none;
-	box-shadow: none;
-	border-radius: var(--severitium-border-radius);
-	background: var(--severitium-green-button-background);
-	border: var(--severitium-green-button-border-color) solid .1em;
-	transition: border .2s ease;
-}
-
-/* Button on hover */
-
-.ModalStyle-shaded > div:has(.SelectTagDialogComponentStyle-selectTagDiv) .-buttonsContainer > div:nth-child(2):not(:root):nth-last-child(n):hover {
-	border: var(--severitium-green-button-border-color-hover) solid .1em;
-}
-
-/* Button text */
-
-.ModalStyle-shaded > div:has(.SelectTagDialogComponentStyle-selectTagDiv) .-buttonsContainer > div:nth-child(2):not(:root):nth-last-child(n) > span {
-	color: var(--severitium-green-button-color);
-}
-
-/* Gold (purchase) button of the modal window */ 
-
-.ModalStyle-shaded > div:not([class*='battlepick'i]) div[class*='premiumbutton'i] {
+.ModalStyle-shaded > div:where(:not([class*='battlepick'i])) div[class*='premiumbutton'i] {
 	outline: none;
 	box-shadow: none;
 	border-radius: var(--severitium-border-radius);
@@ -473,20 +375,42 @@
 
 /* Button on hover */
 
-.ModalStyle-shaded > div:not([class*='battlepick'i]) div[class*='premiumbutton'i]:hover {
+.ModalStyle-shaded > div:where(:not([class*='battlepick'i])) div[class*='premiumbutton'i]:hover {
 	border: var(--severitium-gold-button-border-color-hover) solid .1em;
 }
 
 /* Button text */
 
-.ModalStyle-shaded > div:not([class*='battlepick'i]) div[class*='premiumbutton'i] > span {
+.ModalStyle-shaded > div:where(:not([class*='battlepick'i])) div[class*='premiumbutton'i] > span {
 	color: var(--severitium-gold-button-color);
+}
+
+/* Modal disabled button */
+
+.ModalStyle-shaded > div .DialogContainerComponentStyle-footerContainer > div.ButtonComponentStyle-disabled,
+.ModalStyle-shaded > div .-buttonsContainer > div.ButtonComponentStyle-disabled,
+.ModalStyle-shaded > div div.ButtonComponentStyle-disabled {
+	pointer-events: none;
+	background: var(--severitium-light-transparent-background3);
+	border-radius: var(--severitium-border-radius);
+	border: transparent solid .1em;
+	outline: none;
+	box-shadow: none;
+}
+
+/* Disabled button text */
+
+.ModalStyle-shaded > div .DialogContainerComponentStyle-footerContainer > div.ButtonComponentStyle-disabled > span,
+.ModalStyle-shaded > div .-buttonsContainer > div.ButtonComponentStyle-disabled > span,
+.ModalStyle-shaded > div div.ButtonComponentStyle-disabled > span {
+	color: var(--severitium-white-text-color);
+	text-shadow: none;
+	opacity: .25;
 }
 
 /* Hotkey block */
 
-.ModalStyle-shaded > div:not([class*='battlepick'i]) .PopupMessageComponentStyle-buttonsContainer > div h3,
-.ModalStyle-shaded > div:not([class*='battlepick'i]) h3[class*='hotkey'i] {
+.ModalStyle-shaded > div:where(:not([class*='battlepick'i])) :is(.PopupMessageComponentStyle-buttonsContainer > div h3, h3[class*='hotkey'i]) {
 	background: transparent;
 	color: var(--severitium-dark-white-text-color);
 	border: var(--severitium-gray-color) dashed .1em;
@@ -514,7 +438,7 @@
 
 /* All timers inside modal window */
 
-.ModalStyle-rootHover span[id*='timer'i] {
+.ModalStyle-shaded span[id*='timer'i] {
 	color: var(--severitium-timer-color);
 }
 
@@ -538,8 +462,7 @@
 
 /* Close (cross) icon of the modal container */
 
-.DialogContainerComponentStyle-imgClose,
-.ConverterDialogComponentStyle-closeIcon {
+.DialogContainerComponentStyle-imgClose {
 	position: absolute;
 	top: 0;
 	right: 0;
@@ -563,26 +486,17 @@
 
 /* Close (cross) icon of the modal container on hover */
 
-.DialogContainerComponentStyle-imgClose:hover,
-.ConverterDialogComponentStyle-closeIcon:hover {
+.DialogContainerComponentStyle-imgClose:hover {
 	width: 1.5em;
 	height: 1.5em;
 	background-image: none;
 	background-color: var(--severitium-red-color);
 }
 
-/* Convert dialog close icon */
-
-.ConverterDialogComponentStyle-closeIcon {
-	position: relative;
-	margin: 0;
-}
-
 /* Links inside the modal window */
 
-.ModalStyle-rootHover > div:not([class*='battlepick'i]) a,
-.ModalStyle-shaded > div:not([class*='battlepick'i]) a,
-.ModalStyle-transparent > div:not([class*='battlepick'i]) a,
+.ModalStyle-shaded > div:where(:not([class*='battlepick'i])) a,
+.ModalStyle-transparent > div:where(:not([class*='battlepick'i])) a,
 .DialogContainerComponentStyle-container a {
 	-webkit-text-decoration: none;
 			text-decoration: none;
@@ -590,9 +504,8 @@
 
 /* Link text */
 
-.ModalStyle-rootHover > div:not([class*='battlepick'i]) a u,
-.ModalStyle-shaded > div:not([class*='battlepick'i]) a u,
-.ModalStyle-transparent > div:not([class*='battlepick'i]) a u,
+.ModalStyle-shaded > div:where(:not([class*='battlepick'i])) a u,
+.ModalStyle-transparent > div:where(:not([class*='battlepick'i])) a u,
 .DialogContainerComponentStyle-container a u,
 .DialogContainerComponentStyle-container a {
 	color: var(--severitium-main-color);
@@ -603,750 +516,14 @@
 
 /* Link on hover */
 
-.ModalStyle-rootHover > div:not([class*='battlepick'i]) a:hover u,
-.ModalStyle-shaded > div:not([class*='battlepick'i]) a:hover u,
-.ModalStyle-transparent > div:not([class*='battlepick'i]) a:hover u,
+.ModalStyle-shaded > div:where(:not([class*='battlepick'i])) a:hover u,
+.ModalStyle-transparent > div:where(:not([class*='battlepick'i])) a:hover u,
 .DialogContainerComponentStyle-container a:hover u,
 .DialogContainerComponentStyle-container a:hover {
 	color: var(--severitium-white-text-color);
 }
 
-/* PREMIUM MODAL */
-
-/* Title of premium modal */
-
-.ModalStyle-shaded .DialogPremiumAccountStyle-title {
-	height: auto;
-}
-
-/* Header text */
-
-.ModalStyle-shaded .DialogPremiumAccountStyle-title > .DialogPremiumAccountStyle-header {
-	font-size: 1.5em;
-	font-family: BaseFontMedium, FallbackFontMedium;
-	font-weight: normal;
-	text-transform: uppercase;
-	letter-spacing: .05em;
-	color: var(--severitium-white-text-color);
-}
-
-/* No-premium sub-header */
-
-.ModalStyle-shaded .DialogPremiumAccountStyle-title > .DialogPremiumAccountStyle-noPremium {
-	font-size: 1.25em;
-	font-family: BaseFontMedium, FallbackFontMedium;
-	font-weight: normal;
-	text-transform: uppercase;
-	letter-spacing: .025em;
-	color: var(--severitium-gold-text-color);
-}
-
-/* Text under premium icon */
-
-.ModalStyle-shaded > div:not([class*='battlepick'i]) img[src*='iconpremium'i] + span {
-	color: var(--severitium-gold-text-color);
-}
-
-/* Single benefit container */
-
-.ModalStyle-shaded .UserInfoContainerStyle-premiumBenefitsContainer {
-	height: auto;
-	padding: .5em 0;
-	border: none;
-	border-radius: 0;
-}
-
-/* Single benefit containers except the last one */
-
-.ModalStyle-shaded .UserInfoContainerStyle-premiumBenefitsContainer:not(:last-of-type) {
-	border-bottom: .1em solid var(--severitium-gray-color);
-}
-
-/* Benefits percents inside the premium modal */
-
-.ModalStyle-shaded > div:not([class*='battlepick'i]) .UserInfoContainerStyle-premiumBenefitsContainer > span:last-child {
-	color: var(--severitium-gold-text-color);
-}
-
-/* Premium button */
-
-.DialogPremiumAccountStyle-content .SquarePriceButtonComponentStyle-commonBlockButton:not(:root) {
-	outline: none;
-	box-shadow: none;
-	border-radius: var(--severitium-border-radius);
-	background: var(--severitium-gold-button-background);
-	border: var(--severitium-gold-button-border-color) solid .1em;
-	transition: border .2s ease;
-}
-
-/* Button on hover */
-
-.DialogPremiumAccountStyle-content .SquarePriceButtonComponentStyle-commonBlockButton:not(:root):hover {
-	border: var(--severitium-gold-button-border-color-hover) solid .1em;
-}
-
-/* Button text */
-
-.DialogPremiumAccountStyle-content .SquarePriceButtonComponentStyle-commonBlockButton:not(:root) span {
-	color: var(--severitium-gold-button-color);
-}
-
-/* Button icon */
-
-.DialogPremiumAccountStyle-content .SquarePriceButtonComponentStyle-commonBlockButton:not(:root) .-backgroundImage {
-	width: 4em;
-	aspect-ratio: 1 / 1;
-	background: none;
-	background-color: var(--severitium-gold-button-color);
-	-webkit-mask-position: center center;
-			mask-position: center center;
-	-webkit-mask-repeat: no-repeat;
-			mask-repeat: no-repeat;
-	-webkit-mask-size: contain;
-			mask-size: contain;
-	-webkit-mask-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path fill-rule="evenodd" d="M3.652 22.434A2 2 0 0 0 5.604 24h20.792a2 2 0 0 0 1.952-1.566L32 6l-8 6-8-12-8 12-8-6zM16 19a3 3 0 1 1 0-6 3 3 0 0 1 0 6" clip-rule="evenodd"/><path d="M4 26.667c0-.369.298-.667.667-.667h22.666c.369 0 .667.299.667.667v2.666a.667.667 0 0 1-.667.667H4.667A.667.667 0 0 1 4 29.333z"/></svg>');
-			mask-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path fill-rule="evenodd" d="M3.652 22.434A2 2 0 0 0 5.604 24h20.792a2 2 0 0 0 1.952-1.566L32 6l-8 6-8-12-8 12-8-6zM16 19a3 3 0 1 1 0-6 3 3 0 0 1 0 6" clip-rule="evenodd"/><path d="M4 26.667c0-.369.298-.667.667-.667h22.666c.369 0 .667.299.667.667v2.666a.667.667 0 0 1-.667.667H4.667A.667.667 0 0 1 4 29.333z"/></svg>');
-}
-
-/* Premium modal container */
-
-.ModalStyle-shaded > .DialogPremiumAccountStyle-mainScreen:not(:root):not(:root):not(:root) {
-	align-items: center;
-	justify-content: center;
-}
-
-/* Premium modal close button */
-
-.DialogPremiumAccountStyle-mainScreen .DialogPremiumAccountStyle-closeButton {
-	position: absolute;
-	top: 0;
-	right: 0;
-	margin: 1em 1em 0 0;
-	width: auto;
-	height: auto;
-	aspect-ratio: 1 / 1;
-	padding: 1em;
-	background: none;
-	background-color: var(--severitium-light-transparent-background3);
-	border-radius: var(--severitium-border-radius);
-	border: none;
-}
-
-/* Button original icon */
-
-.DialogPremiumAccountStyle-mainScreen .DialogPremiumAccountStyle-closeButton img {
-	display: none;
-}
-
-/* Button custom icon */
-
-.DialogPremiumAccountStyle-mainScreen .DialogPremiumAccountStyle-closeButton::before {
-	content: '';
-	width: 1.5em;
-	height: 1.5em;
-	background: none;
-	background-color: var(--severitium-white-color);
-	-webkit-mask-position: center center;
-			mask-position: center center;
-	-webkit-mask-repeat: no-repeat;
-			mask-repeat: no-repeat;
-	-webkit-mask-size: contain;
-			mask-size: contain;
-	-webkit-mask-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><path d="m84 0 12 12-48 48-36 36L0 84l36-36L0 12 12 0l36 36z"/><path d="M48 60h24l24 24-12 12z"/></svg>');
-			mask-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><path d="m84 0 12 12-48 48-36 36L0 84l36-36L0 12 12 0l36 36z"/><path d="M48 60h24l24 24-12 12z"/></svg>');
-	transition: background-color .2s ease;
-}
-
-/* Button icon on button hover */
-
-.DialogPremiumAccountStyle-mainScreen .DialogPremiumAccountStyle-closeButton:hover::before {
-	background-color: var(--severitium-red-color);
-}
-
-/* Tooltips */
-
-/* Modal window on hover on an icon, tooltip (see above) */
-
-.TooltipStyle-tooltip {
-	background: var(--severitium-dark-transparent-background1);
-	-webkit-backdrop-filter: blur(.5em);
-			backdrop-filter: blur(.5em);
-	outline: var(--severitium-gray-color) solid .1em;
-	box-shadow: none;
-	border: none;
-	border-radius: var(--severitium-border-radius);
-	-webkit-animation: tooltipOpens .1s ease;
-			animation: tooltipOpens .1s ease;
-}
-
-@-webkit-keyframes tooltipOpens {
-	0% {
-		-webkit-transform: scale(0);
-				transform: scale(0);
-	}
-	100% {
-		-webkit-transform: scale(1);
-				transform: scale(1);
-	}
-}
-
-@keyframes tooltipOpens {
-	0% {
-		-webkit-transform: scale(0);
-				transform: scale(0);
-	}
-	100% {
-		-webkit-transform: scale(1);
-				transform: scale(1);
-	}
-}
-
-/* Padding of the tooltip inner */
-
-.TooltipStyle-tooltip > div {
-	width: -webkit-fit-content;
-	width: -moz-fit-content;
-	width: fit-content;
-	height: -webkit-fit-content;
-	height: -moz-fit-content;
-	height: fit-content;
-	display: flex;
-	flex-direction: column;
-	justify-content: center;
-	align-items: center;
-	padding: .5em;
-}
-
-/* Tooltip inner header */
-
-.TooltipStyle-tooltip > div > h1 {
-	font-size: 1.125em;
-	color: var(--severitium-white-text-color);
-	text-align: center;
-}
-
-/* Tooltip inner text */
-
-.TooltipStyle-tooltip > div > span {
-	font-size: 1em;
-	color: var(--severitium-extra-light-gray-text-color);
-	text-align: center;
-}
-
-/* Tooltip content (e.g. text) */
-
-.TooltipStyle-tooltip p.TooltipStyle-content {
-	font-size: 1em;
-	color: var(--severitium-extra-light-gray-text-color);
-	text-align: center;
-}
-
-/* CONVERT DIALOG */
-
-/* Convert dialog main content container */
-
-.ConverterDialogComponentStyle-mainContainer {
-	width: 100%;
-	display: flex;
-	flex-direction: column;
-	justify-content: space-between;
-	align-items: center;
-	gap: .5em;
-}
-
-/* Conversion dialog right panel (balance amount ruby) */
-
-.ConverterDialogComponentStyle-rightPanel .ConverterDialogComponentStyle-balanceContainer > img[src*='ruby'] + span {
-	color: var(--severitium-ruby-color);
-}
-
-/* Conversion dialog right panel (balance amount tancoin) */
-
-.ConverterDialogComponentStyle-rightPanel .ConverterDialogComponentStyle-balanceContainer > img[src*='coin'] + span {
-	color: var(--severitium-tancoin-color);
-}
-
-/* Conversion dialog right panel (balance amount crystal) */
-
-.ConverterDialogComponentStyle-rightPanel .ConverterDialogComponentStyle-balanceContainer > img[src*='crystal'] + span {
-	color: var(--severitium-crystal-color);
-}
-
-/* Conversion dialog description container */
-
-.ConverterDialogComponentStyle-mainContainer .ConverterDialogComponentStyle-descriptionContainer {
-	width: 100%;
-	border-bottom: .1em solid var(--severitium-dark-gray-color);
-}
-
-/* Ruby name text */
-
-.ConverterDialogComponentStyle-rubiesText {
-	color: var(--severitium-ruby-color);
-}
-
-/* Coins name text */
-
-.ConverterDialogComponentStyle-coinsText {
-	color: var(--severitium-tancoin-color);
-}
-
-/* Currency amount text */
-
-.ConverterDialogComponentStyle-currencyValue {
-	color: var(--severitium-white-color);
-}
-
-/* Conversion container */
-
-.ConverterDialogComponentStyle-conversionContainer {
-	background: none;
-}
-
-/* Minus slider button */
-
-.ConverterDialogComponentStyle-sliderWithButtonsContainer .ConverterDialogComponentStyle-sliderButton:has(> img[src*='minus'i]) {
-	outline: none;
-	box-shadow: none;
-	border-radius: var(--severitium-border-radius);
-	background: var(--severitium-red-button-background);
-	border: var(--severitium-red-button-border-color) solid .1em;
-	transition: border .2s ease;
-}
-
-/* Button on hover */
-
-.ConverterDialogComponentStyle-sliderWithButtonsContainer .ConverterDialogComponentStyle-sliderButton:has(> img[src*='minus'i]):hover {
-	border: var(--severitium-red-button-border-color-hover) solid .1em;
-}
-
-/* Button original icon */
-
-.ConverterDialogComponentStyle-sliderWithButtonsContainer .ConverterDialogComponentStyle-sliderButton > img[src*='minus'i] {
-	display: none;
-}
-
-/* Button custom icon */
-
-.ConverterDialogComponentStyle-sliderWithButtonsContainer .ConverterDialogComponentStyle-sliderButton:has(> img[src*='minus'i])::before {
-	content: '';
-	height: 1.5em;
-	width: 1.5em;
-	background-color: var(--severitium-red-button-color);
-	-webkit-mask-position: center center;
-			mask-position: center center;
-	-webkit-mask-repeat: no-repeat;
-			mask-repeat: no-repeat;
-	-webkit-mask-size: contain;
-			mask-size: contain;
-	-webkit-mask-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M24 9.75v4.5H0v-4.5z"/></svg>');
-			mask-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M24 9.75v4.5H0v-4.5z"/></svg>');
-}
-
-/* Plus slider button */
-
-.ConverterDialogComponentStyle-sliderWithButtonsContainer .ConverterDialogComponentStyle-sliderButton:has(> img[src*='plus'i]) {
-	outline: none;
-	box-shadow: none;
-	border-radius: var(--severitium-border-radius);
-	background: var(--severitium-green-button-background);
-	border: var(--severitium-green-button-border-color) solid .1em;
-	transition: border .2s ease;
-}
-
-/* Button on hover */
-
-.ConverterDialogComponentStyle-sliderWithButtonsContainer .ConverterDialogComponentStyle-sliderButton:has(> img[src*='plus'i]):hover {
-	border: var(--severitium-green-button-border-color-hover) solid .1em;
-}
-
-/* Button original icon */
-
-.ConverterDialogComponentStyle-sliderWithButtonsContainer .ConverterDialogComponentStyle-sliderButton > img[src*='plus'i] {
-	display: none;
-}
-
-/* Button custom icon */
-
-.ConverterDialogComponentStyle-sliderWithButtonsContainer .ConverterDialogComponentStyle-sliderButton:has(> img[src*='plus'i])::before {
-	content: '';
-	height: 1.5em;
-	width: 1.5em;
-	background-color: var(--severitium-green-button-color);
-	-webkit-mask-position: center center;
-			mask-position: center center;
-	-webkit-mask-repeat: no-repeat;
-			mask-repeat: no-repeat;
-	-webkit-mask-size: contain;
-			mask-size: contain;
-	-webkit-mask-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><path d="M19.5 0h9v19.5H48v9H0v-9h19.5zm0 37.5 9-9V48h-9z"/></svg>');
-			mask-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><path d="M19.5 0h9v19.5H48v9H0v-9h19.5zm0 37.5 9-9V48h-9z"/></svg>');
-}
-
-/* Max slider button */
-
-.ConverterDialogComponentStyle-sliderWithButtonsContainer .ConverterDialogComponentStyle-sliderButton:has(> img[src*='max'i]) {
-	outline: none;
-	box-shadow: none;
-	border-radius: var(--severitium-border-radius);
-	background: var(--severitium-blue-button-background);
-	border: var(--severitium-blue-button-border-color) solid .1em;
-	transition: border .2s ease;
-}
-
-/* Button on hover */
-
-.ConverterDialogComponentStyle-sliderWithButtonsContainer .ConverterDialogComponentStyle-sliderButton:has(> img[src*='max'i]):hover {
-	border: var(--severitium-blue-button-border-color-hover) solid .1em;
-}
-
-/* Button original icon */
-
-.ConverterDialogComponentStyle-sliderWithButtonsContainer .ConverterDialogComponentStyle-sliderButton > img[src*='max'i] {
-	display: none;
-}
-
-/* Button custom icon */
-
-.ConverterDialogComponentStyle-sliderWithButtonsContainer .ConverterDialogComponentStyle-sliderButton:has(> img[src*='max'i])::before {
-	content: '';
-	height: 1.5em;
-	width: 1.5em;
-	background-color: var(--severitium-blue-button-color);
-	-webkit-mask-position: center center;
-			mask-position: center center;
-	-webkit-mask-repeat: no-repeat;
-			mask-repeat: no-repeat;
-	-webkit-mask-size: contain;
-			mask-size: contain;
-	-webkit-mask-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill-rule="evenodd" d="m18 21-6-6-6 6H0L12 9l12 12zm6-9h-6l-6-6-6 6H0L12 0z" clip-rule="evenodd"/></svg>');
-			mask-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill-rule="evenodd" d="m18 21-6-6-6 6H0L12 9l12 12zm6-9h-6l-6-6-6 6H0L12 0z" clip-rule="evenodd"/></svg>');
-}
-
-/* Minimal amount */
-
-.ConverterDialogComponentStyle-minValue {
-	width: auto;
-	color: var(--severitium-white-color);
-	margin: 0;
-	padding: 0;
-}
-
-/* Maximal amount container */
-
-.ConverterDialogComponentStyle-maxRangeValueContainer {
-	width: auto;
-	margin: 0;
-	padding: 0;
-}
-
-/* Maximal amount */
-
-.ConverterDialogComponentStyle-maxRangeValueContainer > span {
-	color: var(--severitium-white-color);
-}
-
-/* Conversion dialog input text */
-
-.ConverterDialogComponentStyle-inputContainer .ConverterDialogComponentStyle-amountText {
-	font-size: 1.2em;
-	color: var(--severitium-light-gray-text-color);
-}
-
-/* Conversion dialog input inner container */
-
-.ConverterDialogComponentStyle-inputContainer .RegistrationComponentStyle-containerItem {
-	pointer-events: none;
-}
-
-/* Conversion dialog input */
-
-.ConverterDialogComponentStyle-input {
-	position: relative;
-	pointer-events: all;
-	cursor: text;
-	background: none;
-	background-color: transparent;
-	-webkit-backdrop-filter: blur(.5em);
-	        backdrop-filter: blur(.5em);
-	box-shadow: inset var(--severitium-gray-color) 0 0 0 .1em;
-	border: none;
-	outline: none;
-	-webkit-appearance: none;
-	        appearance: none;
-	border-radius: var(--severitium-border-radius);
-	padding: .5em .8em;
-	line-height: 1.4;
-	font-size: 1.2em;
-	font-weight: 400;
-	transition: box-shadow .2s ease, background-color .2s ease;
-}
-
-/* Input on hover */
-
-.ConverterDialogComponentStyle-input:hover {
-	box-shadow: 0 0 0 0 var(--severitium-white-color) inset, var(--severitium-main-color) 0 0 0 .1em;
-	background: none;
-	background-color: var(--severitium-light-transparent-background3);
-}
-
-/* Input on focus */
-
-.ConverterDialogComponentStyle-input:focus {
-	box-shadow: 0 0 0 0 var(--severitium-white-color) inset, var(--severitium-main-color) 0 0 0 .2em;
-	background: none;
-	background-color: var(--severitium-light-transparent-background3);
-}
-
-/* Not available amount */
-
-.ConverterDialogComponentStyle-input.ConverterDialogComponentStyle-notAvailableValue {
-	color: var(--severitium-light-gray-text-color);
-}
-
-/* Available amount */
-
-.ConverterDialogComponentStyle-input:not(.ConverterDialogComponentStyle-notAvailableValue) {
-	color: var(--severitium-white-text-color);
-}
-
-/* Conversion buttons container */
-
-.ConverterDialogComponentStyle-buttonsContainer {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	gap: 1em;
-}
-
-/* Button on the bottom of conversion dialog */
-
-.ConverterDialogComponentStyle-buttonsContainer > div {
-	outline: none;
-	box-shadow: none;
-	border-radius: var(--severitium-border-radius);
-	transition: border .2s ease;
-}
-
-/* Cancel button */
-
-.ConverterDialogComponentStyle-buttonsContainer > div:first-of-type {
-	background: var(--severitium-gray-button-background);
-	border: var(--severitium-gray-button-border-color) solid .1em;
-}
-
-/* Button on hover */
-
-.ConverterDialogComponentStyle-buttonsContainer > div:first-of-type:hover {
-	outline: none;
-	box-shadow: none;
-	background-color: var(--severitium-gray-button-background);
-	border: var(--severitium-gray-button-border-color-hover) solid .1em;
-}
-
-/* Button text */
-
-.ConverterDialogComponentStyle-buttonsContainer > div:first-of-type > span {
-	color: var(--severitium-gray-button-color);
-}
-
-/* Confirm button */
-
-.ConverterDialogComponentStyle-buttonsContainer > div:last-of-type {
-	background: var(--severitium-green-button-background);
-	border: var(--severitium-green-button-border-color) solid .1em;
-}
-
-/* Button on hover */
-
-.ConverterDialogComponentStyle-buttonsContainer > div:last-of-type:hover {
-	outline: none;
-	box-shadow: none;
-	background-color: var(--severitium-green-button-background);
-	border: var(--severitium-green-button-border-color-hover) solid .1em;
-}
-
-/* Button text */
-
-.ConverterDialogComponentStyle-buttonsContainer > div:last-of-type > span {
-	color: var(--severitium-green-button-color);
-}
-
-/* Disabled button */
-
-.ConverterDialogComponentStyle-buttonsContainer > div.ButtonComponentStyle-disabled {
-	background: var(--severitium-gray-button-background);
-	border: transparent solid .1em;
-	pointer-events: none;
-}
-
-/* Button's text */
-
-.ConverterDialogComponentStyle-buttonsContainer > div.ButtonComponentStyle-disabled > span {
-	color: var(--severitium-gray-button-color);
-	opacity: .5;
-}
-
-/* User progress modal (ranks window) */
-
-/* User progress modal wrapper */
-
-.ModalStyle-rootHover > div.UserProgressComponentStyle-modalWrapper {
-	width: 100%;
-	border-radius: 0;
-	border-left: none;
-	border-right: none;
-	padding: 3em 0;
-}
-
-/* User progress modal title */
-
-.UserProgressComponentStyle-modalWrapper .UserProgressComponentStyle-modalTitle {
-	font-size: 2em;
-	color: var(--severitium-white-text-color);
-	text-transform: uppercase;
-	letter-spacing: .1em;
-}
-
-/* User progress modal items container */
-
-.UserProgressComponentStyle-modalWrapper .UserProgressComponentStyle-itemsContainer {
-	display: flex;
-	flex-direction: column;
-	gap: 1em;
-}
-
-/* User progress scrollbar items container */
-
-.UserProgressComponentStyle-modalWrapper .ScrollBarStyle-itemsContainer {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	gap: .5em;
-	margin: 0;
-	padding: 0 .25em;
-}
-
-/* User progress scrollbar single item container */
-
-.UserProgressComponentStyle-modalWrapper .UserProgressComponentStyle-itemContainer {
-	display: grid;
-	grid-template-columns: repeat(2, 1fr);
-	grid-template-rows: 1fr auto;
-	gap: .25em;
-	background: none;
-	background-color: var(--severitium-dark-transparent-background1);
-	box-shadow: none;
-	-webkit-backdrop-filter: blur(.25em);
-	backdrop-filter: blur(.25em);
-	border: .1em solid var(--severitium-gray-color);
-	border-radius: var(--severitium-border-radius);
-	margin: 0;
-}
-
-/* Item image */
-
-.UserProgressComponentStyle-modalWrapper .UserProgressComponentStyle-itemContainer .UserProgressComponentStyle-itemImage {
-	grid-column: 1 / -1;
-	margin: 0;
-}
-
-/* User progress modal items scrolling arrows */
-
-.UserProgressComponentStyle-modalWrapper .ScrollBarStyle-arrowsWrapper > div {
-	background: radial-gradient(100% 50% at 100% 50%, var(--severitium-light-transparent-background3) 0%, transparent 100%);
-	height: 100%;
-	width: auto;
-	padding: 0 0 0 2em;
-	transition: opacity .2s ease;
-}
-
-/* Item title block */
-
-.UserProgressComponentStyle-modalWrapper .UserProgressComponentStyle-itemContainer .UserProgressComponentStyle-itemNameBlock {
-	width: fit-content;
-	height: fit-content;
-	margin: 0;
-}
-
-/* User progress modal single item title */
-
-.UserProgressComponentStyle-modalWrapper .UserProgressComponentStyle-itemContainer .UserProgressComponentStyle-itemName {
-	display: inline-flex;
-	justify-self: flex-start;
-	font-size: 1em;
-	color: var(--severitium-white-text-color);
-	margin: 0;
-	padding: 0;
-}
-
-/* Item title when there's no item text */
-
-.UserProgressComponentStyle-modalWrapper .UserProgressComponentStyle-itemContainer:not(:has(.UserProgressComponentStyle-itemText)) .UserProgressComponentStyle-itemNameBlock,
-.UserProgressComponentStyle-modalWrapper .UserProgressComponentStyle-itemContainer:not(:has(.UserProgressComponentStyle-itemText)) .UserProgressComponentStyle-itemName {
-	grid-column: 1 / -1;
-}
-
-/* Item amount block */
-
-.UserProgressComponentStyle-modalWrapper .UserProgressComponentStyle-itemContainer .UserProgressComponentStyle-itemText {
-	display: inline-flex;
-	justify-self: flex-end;
-	position: relative;
-	top: unset;
-	right: unset;
-	bottom: unset;
-	left: unset;
-	margin: 0;
-	font-size: 1em;
-	color: var(--severitium-light-gray-text-color);
-}
-
-/* User progress modal items title */
-
-.UserProgressComponentStyle-modalWrapper h1.UserProgressComponentStyle-itemsHeader:not(:root):not(:root) {
-	font-size: 1.25em;
-	color: var(--severitium-light-gray-text-color);
-	text-transform: uppercase;
-	margin: 0;
-}
-
-/* User progress modal OK button */
-
-.UserProgressComponentStyle-modalWrapper .UserProgressComponentStyle-buttonOk {
-	width: fit-content;
-	outline: none;
-	box-shadow: none;
-	border-radius: var(--severitium-border-radius);
-	background: var(--severitium-green-button-background);
-	border: var(--severitium-green-button-border-color) solid .1em;
-	transition: border .2s ease;
-}
-
-/* Button on hover */
-
-.UserProgressComponentStyle-modalWrapper .UserProgressComponentStyle-buttonOk:hover {
-	outline: none;
-	box-shadow: none;
-	background: var(--severitium-green-button-background);
-	border: var(--severitium-green-button-border-color-hover) solid .1em;
-}
-
-/* Active button */
-
-.UserProgressComponentStyle-modalWrapper .UserProgressComponentStyle-buttonOk:active {
-	outline: none !important;
-	box-shadow: none !important;
-	background: var(--severitium-green-button-background) !important;
-	border: var(--severitium-green-button-border-color-hover) solid .1em !important;
-}
-
-/* Button text */
-
-.UserProgressComponentStyle-modalWrapper .UserProgressComponentStyle-buttonOk h2,
-.UserProgressComponentStyle-modalWrapper .UserProgressComponentStyle-buttonOk span {
-	color: var(--severitium-green-button-color);
-}
+/* Secondary promo modals (happy tanker) */
 
 /* Inner element for secondary modals */
 
@@ -1443,14 +620,12 @@
 
 /* Close icon container */
 
-.ModalStyle-root *:has(> .GSWarningComponentStyle-closeImage),
 .ModalStyle-transparent *:has(> .GSWarningComponentStyle-closeImage) {
 	position: unset;
 }
 
 /* Close (cross) icon of the secondary modal container */
 
-.ModalStyle-root .GSWarningComponentStyle-closeImage,
 .ModalStyle-transparent .GSWarningComponentStyle-closeImage {
 	width: 1.5em;
 	height: 1.5em;
@@ -1472,1322 +647,9 @@
 
 /* Close (cross) icon of the secondary modal container on hover */
 
-.ModalStyle-root .GSWarningComponentStyle-closeImage:hover,
 .ModalStyle-transparent .GSWarningComponentStyle-closeImage:hover {
 	width: 1.5em;
 	height: 1.5em;
 	background-image: none;
 	background-color: var(--severitium-red-color);
-}
-
-/* TUTORIAL MODAL */
-
-/* Tutorial modal visible background area */
-
-.TutorialModalComponentStyle-backgroundClickArea {
-	background: none;
-}
-
-/* Tutorial modal content container */
-
-.TutorialModalComponentStyle-contentWrapper {
-	position: relative;
-	box-sizing: border-box;
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	justify-content: flex-start;
-	gap: 1em;
-	padding: 1em 2em;
-	background: var(--severitium-dark-transparent-background1);
-	-webkit-backdrop-filter: blur(.5em);
-			backdrop-filter: blur(.5em);
-	outline: none;
-	border: none;
-	border-left: .1em solid var(--severitium-gray-color);
-	box-shadow: none;
-	border-radius: 0;
-	-webkit-animation: fadeInUpModal .3s ease;
-			animation: fadeInUpModal .3s ease;
-}
-
-/* All direct childs inside the modal content container */
-
-.TutorialModalComponentStyle-contentWrapper > * {
-	padding: 0;
-	margin: 0;
-}
-
-/* All childs and the container itself */
-
-.TutorialModalComponentStyle-contentWrapper,
-.TutorialModalComponentStyle-contentWrapper * {
-	box-sizing: border-box;
-}
-
-/* Tutorial modal header container element */
-
-.TutorialModalComponentStyle-contentWrapper > div .HeadlineComponentStyle-popupHeadlineContent > span {
-	font-size: 1.25em;
-	color: var(--severitium-white-text-color);
-	text-transform: uppercase;
-	letter-spacing: .05em;
-}
-
-/* Tutorial modal media element */
-
-.TutorialModalComponentStyle-contentWrapper > div.TutorialModalComponentStyle-mediaContainer > * {
-	border-radius: var(--severitium-border-radius);
-}
-
-/* Empty media inside the tutorial modal */
-
-.TutorialModalComponentStyle-contentWrapper > div.TutorialModalComponentStyle-mediaContainer > *[src*='tutorial_empty'i],
-.TutorialModalComponentStyle-contentWrapper > div.TutorialModalComponentStyle-mediaContainer > *[src*='tutorial-empty'i],
-.TutorialModalComponentStyle-contentWrapper > div.TutorialModalComponentStyle-mediaContainer > *[src*='imgmodal.'i] {
-	-webkit-filter: grayscale(1);
-	        filter: grayscale(1);
-}
-
-/* Tutorial modal content container */
-
-.TutorialModalComponentStyle-contentWrapper > div.TutorialModalComponentStyle-contentContainer {
-	flex: 1 1 auto;
-	overflow-y: auto;
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	justify-content: flex-start;
-	gap: 1em;
-}
-
-/* Tutorial modal content paragraph */
-
-.TutorialModalComponentStyle-contentWrapper > div.TutorialModalComponentStyle-contentContainer > p {
-	font-size: 1em;
-	color: var(--severitium-extra-light-gray-text-color);
-	line-height: 1.4;
-	align-self: flex-start;
-	text-align: justify;
-	padding: 0;
-	margin: 0;
-}
-
-/* Tutorial modal navigation container */
-
-.TutorialModalComponentStyle-contentWrapper > div.TutorialModalComponentStyle-navigationContainer {
-	display: flex;
-	flex-direction: column-reverse;
-	align-items: center;
-	justify-content: center;
-	gap: 1em;
-}
-
-/* Tutorial modal navigation pages numbers */
-
-.TutorialModalComponentStyle-contentWrapper > div.TutorialModalComponentStyle-navigationContainer .TutorialModalComponentStyle-navigationPages {
-	width: -webkit-fit-content;
-	width: -moz-fit-content;
-	width: fit-content;
-	font-size: 1.25em;
-	color: var(--severitium-light-gray-text-color);
-}
-
-/* Tutorial modal buttons container */
-
-.TutorialModalComponentStyle-contentWrapper > div.TutorialModalComponentStyle-navigationContainer > div:last-of-type {
-	display: flex;
-	flex-direction: row;
-	align-items: center;
-	justify-content: center;
-	gap: 1em;
-}
-
-/* Tutorial modal buttons */
-
-.TutorialModalComponentStyle-contentWrapper > div.TutorialModalComponentStyle-navigationContainer > div:last-of-type > div {
-	padding: 0;
-	margin: 0;
-}
-
-/* Tutorial modal navigation button active */
-
-.TutorialModalComponentStyle-contentWrapper > div.TutorialModalComponentStyle-navigationContainer .TutorialModalComponentStyle-navigationButton:not(.ButtonComponentStyle-disabled) {
-	outline: none;
-	box-shadow: none;
-	border-radius: var(--severitium-border-radius);
-	background: var(--severitium-green-button-background);
-	border: var(--severitium-green-button-border-color) solid .1em;
-	transition: border .2s ease;
-}
-
-/* Button on hover */
-
-.TutorialModalComponentStyle-contentWrapper > div.TutorialModalComponentStyle-navigationContainer .TutorialModalComponentStyle-navigationButton:not(.ButtonComponentStyle-disabled):hover {
-	outline: none;
-	box-shadow: none;
-	background: var(--severitium-green-button-background);
-	border: var(--severitium-green-button-border-color-hover) solid .1em;
-}
-
-/* Button text */
-
-.TutorialModalComponentStyle-contentWrapper > div.TutorialModalComponentStyle-navigationContainer .TutorialModalComponentStyle-navigationButton:not(.ButtonComponentStyle-disabled) > span {
-	color: var(--severitium-green-button-color);
-}
-
-/* Tutorial modal navigation button disabled */
-
-.TutorialModalComponentStyle-contentWrapper > div.TutorialModalComponentStyle-navigationContainer .TutorialModalComponentStyle-navigationButton.ButtonComponentStyle-disabled {
-	background: var(--severitium-gray-button-background);
-	border: transparent solid .1em;
-	pointer-events: none;
-}
-
-/* Button text */
-
-.TutorialModalComponentStyle-contentWrapper > div.TutorialModalComponentStyle-navigationContainer .TutorialModalComponentStyle-navigationButton.ButtonComponentStyle-disabled > span {
-	color: var(--severitium-gray-button-color);
-	opacity: .5;
-}
-
-/* ITEM DESCRIPTION MODAL */
-
-/* Item description modal content container */
-
-.ItemDescriptionComponentStyle-commonBlockModal {
-	position: relative;
-	box-sizing: border-box;
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	justify-content: flex-start;
-	gap: 1em;
-	padding: 1em 2em;
-	background: var(--severitium-dark-transparent-background1);
-	-webkit-backdrop-filter: blur(.5em);
-			backdrop-filter: blur(.5em);
-	outline: none;
-	border: none;
-	border-left: .1em solid var(--severitium-gray-color);
-	box-shadow: none;
-	border-radius: 0;
-	-webkit-animation: fadeInUpModal .3s ease;
-			animation: fadeInUpModal .3s ease;
-}
-
-/* All direct childs inside the modal content container */
-
-.ItemDescriptionComponentStyle-commonBlockModal > * {
-	padding: 0;
-	margin: 0;
-}
-
-/* All childs and the container itself */
-
-.ItemDescriptionComponentStyle-commonBlockModal,
-.ItemDescriptionComponentStyle-commonBlockModal * {
-	box-sizing: border-box;
-}
-
-/* Item description modal header container element */
-
-.ItemDescriptionComponentStyle-commonBlockModal > div .HeadlineComponentStyle-popupHeadlineContent > span {
-	font-size: 1.5em;
-	color: var(--severitium-white-text-color);
-	text-transform: uppercase;
-	letter-spacing: .05em;
-}
-
-/* Item description modal header hotkey block */
-
-.ItemDescriptionComponentStyle-commonBlockModal > div[class*='header'i] .-commonBlockForHotKey {
-	display: none;
-}
-
-/* Item description modal cross close button */
-
-.ItemDescriptionComponentStyle-commonBlockModal > div .DialogContainerComponentStyle-imgClose {
-	display: none;
-}
-
-/* Item description modal content outer container */
-
-.ItemDescriptionComponentStyle-commonBlockModal > div.ItemDescriptionComponentStyle-contentModal,
-.ItemDescriptionComponentStyle-commonBlockModal div.ItemDescriptionComponentStyle-paddingHeaderModal + div:has(> .TutorialModalComponentStyle-contentContainer) {
-	height: auto;
-	flex: 1 1 auto;
-	overflow-y: auto;
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	justify-content: flex-start;
-	gap: 1em;
-}
-
-/* Item description modal media element */
-
-.ItemDescriptionComponentStyle-commonBlockModal > div.ItemDescriptionComponentStyle-contentModal .ItemDescriptionComponentStyle-commonBlockModal > *,
-.ItemDescriptionComponentStyle-commonBlockModal > div.ItemDescriptionComponentStyle-contentModal .TutorialModalComponentStyle-mediaContainer > *,
-.ItemDescriptionComponentStyle-commonBlockModal div.ItemDescriptionComponentStyle-paddingHeaderModal + div .TutorialModalComponentStyle-mediaContainer > img,
-.ItemDescriptionComponentStyle-commonBlockModal div.ItemDescriptionComponentStyle-paddingHeaderModal + div .TutorialModalComponentStyle-mediaContainer > video {
-	border-radius: var(--severitium-border-radius);
-}
-
-/* Empty media inside the item description modal */
-
-.ItemDescriptionComponentStyle-commonBlockModal > div.ItemDescriptionComponentStyle-contentModal .ItemDescriptionComponentStyle-commonBlockModal > *[src*='tutorial_empty'i],
-.ItemDescriptionComponentStyle-commonBlockModal > div.ItemDescriptionComponentStyle-contentModal .ItemDescriptionComponentStyle-commonBlockModal > *[src*='tutorial-empty'i],
-.ItemDescriptionComponentStyle-commonBlockModal > div.ItemDescriptionComponentStyle-contentModal .ItemDescriptionComponentStyle-commonBlockModal > *[src*='imgmodal.'i],
-.ItemDescriptionComponentStyle-commonBlockModal > div.ItemDescriptionComponentStyle-contentModal .TutorialModalComponentStyle-mediaContainer > *[src*='tutorial_empty'i],
-.ItemDescriptionComponentStyle-commonBlockModal > div.ItemDescriptionComponentStyle-contentModal .TutorialModalComponentStyle-mediaContainer > *[src*='tutorial-empty'i],
-.ItemDescriptionComponentStyle-commonBlockModal > div.ItemDescriptionComponentStyle-contentModal .TutorialModalComponentStyle-mediaContainer > *[src*='imgmodal.'i],
-.ItemDescriptionComponentStyle-commonBlockModal div.ItemDescriptionComponentStyle-paddingHeaderModal + div .TutorialModalComponentStyle-mediaContainer > *[src*='tutorial_empty'i],
-.ItemDescriptionComponentStyle-commonBlockModal div.ItemDescriptionComponentStyle-paddingHeaderModal + div .TutorialModalComponentStyle-mediaContainer > *[src*='tutorial-empty'i],
-.ItemDescriptionComponentStyle-commonBlockModal div.ItemDescriptionComponentStyle-paddingHeaderModal + div .TutorialModalComponentStyle-mediaContainer > *[src*='imgmodal.'i] {
-	-webkit-filter: grayscale(1);
-	        filter: grayscale(1);
-}
-
-/* Quest description modal objective counter */
-
-.ItemDescriptionComponentStyle-commonBlockModal div.ItemDescriptionComponentStyle-paddingHeaderModal + div .TutorialModalComponentStyle-mediaContainer h2 {
-	color: var(--severitium-main-color);
-}
-
-/* Quest description locked timer block */
-
-.ItemDescriptionComponentStyle-commonBlockModal div.ItemDescriptionComponentStyle-paddingHeaderModal + div .TutorialModalComponentStyle-mediaContainer div:has(> .MainQuestComponentStyle-imgLockTimer) {
-	height: 100%;
-	display: flex;
-	flex-direction: row;
-	align-items: center;
-	justify-content: center;
-	gap: .5em;
-	padding: .25em .5em;
-	background: none;
-	background-color: var(--severitium-timer-color);
-	border-radius: var(--severitium-border-radius);
-}
-
-/* Quest description locked timer original lock icon */
-
-.ItemDescriptionComponentStyle-commonBlockModal div.ItemDescriptionComponentStyle-paddingHeaderModal + div .TutorialModalComponentStyle-mediaContainer div > .MainQuestComponentStyle-imgLockTimer {
-	display: none;
-}
-
-/* Quest description locked timer custom lock icon */
-
-.ItemDescriptionComponentStyle-commonBlockModal div.ItemDescriptionComponentStyle-paddingHeaderModal + div .TutorialModalComponentStyle-mediaContainer div:has(> .MainQuestComponentStyle-imgLockTimer)::before {
-	content: '';
-	height: 100%;
-	aspect-ratio: 1 / 1;
-	background-color: var(--severitium-black-text-color);
-	-webkit-mask-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 45"><path fill-rule="evenodd" d="M33.25 15h4.92c.53 0 1.04.21 1.41.59l1.83 1.83c.38.38.59.88.59 1.41v22.34c0 .53-.21 1.04-.59 1.41l-1.83 1.83c-.38.38-.88.59-1.41.59H3.83c-.53 0-1.04-.21-1.41-.59L.59 42.58C.21 42.2 0 41.7 0 41.17V18.83c0-.53.21-1.04.59-1.41l1.83-1.83c.38-.38.88-.59 1.41-.59h4.92c.14 0 .25-.11.25-.25v-2.32C9 5.8 14.18.1 20.81 0S33 5.31 33 12v2.75c0 .14.11.25.25.25m-4.75-.25v-2.44c0-4.11-3.16-7.69-7.27-7.81S13.5 7.78 13.5 12v2.75c0 .14.11.25.25.25h14.5c.14 0 .25-.11.25-.25M17.12 27.88l1.76-1.76a3 3 0 0 1 4.24 0l1.76 1.76a3 3 0 0 1 0 4.24l-1.76 1.76a3 3 0 0 1-4.24 0l-1.76-1.76a3 3 0 0 1 0-4.24"/></svg>');
-			mask-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 45"><path fill-rule="evenodd" d="M33.25 15h4.92c.53 0 1.04.21 1.41.59l1.83 1.83c.38.38.59.88.59 1.41v22.34c0 .53-.21 1.04-.59 1.41l-1.83 1.83c-.38.38-.88.59-1.41.59H3.83c-.53 0-1.04-.21-1.41-.59L.59 42.58C.21 42.2 0 41.7 0 41.17V18.83c0-.53.21-1.04.59-1.41l1.83-1.83c.38-.38.88-.59 1.41-.59h4.92c.14 0 .25-.11.25-.25v-2.32C9 5.8 14.18.1 20.81 0S33 5.31 33 12v2.75c0 .14.11.25.25.25m-4.75-.25v-2.44c0-4.11-3.16-7.69-7.27-7.81S13.5 7.78 13.5 12v2.75c0 .14.11.25.25.25h14.5c.14 0 .25-.11.25-.25M17.12 27.88l1.76-1.76a3 3 0 0 1 4.24 0l1.76 1.76a3 3 0 0 1 0 4.24l-1.76 1.76a3 3 0 0 1-4.24 0l-1.76-1.76a3 3 0 0 1 0-4.24"/></svg>');
-	-webkit-mask-size: contain;
-			mask-size: contain;
-	-webkit-mask-position: center;
-			mask-position: center;
-	-webkit-mask-repeat: no-repeat;
-			mask-repeat: no-repeat;
-}
-
-/* Quest description locked timer text */
-
-.ItemDescriptionComponentStyle-commonBlockModal div.ItemDescriptionComponentStyle-paddingHeaderModal + div .TutorialModalComponentStyle-mediaContainer div:has(> .MainQuestComponentStyle-imgLockTimer) span[id*='timer'i] {
-	margin: 0;
-	color: var(--severitium-black-text-color);
-}
-
-/* Quest description modal timer block */
-
-.ItemDescriptionComponentStyle-commonBlockModal div.ItemDescriptionComponentStyle-paddingHeaderModal + div .TutorialModalComponentStyle-mediaContainer .MainQuestComponentStyle-timer {
-	padding: 0 .25em;
-	background-color: var(--severitium-timer-color);
-	border-radius: var(--severitium-border-radius);
-	border: none;
-	outline: none;
-	box-shadow: none;
-}
-
-/* Quest description modal timer text */
-
-.ItemDescriptionComponentStyle-commonBlockModal div.ItemDescriptionComponentStyle-paddingHeaderModal + div .TutorialModalComponentStyle-mediaContainer .MainQuestComponentStyle-timer > span {
-	font-size: 1.1em;
-	letter-spacing: .05em;
-	color: var(--severitium-black-text-color);
-}
-
-/* Item description modal content inner container */
-
-.ItemDescriptionComponentStyle-commonBlockModal > div.ItemDescriptionComponentStyle-contentModal .TanksPartComponentStyle-contentContainer,
-.ItemDescriptionComponentStyle-commonBlockModal div.ItemDescriptionComponentStyle-paddingHeaderModal + div .TutorialModalComponentStyle-contentContainer {
-	height: auto;
-	margin: 0;
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	justify-content: flex-start;
-	gap: 1em;
-	align-self: flex-start;
-}
-
-/* Item description modal content paragraph */
-
-.ItemDescriptionComponentStyle-commonBlockModal > div.ItemDescriptionComponentStyle-contentModal .TanksPartComponentStyle-contentContainer > p,
-.ItemDescriptionComponentStyle-commonBlockModal div.ItemDescriptionComponentStyle-paddingHeaderModal + div .TutorialModalComponentStyle-contentContainer > p {
-	font-size: 1em;
-	color: var(--severitium-extra-light-gray-text-color);
-	line-height: 1.4;
-	align-self: flex-start;
-	text-align: justify;
-	padding: 0;
-	margin: 0;
-}
-
-/* Quest description modal rewards block */
-
-.ItemDescriptionComponentStyle-commonBlockModal div.ItemDescriptionComponentStyle-paddingHeaderModal + div .MainQuestComponentStyle-rewardsCommonBlock {
-	position: relative;
-	width: 100%;
-	height: auto;
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	justify-content: flex-start;
-	gap: .5em;
-	margin: 0;
-	margin-top: auto;
-	top: auto;
-	right: auto;
-	left: auto;
-	bottom: auto;
-}
-
-/* Quest description modal rewards block title */
-
-.ItemDescriptionComponentStyle-commonBlockModal div.ItemDescriptionComponentStyle-paddingHeaderModal + div .MainQuestComponentStyle-rewardsCommonBlock > span {
-	font-size: 1.25em;
-	color: var(--severitium-light-gray-text-color);
-	text-transform: uppercase;
-	letter-spacing: .05em;
-	margin: 0;
-	padding: 0;
-}
-
-/* Quest description modal rewards block reward container */
-
-.ItemDescriptionComponentStyle-commonBlockModal div.ItemDescriptionComponentStyle-paddingHeaderModal + div .MainQuestComponentStyle-rewardsCommonBlock .MainQuestComponentStyle-rewardsInDescriptionModal {
-	width: 100%;
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	justify-content: flex-start;
-	gap: .1em;
-	margin: 0;
-	padding: 0;
-	border-radius: 0;
-}
-
-/* Quest description modal rewards block reward item */
-
-.ItemDescriptionComponentStyle-commonBlockModal div.ItemDescriptionComponentStyle-paddingHeaderModal + div .MainQuestComponentStyle-rewardsCommonBlock .MainQuestComponentStyle-rewardsInDescriptionModal > div {
-	width: 100%;
-	height: auto;
-	display: flex;
-	flex-direction: row;
-	align-items: center;
-	justify-content: flex-start;
-	gap: 1em;
-	margin: 0;
-	padding: .5em 1em;
-	background: none;
-	background-color: var(--severitium-light-transparent-background3);
-	box-shadow: none;
-	border-radius: var(--severitium-border-radius);
-}
-
-/* Quest description modal rewards block reward item all childs inside */
-
-.ItemDescriptionComponentStyle-commonBlockModal div.ItemDescriptionComponentStyle-paddingHeaderModal + div .MainQuestComponentStyle-rewardsCommonBlock .MainQuestComponentStyle-rewardsInDescriptionModal > div > * {
-	position: relative;
-	margin: 0;
-}
-
-/* Quest description modal rewards block reward item icon */
-
-.ItemDescriptionComponentStyle-commonBlockModal div.ItemDescriptionComponentStyle-paddingHeaderModal + div .MainQuestComponentStyle-rewardsCommonBlock .MainQuestComponentStyle-rewardsInDescriptionModal > div > div[class*='backgroundimage'i] {
-	height: 2.5em;
-	width: 4em;
-}
-
-/* Quest description modal rewards block reward item name */
-
-.ItemDescriptionComponentStyle-commonBlockModal div.ItemDescriptionComponentStyle-paddingHeaderModal + div .MainQuestComponentStyle-rewardsCommonBlock .MainQuestComponentStyle-rewardsInDescriptionModal > div > h3 {
-	flex: 1 1 auto;
-	font-size: 1em;
-	color: var(--severitium-white-text-color);
-	text-transform: uppercase;
-}
-
-/* Quest description modal rewards block reward item count */
-
-.ItemDescriptionComponentStyle-commonBlockModal div.ItemDescriptionComponentStyle-paddingHeaderModal + div .MainQuestComponentStyle-rewardsCommonBlock .MainQuestComponentStyle-rewardsInDescriptionModal > div > span {
-	font-size: 1em;
-	color: var(--severitium-light-gray-text-color);
-}
-
-/* Item description modal navigation button active */
-
-.ItemDescriptionComponentStyle-commonBlockModal > div.TutorialModalComponentStyle-navigationButton:not(.ButtonComponentStyle-disabled),
-.ItemDescriptionComponentStyle-commonBlockModal > div.MainQuestComponentStyle-buttonContainer:not(.ButtonComponentStyle-disabled) {
-	position: relative;
-	width: 100%;
-	bottom: 0;
-	right: 0;
-	margin: 0;
-	outline: none;
-	box-shadow: none;
-	border-radius: var(--severitium-border-radius);
-	background: var(--severitium-green-button-background);
-	border: var(--severitium-green-button-border-color) solid .1em;
-	transition: border .2s ease;
-}
-
-/* Button on hover */
-
-.ItemDescriptionComponentStyle-commonBlockModal > div.TutorialModalComponentStyle-navigationButton:not(.ButtonComponentStyle-disabled):hover,
-.ItemDescriptionComponentStyle-commonBlockModal > div.MainQuestComponentStyle-buttonContainer:not(.ButtonComponentStyle-disabled):hover {
-	outline: none;
-	box-shadow: none;
-	background: var(--severitium-green-button-background);
-	border: var(--severitium-green-button-border-color-hover) solid .1em;
-}
-
-/* Button text */
-
-.ItemDescriptionComponentStyle-commonBlockModal > div.TutorialModalComponentStyle-navigationButton:not(.ButtonComponentStyle-disabled) > span,
-.ItemDescriptionComponentStyle-commonBlockModal > div.MainQuestComponentStyle-buttonContainer:not(.ButtonComponentStyle-disabled) > span {
-	color: var(--severitium-green-button-color);
-}
-
-/* Disabled button container */
-
-.ItemDescriptionComponentStyle-commonBlockModal > div:has(> div.MainQuestComponentStyle-buttonContainer) {
-	width: 100%;
-	height: fit-content;
-}
-
-/* Disabled button */
-
-.ItemDescriptionComponentStyle-commonBlockModal > div > div.MainQuestComponentStyle-buttonContainer {
-	width: 100%;
-	margin: 0;
-	pointer-events: none;
-	background: none;
-	border-radius: var(--severitium-border-radius);
-	border: var(--severitium-red-color) solid .1em;
-	outline: none;
-	box-shadow: none;
-}
-
-/* Disabled button text */
-
-.ItemDescriptionComponentStyle-commonBlockModal > div > div.MainQuestComponentStyle-buttonContainer > span {
-	color: var(--severitium-red-text-color);
-}
-
-/* Quest description modal unlock button */
-
-.ItemDescriptionComponentStyle-commonBlockModal > div.MainQuestComponentStyle-containerButtonStore:not(.ButtonComponentStyle-disabled) {
-	position: relative;
-	width: 100%;
-	bottom: 0;
-	right: 0;
-	margin: 0;
-	outline: none;
-	box-shadow: none;
-	border-radius: var(--severitium-border-radius);
-	background: var(--severitium-gold-button-background);
-	border: var(--severitium-gold-button-border-color) solid .1em;
-	transition: border .2s ease;
-}
-
-/* Button on hover */
-
-.ItemDescriptionComponentStyle-commonBlockModal > div.MainQuestComponentStyle-containerButtonStore:not(.ButtonComponentStyle-disabled):hover {
-	outline: none;
-	box-shadow: none;
-	background: var(--severitium-gold-button-background);
-	border: var(--severitium-gold-button-border-color-hover) solid .1em;
-}
-
-/* Button text */
-
-.ItemDescriptionComponentStyle-commonBlockModal > div.MainQuestComponentStyle-containerButtonStore:not(.ButtonComponentStyle-disabled) > span {
-	color: var(--severitium-gold-button-color);
-}
-
-/* Custom button hotkey */
-
-.ItemDescriptionComponentStyle-commonBlockModal:has(.HeadlineComponentStyle-popupHeadlineContent + .-commonBlockForHotKey) > div.TutorialModalComponentStyle-navigationButton::after {
-	content: 'Z';
-	position: absolute;
-	top: 50%;
-	left: 2em;
-	-webkit-transform: translateY(-50%);
-			transform: translateY(-50%);
-	background: transparent;
-	border: var(--severitium-gray-color) dashed .1em;
-	border-radius: var(--severitium-border-radius);
-	color: var(--severitium-dark-white-text-color);
-	height: auto;
-	min-height: auto;
-	max-height: none;
-	width: auto;
-	min-width: auto;
-	max-width: none;
-	padding: .1em .2em;
-}
-
-/* Needed rank container */
-
-.ItemDescriptionComponentStyle-commonBlockModal .MainQuestComponentStyle-needRank {
-	width: 100%;
-	height: auto;
-	margin: 0;
-	padding: 1em 0;
-	background: none;
-	box-shadow: none;
-	outline: none;
-	border-radius: var(--severitium-border-radius);
-	border: .1em solid var(--severitium-red-color);
-}
-
-/* Needed rank original lock icon */
-
-.ItemDescriptionComponentStyle-commonBlockModal .MainQuestComponentStyle-needRank > img[src*='missionlock'i] {
-	display: none;
-}
-
-/* Needed rank custom lock icon */
-
-.ItemDescriptionComponentStyle-commonBlockModal .MainQuestComponentStyle-needRank:has(> img[src*='missionlock'i])::before {
-	content: '';
-	width: 2em;
-	aspect-ratio: 1 / 1;
-	background-color: var(--severitium-red-color);
-	-webkit-mask-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 45"><path fill-rule="evenodd" d="M33.25 15h4.92c.53 0 1.04.21 1.41.59l1.83 1.83c.38.38.59.88.59 1.41v22.34c0 .53-.21 1.04-.59 1.41l-1.83 1.83c-.38.38-.88.59-1.41.59H3.83c-.53 0-1.04-.21-1.41-.59L.59 42.58C.21 42.2 0 41.7 0 41.17V18.83c0-.53.21-1.04.59-1.41l1.83-1.83c.38-.38.88-.59 1.41-.59h4.92c.14 0 .25-.11.25-.25v-2.32C9 5.8 14.18.1 20.81 0S33 5.31 33 12v2.75c0 .14.11.25.25.25m-4.75-.25v-2.44c0-4.11-3.16-7.69-7.27-7.81S13.5 7.78 13.5 12v2.75c0 .14.11.25.25.25h14.5c.14 0 .25-.11.25-.25M17.12 27.88l1.76-1.76a3 3 0 0 1 4.24 0l1.76 1.76a3 3 0 0 1 0 4.24l-1.76 1.76a3 3 0 0 1-4.24 0l-1.76-1.76a3 3 0 0 1 0-4.24"/></svg>');
-			mask-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 45"><path fill-rule="evenodd" d="M33.25 15h4.92c.53 0 1.04.21 1.41.59l1.83 1.83c.38.38.59.88.59 1.41v22.34c0 .53-.21 1.04-.59 1.41l-1.83 1.83c-.38.38-.88.59-1.41.59H3.83c-.53 0-1.04-.21-1.41-.59L.59 42.58C.21 42.2 0 41.7 0 41.17V18.83c0-.53.21-1.04.59-1.41l1.83-1.83c.38-.38.88-.59 1.41-.59h4.92c.14 0 .25-.11.25-.25v-2.32C9 5.8 14.18.1 20.81 0S33 5.31 33 12v2.75c0 .14.11.25.25.25m-4.75-.25v-2.44c0-4.11-3.16-7.69-7.27-7.81S13.5 7.78 13.5 12v2.75c0 .14.11.25.25.25h14.5c.14 0 .25-.11.25-.25M17.12 27.88l1.76-1.76a3 3 0 0 1 4.24 0l1.76 1.76a3 3 0 0 1 0 4.24l-1.76 1.76a3 3 0 0 1-4.24 0l-1.76-1.76a3 3 0 0 1 0-4.24"/></svg>');
-	-webkit-mask-size: contain;
-			mask-size: contain;
-	-webkit-mask-position: center;
-			mask-position: center;
-	-webkit-mask-repeat: no-repeat;
-			mask-repeat: no-repeat;
-}
-
-/* Needed rank timer */
-
-.ItemDescriptionComponentStyle-commonBlockModal .MainQuestComponentStyle-needRank span[id*='timer'i] {
-	color: var(--severitium-red-text-color);
-}
-
-/* RANKUP MODAL */
-
-/* Rankup modal container */
-
-.ModalStyle-rootHover > div.RankupComponentStyle-wrapper {
-	position: relative;
-	width: 100%;
-	height: -webkit-fit-content;
-	height: -moz-fit-content;
-	height: fit-content;
-	min-height: auto;
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	justify-content: center;
-	gap: 1em;
-	padding: 1.5em 0;
-	margin: 0;
-	border-radius: 0;
-	border-left: none;
-	border-right: none;
-	overflow: hidden;
-}
-
-/* Container pseudo-element for animation */
-
-.ModalStyle-rootHover > div.RankupComponentStyle-wrapper::before {
-	content: '';
-	position: absolute;
-	top: 50%;
-	left: 50%;
-	-webkit-transform: translate(-50%, -50%);
-			transform: translate(-50%, -50%);
-	width: 100%;
-	aspect-ratio: 1 / 1;
-	background: none;
-	background-color: var(--severitium-gray-color);
-	-webkit-mask-position: center center;
-	        mask-position: center center;
-	-webkit-mask-repeat: no-repeat;
-	        mask-repeat: no-repeat;
-	-webkit-mask-size: contain;
-	        mask-size: contain;
-	-webkit-mask-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="-500 -500 1000 1000" xmlns:xlink="http://www.w3.org/1999/xlink"><defs><radialGradient id="a" cx="0" cy="0" r="500" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="currentColor"/><stop offset=".5" stop-color="currentColor" stop-opacity=".4"/><stop offset=".8" stop-color="currentColor" stop-opacity="0"/></radialGradient></defs><g fill="url(%23a)"><path id="b" d="M-100-500 0 0l100-500z"/><use href="%23b"/><use href="%23b" transform="rotate(45)"/><use href="%23b" transform="rotate(90)"/><use href="%23b" transform="rotate(135)"/><use href="%23b" transform="rotate(180)"/><use href="%23b" transform="rotate(225)"/><use href="%23b" transform="rotate(270)"/><use href="%23b" transform="rotate(315)"/></g></svg>');
-	        mask-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="-500 -500 1000 1000" xmlns:xlink="http://www.w3.org/1999/xlink"><defs><radialGradient id="a" cx="0" cy="0" r="500" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="currentColor"/><stop offset=".5" stop-color="currentColor" stop-opacity=".4"/><stop offset=".8" stop-color="currentColor" stop-opacity="0"/></radialGradient></defs><g fill="url(%23a)"><path id="b" d="M-100-500 0 0l100-500z"/><use href="%23b"/><use href="%23b" transform="rotate(45)"/><use href="%23b" transform="rotate(90)"/><use href="%23b" transform="rotate(135)"/><use href="%23b" transform="rotate(180)"/><use href="%23b" transform="rotate(225)"/><use href="%23b" transform="rotate(270)"/><use href="%23b" transform="rotate(315)"/></g></svg>');
-	z-index: -1;
-	opacity: .25;
-	-webkit-animation: rotateRankup 10s linear infinite;
-	        animation: rotateRankup 10s linear infinite;
-}
-
-/* Rankup modal animation */
-
-@-webkit-keyframes rotateRankup {
-	0% {
-		-webkit-transform: translate(-50%, -50%) rotate(0deg);
-				transform: translate(-50%, -50%) rotate(0deg);
-	}
-	100% {
-		-webkit-transform: translate(-50%, -50%) rotate(360deg);
-				transform: translate(-50%, -50%) rotate(360deg);
-	}
-}
-
-@keyframes rotateRankup {
-	0% {
-		-webkit-transform: translate(-50%, -50%) rotate(0deg);
-				transform: translate(-50%, -50%) rotate(0deg);
-	}
-	100% {
-		-webkit-transform: translate(-50%, -50%) rotate(360deg);
-				transform: translate(-50%, -50%) rotate(360deg);
-	}
-}
-
-/* Rankup modal title */
-
-.RankupComponentStyle-wrapper .RankupComponentStyle-title {
-	position: relative;
-	top: auto;
-	left: auto;
-	right: auto;
-	bottom: auto;
-	padding: 0;
-	margin: 0;
-	font-size: 2.25em;
-	color: var(--severitium-white-text-color);
-	text-transform: uppercase;
-	letter-spacing: .05em;
-}
-
-/* Rankup modal content container */
-
-.RankupComponentStyle-wrapper .RankupRewardComponentStyle-rankWrapper {
-	width: 100%;
-	height: auto;
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	justify-content: center;
-	gap: 1em;
-	padding: 0;
-	margin: 0;
-}
-
-/* Rankup modal content label */
-
-.RankupComponentStyle-wrapper .RankupRewardComponentStyle-rankWrapper .RankupRewardComponentStyle-rankName {
-	font-size: 1.125em;
-	color: var(--severitium-white-text-color);
-	text-transform: uppercase;
-	padding: 0;
-	margin: 0;
-}
-
-/* Rankup modal original animation image */
-
-.RankupComponentStyle-wrapper .RankupRewardComponentStyle-rankWrapper img[src*='animationrank'i] {
-	display: none;
-}
-
-/* Rankup modal rank image */
-
-.RankupComponentStyle-wrapper .RankupRewardComponentStyle-rankWrapper .RankupRewardComponentStyle-rankPreview {
-	padding: 0;
-	margin: 0;
-}
-
-/* Rankup modal button container */
-
-.RankupComponentStyle-wrapper .RankupRewardComponentStyle-rankWrapper .RankupRewardComponentStyle-buttonNext {
-	background: none;
-	box-shadow: none;
-	border: none;
-	border-radius: 0;
-	padding: 0;
-	margin: 0;
-}
-
-/* Rankup modal button */
-
-.RankupComponentStyle-wrapper .RankupRewardComponentStyle-rankWrapper .RankupRewardComponentStyle-buttonNext > div.RankupRewardComponentStyle-buttonNext {
-	background: none;
-	outline: none;
-	box-shadow: none;
-	border-radius: var(--severitium-border-radius);
-	background-color: var(--severitium-green-button-background);
-	border: var(--severitium-green-button-border-color) solid .1em;
-	transition: border .2s ease;
-}
-
-/* Button on hover */
-
-.RankupComponentStyle-wrapper .RankupRewardComponentStyle-rankWrapper .RankupRewardComponentStyle-buttonNext > div.RankupRewardComponentStyle-buttonNext:hover {
-	background-color: var(--severitium-green-button-background);
-	border: var(--severitium-green-button-border-color-hover) solid .1em;
-}
-
-/* Button text */
-
-.RankupComponentStyle-wrapper .RankupRewardComponentStyle-rankWrapper .RankupRewardComponentStyle-buttonNext > div.RankupRewardComponentStyle-buttonNext h2 {
-	color: var(--severitium-green-button-color);
-	text-transform: uppercase;
-	font-size: 1em;
-	margin: 0;
-}
-
-/* SUPPLIES PURCHASE MODAL */
-
-/* Supplies purchase modal container */
-
-.SaleByKitStyle-commonBlockModal {
-	position: absolute;
-	left: 0;
-	box-sizing: border-box;
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	justify-content: flex-start;
-	gap: 1em;
-	padding: 1em 2em;
-	background: var(--severitium-dark-transparent-background1);
-	-webkit-backdrop-filter: blur(.5em);
-			backdrop-filter: blur(.5em);
-	outline: none;
-	border: none;
-	border-right: .1em solid var(--severitium-gray-color);
-	box-shadow: none;
-	border-radius: 0;
-	-webkit-animation: fadeInUpModal .3s ease;
-			animation: fadeInUpModal .3s ease;
-}
-
-/* Header container */
-
-.SaleByKitStyle-commonBlockModal .SaleByKitStyle-paddingHeaderModal {
-	width: 100%;
-	padding: 0;
-	margin: 0;
-}
-
-/* Header text block */
-
-.SaleByKitStyle-commonBlockModal .SaleByKitStyle-paddingHeaderModal .HeadlineComponentStyle-popupHeadlineContent {
-	flex-grow: 1;
-}
-
-/* Header hotkey */
-
-.SaleByKitStyle-commonBlockModal .SaleByKitStyle-paddingHeaderModal .-commonBlockForHotKey {
-	position: relative;
-	top: auto;
-	left: auto;
-	right: auto;
-	bottom: auto;
-	background: transparent;
-	border: var(--severitium-gray-color) dashed .1em;
-	border-radius: var(--severitium-border-radius);
-	color: var(--severitium-dark-white-text-color);
-	height: auto;
-	min-height: auto;
-	max-height: none;
-	width: auto;
-	min-width: auto;
-	max-width: none;
-	padding: .1em .2em;
-	margin: 0;
-	margin-right: .75em;
-}
-
-/* Close button */
-
-.SaleByKitStyle-commonBlockModal .SaleByKitStyle-paddingHeaderModal .DialogContainerComponentStyle-imgClose {
-	position: relative;
-	top: auto;
-	left: auto;
-	right: auto;
-	bottom: auto;
-	margin: 0;
-}
-
-/* Content container */
-
-.SaleByKitStyle-commonBlockModal .SaleByKitStyle-paddingHeaderModal + div {
-	width: 100% !important;
-	height: auto !important;
-	flex-grow: 1;
-	display: grid;
-	grid-template-columns: repeat(2, 1fr);
-	gap: 1em;
-	align-items: start;
-}
-
-/* Single card */
-
-.SaleByKitStyle-commonBlockModal div > .SaleByKitStyle-commonCard {
-	width: 100%;
-	height: 100%;
-	background: none;
-	background-color: var(--severitium-light-transparent-background3);
-	box-shadow: none;
-	border-radius: var(--severitium-border-radius);
-	border: .1em solid var(--severitium-gray-color);
-	box-shadow: none;
-	margin: 0;
-	transition: border-color .2s ease, background-color .2s ease;
-}
-
-/* Card on hover */
-
-.SaleByKitStyle-commonBlockModal div > .SaleByKitStyle-commonCard:hover {
-	border-color: var(--severitium-extra-light-gray-color);
-}
-
-/* Card on active */
-
-.SaleByKitStyle-commonBlockModal div > .SaleByKitStyle-commonCard:active {
-	box-shadow: none;
-	background: none;
-	background-color: var(--severitium-light-transparent-background2);
-	border-color: var(--severitium-extra-light-gray-color);
-}
-
-/* Single card inner containers */
-
-.SaleByKitStyle-commonBlockModal div > .SaleByKitStyle-commonCard .SaleByKitStyle-card {
-	position: absolute;
-	width: 100%;
-	height: 100%;
-	padding: 1em;
-}
-
-/* Item description container */
-
-.SaleByKitStyle-commonBlockModal div > .SaleByKitStyle-commonCard .SaleByKitStyle-card:nth-child(2) {
-	position: relative;
-}
-
-.SaleByKitStyle-commonBlockModal div > .SaleByKitStyle-commonCard .SaleByKitStyle-card:nth-child(2):active {
-	background: none !important;
-	box-shadow: none !important;
-	border: none !important;
-}
-
-/* Item amount text */
-
-.SaleByKitStyle-commonBlockModal div > .SaleByKitStyle-commonCard .SaleByKitStyle-card h2 {
-	color: var(--severitium-white-text-color);
-}
-
-/* Item description image */
-
-.SaleByKitStyle-commonBlockModal div > .SaleByKitStyle-commonCard .SaleByKitStyle-card:nth-child(2) div[class*='backgroundimage'i] {
-	margin: 2em 0;
-}
-
-/* Price block */
-
-.SaleByKitStyle-commonBlockModal div > .SaleByKitStyle-commonCard .SaleByKitStyle-card .SaleByKitStyle-blockPrice {
-	top: auto;
-	left: auto;
-	right: auto;
-	bottom: auto;
-	width: 100%;
-	height: auto;
-	display: flex;
-	flex-direction: row;
-	align-items: center;
-	justify-content: flex-end;
-	gap: .5em;
-}
-
-/* Price inner block */
-
-.SaleByKitStyle-commonBlockModal div > .SaleByKitStyle-commonCard .SaleByKitStyle-card .SaleByKitStyle-blockPrice > div {
-	margin: 0;
-}
-
-/* Price text for crystals */
-
-.SaleByKitStyle-commonBlockModal div > .SaleByKitStyle-commonCard .SaleByKitStyle-card .SaleByKitStyle-blockPrice .GarageItemComponentStyle-itemPriceInCrystals span {
-	color: var(--severitium-crystal-color);
-}
-
-/* Price text for tankoins */
-
-.SaleByKitStyle-commonBlockModal div > .SaleByKitStyle-commonCard .SaleByKitStyle-card .SaleByKitStyle-blockPrice .GarageItemComponentStyle-itemPriceInTankoins span {
-	color: var(--severitium-tancoin-color);
-}
-
-/* Price text for rubies */
-
-.SaleByKitStyle-commonBlockModal div > .SaleByKitStyle-commonCard .SaleByKitStyle-card .SaleByKitStyle-blockPrice .GarageItemComponentStyle-itemPriceInRubies span {
-	color: var(--severitium-ruby-color);
-}
-
-/* Discount block */
-
-.SaleByKitStyle-commonBlockModal div > .SaleByKitStyle-commonCard .SaleByKitStyle-card .SaleByKitStyle-blockPrice .GarageCommonStyle-discountLabel {
-	width: auto;
-	height: auto;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	padding: .1em .25em;
-	background-color: var(--severitium-red-color);
-	border: none;
-	border-radius: var(--severitium-border-radius);
-}
-
-/* Discount text */
-
-.SaleByKitStyle-commonBlockModal div > .SaleByKitStyle-commonCard .SaleByKitStyle-card .SaleByKitStyle-blockPrice .GarageCommonStyle-discountLabel span {
-	margin: 0;
-	padding: 0;
-	text-align: center;
-	font-family: BaseFontMedium, FallbackFontMedium;
-	font-size: 1em;
-	color: var(--severitium-black-text-color);
-}
-
-/* Original purchased icon */
-
-.SaleByKitStyle-commonBlockModal div > .SaleByKitStyle-commonCard .SaleByKitStyle-card:nth-child(1) img[src*='shopicon'i] {
-	display: none;
-}
-
-/* Custom purchased icon */
-
-.SaleByKitStyle-commonBlockModal div > .SaleByKitStyle-commonCard .SaleByKitStyle-card:nth-child(1)::after {
-	content: '';
-	position: absolute;
-	top: 50%;
-	left: 50%;
-	transform: translate(-50%, -50%);
-	width: 2.5em;
-	aspect-ratio: 1 / 1;
-	background-color: var(--severitium-yellow-color);
-	-webkit-mask-position: center center;
-			mask-position: center center;
-	-webkit-mask-repeat: no-repeat;
-			mask-repeat: no-repeat;
-	-webkit-mask-size: contain;
-			mask-size: contain;
-	-webkit-mask-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56"><path d="m46 11-9 24H13v-3h22.125l1.125-3H13l-3-12h30.75L43 11zM19 41a3 3 0 1 1-6 0 3 3 0 0 1 6 0m18 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/></svg>');
-			mask-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56"><path d="m46 11-9 24H13v-3h22.125l1.125-3H13l-3-12h30.75L43 11zM19 41a3 3 0 1 1-6 0 3 3 0 0 1 6 0m18 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/></svg>');
-}
-
-/* "Purchased" text */
-
-.SaleByKitStyle-commonBlockModal div > .SaleByKitStyle-commonCard .SaleByKitStyle-card h3 {
-	font-size: .8em;
-	color: var(--severitium-light-gray-color);
-}
-
-/* LOW GS MM MODAL */
-
-/* Modal container and all elements inside */
-
-.ModalStyle-root > div:has(img[src*='/gs.'i]),
-.ModalStyle-root > div:has(img[src*='/gs.'i]) * {
-	box-sizing: border-box !important;
-}
-
-/* Modal container */
-
-.ModalStyle-root > div:has(img[src*='/gs.'i]) {
-	width: fit-content !important;
-	height: fit-content !important;
-	display: flex;
-	flex-direction: row;
-	align-items: center;
-	justify-content: center;
-	padding: 0;
-	position: relative;
-	background: var(--severitium-dark-transparent-background1) !important;
-	-webkit-backdrop-filter: blur(.5em);
-			backdrop-filter: blur(.5em);
-	outline: none !important;
-	box-shadow: none;
-	border-radius: var(--severitium-border-radius) !important;
-	border: .1em solid var(--severitium-gray-color) !important;
-}
-
-/* GS image container */
-
-.ModalStyle-root > div div:has(> img[src*='/gs.'i]) {
-	width: auto !important;
-	height: auto !important;
-	min-height: 0;
-	align-self: stretch;
-	padding: 0 2.5em;
-	border: none !important;
-	border-right: .1em solid var(--severitium-gray-color) !important;
-}
-
-/* GS original image */
-
-.ModalStyle-root > div img[src*='/gs.'i] {
-	display: none;
-}
-
-/* GS custom image */
-
-.ModalStyle-root > div div:has(> img[src*='/gs.'i])::before {
-	content: '';
-	width: 10em;
-	aspect-ratio: 1 / 1;
-	background-color: var(--severitium-white-color);
-	-webkit-mask-position: center center;
-			mask-position: center center;
-	-webkit-mask-repeat: no-repeat;
-			mask-repeat: no-repeat;
-	-webkit-mask-size: contain;
-			mask-size: contain;
-	-webkit-mask-image: url('data:image/svg+xml,<svg viewBox="0 0 24 12" xmlns="http://www.w3.org/2000/svg"><path d="M0 2.4 2.4 0H12L9.6 2.4H2.4v7.2h7.2V7.2H4.8V4.8h4.8L12 7.2v2.4L9.6 12H2.4L0 9.6zM24 0h-9.6L12 2.4v2.4l2.4 2.4h7.2v2.4h-7.2L12 12h9.6L24 9.6V7.2l-2.4-2.4h-7.2V2.4h7.2z"/></svg>');
-			mask-image: url('data:image/svg+xml,<svg viewBox="0 0 24 12" xmlns="http://www.w3.org/2000/svg"><path d="M0 2.4 2.4 0H12L9.6 2.4H2.4v7.2h7.2V7.2H4.8V4.8h4.8L12 7.2v2.4L9.6 12H2.4L0 9.6zM24 0h-9.6L12 2.4v2.4l2.4 2.4h7.2v2.4h-7.2L12 12h9.6L24 9.6V7.2l-2.4-2.4h-7.2V2.4h7.2z"/></svg>');
-}
-
-/* Header block */
-
-.ModalStyle-root > div div:has(> div > .GSWarningComponentStyle-closeImage) {
-	min-height: auto !important;
-	height: fit-content !important;
-	padding: .5em 2em !important;
-	border: none !important;
-	border-bottom: .1em solid var(--severitium-gray-color) !important;
-}
-
-/* Header text */
-
-.ModalStyle-root > div div:has(> .GSWarningComponentStyle-closeImage) > h1 {
-	font-size: 1.5em !important;
-	text-transform: uppercase !important;
-	color: var(--severitium-white-text-color);
-}
-
-/* Close button */
-
-.ModalStyle-root > div div > .GSWarningComponentStyle-closeImage {
-	width: 1.5em !important;
-	height: 1.5em !important;
-	margin: 0 !important;
-}
-
-/* Content container */
-
-.ModalStyle-root > div div:has(> .GSWarningComponentStyle-closeImage) + div {
-	width: auto !important;
-	height: auto !important;
-	align-self: stretch;
-	padding: 2em !important;
-	color: var(--severitium-extra-light-gray-text-color);
-}
-
-/* All direct childs of the content container */
-
-.ModalStyle-root > div div:has(> .GSWarningComponentStyle-closeImage) + div > div {
-	width: 100% !important;
-	padding: 0 !important;
-	border: none !important;
-	color: inherit !important;
-	font-size: 1em;
-}
-
-/* Description text */
-
-.ModalStyle-root > div div:has(> .GSWarningComponentStyle-closeImage) + div > div:not(:has(*)) {
-	color: var(--severitium-extra-light-gray-text-color) !important;
-	line-height: 1.4em;
-	padding: 0 0 1.5em 0 !important;
-}
-
-/* Gearscore text containers */
-
-.ModalStyle-root > div div:has(> .GSWarningComponentStyle-closeImage) + div > div:has(> div) {
-	padding: .5em .25em !important;
-}
-
-/* Current gearscore container */
-
-.ModalStyle-root > div div:has(> .GSWarningComponentStyle-closeImage) + div > div:has(> div):nth-of-type(2) {
-	border-bottom: .1em solid var(--severitium-gray-color) !important;
-}
-
-/* Current gearscore */
-
-.ModalStyle-root > div div:has(> .GSWarningComponentStyle-closeImage) + div > div:has(> div):nth-of-type(2) > div {
-	color: var(--severitium-red-text-color) !important;
-}
-
-/* Needed gearscore container */
-
-.ModalStyle-root > div div:has(> .GSWarningComponentStyle-closeImage) + div > div:has(> div):last-of-type {
-	border-top: .1em solid var(--severitium-gray-color) !important;
-}
-
-/* Needed gearscore */
-
-.ModalStyle-root > div div:has(> .GSWarningComponentStyle-closeImage) + div > div:has(> div):last-of-type > div {
-	color: var(--severitium-green-text-color) !important;
-}
-
-/* Buttons container */
-
-.ModalStyle-root > div div:has(> .GSWarningComponentStyle-closeImage) + div + div {
-	width: 100% !important;
-	padding: 1em 2em !important;
-	display: flex;
-	flex-direction: row;
-	align-items: center;
-	justify-content: center;
-	gap: 1em;
-}
-
-/* Each button */
-
-.ModalStyle-root > div div:has(> .GSWarningComponentStyle-closeImage) + div + div > div {
-	width: auto !important;
-	padding: .25em 1em !important;
-	display: flex;
-	flex-direction: row-reverse;
-	align-items: center;
-	justify-content: center;
-	gap: .5em;
-	outline: none;
-	box-shadow: none;
-	border-radius: var(--severitium-border-radius);
-	flex-grow: 1;
-	align-self: stretch;
-	transition: border-color .2s ease;
-}
-
-/* Hotkey containers for buttons */
-
-.ModalStyle-root > div div:has(> .GSWarningComponentStyle-closeImage) + div + div > div div:has(> h3[class*='hotkey'i]) {
-	position: relative !important;
-	width: auto;
-	height: auto;
-}
-
-/* Hotkeys for buttons */
-
-.ModalStyle-root > div div:has(> .GSWarningComponentStyle-closeImage) + div + div > div h3[class*='hotkey'i] {
-	position: relative;
-	top: auto;
-	left: auto;
-	right: auto;
-	bottom: auto;
-	background: transparent;
-	border: var(--severitium-gray-color) dashed .1em;
-	border-radius: var(--severitium-border-radius);
-	color: var(--severitium-dark-white-text-color);
-	height: auto;
-	min-height: auto;
-	max-height: none;
-	width: auto;
-	min-width: auto;
-	max-width: none;
-	padding: .1em .2em;
-	margin: 0;
-}
-
-/* Space between buttons */
-
-.ModalStyle-root > div div:has(> .GSWarningComponentStyle-closeImage) + div + div > div:not(:has(*)) {
-	display: none;
-}
-
-/* Gray button */
-
-.ModalStyle-root > div div:has(> .GSWarningComponentStyle-closeImage) + div + div > div:first-of-type {
-	background: var(--severitium-gray-button-background);
-	border: var(--severitium-gray-button-border-color) solid .1em;
-}
-
-/* Button on hover */
-
-.ModalStyle-root > div div:has(> .GSWarningComponentStyle-closeImage) + div + div > div:first-of-type:hover {
-	border-color: var(--severitium-gray-button-border-color-hover);
-}
-
-/* Button text */
-
-.ModalStyle-root > div div:has(> .GSWarningComponentStyle-closeImage) + div + div > div:first-of-type > span {
-	color: var(--severitium-gray-button-color);
-}
-
-/* Green button */
-
-.ModalStyle-root > div div:has(> .GSWarningComponentStyle-closeImage) + div + div > div:last-of-type {
-	background: var(--severitium-green-button-background);
-	border: var(--severitium-green-button-border-color) solid .1em;
-}
-
-/* Button on hover */
-
-.ModalStyle-root > div div:has(> .GSWarningComponentStyle-closeImage) + div + div > div:last-of-type:hover {
-	border-color: var(--severitium-green-button-border-color-hover);
-}
-
-/* Button text */
-
-.ModalStyle-root > div div:has(> .GSWarningComponentStyle-closeImage) + div + div > div:last-of-type > span {
-	color: var(--severitium-green-button-color);
-}
-
-/* DELETE FRIEND MODAL */
-
-/* Modal container */
-
-.ModalStyle-shaded > div:has(.FriendListComponentStyle-commonBlockText > span) {
-	padding: 0;
-}
-
-/* Header container */
-
-.ModalStyle-shaded > div:has(.FriendListComponentStyle-commonBlockText > span) .HeadlineComponentStyle-popupHeadlineContent {
-	padding: 1em;
-}
-
-/* Content container */
-
-.ModalStyle-shaded > div:has(.FriendListComponentStyle-commonBlockText > span) .FriendListComponentStyle-commonBlockText {
-	display: flex;
-	flex-direction: column;
-	flex: 1 1 auto;
-	justify-content: center;
-	align-items: center;
-	padding: 1em;
-}
-
-/* Buttons container */
-
-.ModalStyle-shaded > div:has(.FriendListComponentStyle-commonBlockText > span) div:nth-of-type(3) {
-	padding: 1em;
 }

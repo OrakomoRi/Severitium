@@ -1,6 +1,6 @@
 # :sparkles: Modal
 
-Stylization of all modal and dialog windows in the game. They appear when shopping in the store, when exiting a battle/game, when entering pro-battles and many other places.
+Base styling framework and shared behavior for standard dialog windows in the game (overlays, card skin, standard dialog layout, headers, buttons, hotkeys, inline currency coloring, close icon, links, and secondary promo modals). Specialized modals live in their own modules under `General/` or their respective domain folders.
 
 ## :information_source: Design
 
@@ -13,13 +13,3 @@ Stylization of all modal and dialog windows in the game. They appear when shoppi
 #### New
 
 ![](/images/general/new/modal.png)
-
-### Conversion modal window
-
-#### Old
-
-![](/images/general/old/conversionmodal.png)
-
-#### New
-
-![](/images/general/new/conversionmodal.png)

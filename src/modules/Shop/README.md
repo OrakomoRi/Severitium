@@ -4,6 +4,7 @@ This is where all the logic and styling for store or store-related elements is s
 
 ## :file_folder: Modules
 
+- [Converter modal](./ConverterModal/README.md)
 - [Main screen](./MainScreen/README.md)
 - [Payment screen](./PaymentScreen/README.md)
 - [Purchase screen](./PurchaseScreen/README.md)

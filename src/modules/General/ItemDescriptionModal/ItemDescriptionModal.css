@@ -1,0 +1,440 @@
+/* Item description modal content container */
+
+.ModalStyle-shaded .ItemDescriptionComponentStyle-commonBlockModal {
+	position: relative;
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: flex-start;
+	gap: 1em;
+	padding: 1em 2em;
+	background: var(--severitium-dark-transparent-background1);
+	-webkit-backdrop-filter: blur(.5em);
+			backdrop-filter: blur(.5em);
+	outline: none;
+	border: none;
+	border-left: .1em solid var(--severitium-gray-color);
+	box-shadow: none;
+	border-radius: 0;
+	-webkit-animation: fadeInUpModal .3s ease;
+			animation: fadeInUpModal .3s ease;
+}
+
+/* All direct childs inside the modal content container */
+
+.ItemDescriptionComponentStyle-commonBlockModal > * {
+	padding: 0;
+	margin: 0;
+}
+
+/* All childs and the container itself */
+
+.ItemDescriptionComponentStyle-commonBlockModal,
+.ItemDescriptionComponentStyle-commonBlockModal * {
+	box-sizing: border-box;
+}
+
+/* Item description modal header container element */
+
+.ItemDescriptionComponentStyle-commonBlockModal > div .HeadlineComponentStyle-popupHeadlineContent > span {
+	font-size: 1.5em;
+	color: var(--severitium-white-text-color);
+	text-transform: uppercase;
+	letter-spacing: .05em;
+}
+
+/* Item description modal header hotkey block */
+
+.ItemDescriptionComponentStyle-commonBlockModal > div[class*='header'i] .-commonBlockForHotKey {
+	display: none;
+}
+
+/* Item description modal cross close button */
+
+.ItemDescriptionComponentStyle-commonBlockModal > div .DialogContainerComponentStyle-imgClose {
+	display: none;
+}
+
+/* Item description modal content outer container */
+
+.ItemDescriptionComponentStyle-commonBlockModal > div.ItemDescriptionComponentStyle-contentModal,
+.ItemDescriptionComponentStyle-commonBlockModal div.ItemDescriptionComponentStyle-paddingHeaderModal + div:has(> .TutorialModalComponentStyle-contentContainer) {
+	height: auto;
+	flex: 1 1 auto;
+	overflow-y: auto;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: flex-start;
+	gap: 1em;
+}
+
+/* Item description modal media element */
+
+.ItemDescriptionComponentStyle-commonBlockModal > div.ItemDescriptionComponentStyle-contentModal .ItemDescriptionComponentStyle-commonBlockModal > *,
+.ItemDescriptionComponentStyle-commonBlockModal > div.ItemDescriptionComponentStyle-contentModal .TutorialModalComponentStyle-mediaContainer > *,
+.ItemDescriptionComponentStyle-commonBlockModal div.ItemDescriptionComponentStyle-paddingHeaderModal + div .TutorialModalComponentStyle-mediaContainer > img,
+.ItemDescriptionComponentStyle-commonBlockModal div.ItemDescriptionComponentStyle-paddingHeaderModal + div .TutorialModalComponentStyle-mediaContainer > video {
+	border-radius: var(--severitium-border-radius);
+}
+
+/* Empty media inside the item description modal */
+
+.ItemDescriptionComponentStyle-commonBlockModal > div.ItemDescriptionComponentStyle-contentModal .ItemDescriptionComponentStyle-commonBlockModal > *[src*='tutorial_empty'i],
+.ItemDescriptionComponentStyle-commonBlockModal > div.ItemDescriptionComponentStyle-contentModal .ItemDescriptionComponentStyle-commonBlockModal > *[src*='tutorial-empty'i],
+.ItemDescriptionComponentStyle-commonBlockModal > div.ItemDescriptionComponentStyle-contentModal .ItemDescriptionComponentStyle-commonBlockModal > *[src*='imgmodal.'i],
+.ItemDescriptionComponentStyle-commonBlockModal > div.ItemDescriptionComponentStyle-contentModal .TutorialModalComponentStyle-mediaContainer > *[src*='tutorial_empty'i],
+.ItemDescriptionComponentStyle-commonBlockModal > div.ItemDescriptionComponentStyle-contentModal .TutorialModalComponentStyle-mediaContainer > *[src*='tutorial-empty'i],
+.ItemDescriptionComponentStyle-commonBlockModal > div.ItemDescriptionComponentStyle-contentModal .TutorialModalComponentStyle-mediaContainer > *[src*='imgmodal.'i],
+.ItemDescriptionComponentStyle-commonBlockModal div.ItemDescriptionComponentStyle-paddingHeaderModal + div .TutorialModalComponentStyle-mediaContainer > *[src*='tutorial_empty'i],
+.ItemDescriptionComponentStyle-commonBlockModal div.ItemDescriptionComponentStyle-paddingHeaderModal + div .TutorialModalComponentStyle-mediaContainer > *[src*='tutorial-empty'i],
+.ItemDescriptionComponentStyle-commonBlockModal div.ItemDescriptionComponentStyle-paddingHeaderModal + div .TutorialModalComponentStyle-mediaContainer > *[src*='imgmodal.'i] {
+	-webkit-filter: grayscale(1);
+	        filter: grayscale(1);
+}
+
+/* Quest description modal objective counter */
+
+.ItemDescriptionComponentStyle-commonBlockModal div.ItemDescriptionComponentStyle-paddingHeaderModal + div .TutorialModalComponentStyle-mediaContainer h2 {
+	color: var(--severitium-main-color);
+}
+
+/* Quest description locked timer block */
+
+.ItemDescriptionComponentStyle-commonBlockModal div.ItemDescriptionComponentStyle-paddingHeaderModal + div .TutorialModalComponentStyle-mediaContainer div:has(> .MainQuestComponentStyle-imgLockTimer) {
+	height: 100%;
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-content: center;
+	gap: .5em;
+	padding: .25em .5em;
+	background: none;
+	background-color: var(--severitium-timer-color);
+	border-radius: var(--severitium-border-radius);
+}
+
+/* Quest description locked timer original lock icon */
+
+.ItemDescriptionComponentStyle-commonBlockModal div.ItemDescriptionComponentStyle-paddingHeaderModal + div .TutorialModalComponentStyle-mediaContainer div > .MainQuestComponentStyle-imgLockTimer {
+	display: none;
+}
+
+/* Quest description locked timer custom lock icon */
+
+.ItemDescriptionComponentStyle-commonBlockModal div.ItemDescriptionComponentStyle-paddingHeaderModal + div .TutorialModalComponentStyle-mediaContainer div:has(> .MainQuestComponentStyle-imgLockTimer)::before {
+	content: '';
+	height: 100%;
+	aspect-ratio: 1 / 1;
+	background-color: var(--severitium-black-text-color);
+	-webkit-mask-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 45"><path fill-rule="evenodd" d="M33.25 15h4.92c.53 0 1.04.21 1.41.59l1.83 1.83c.38.38.59.88.59 1.41v22.34c0 .53-.21 1.04-.59 1.41l-1.83 1.83c-.38.38-.88.59-1.41.59H3.83c-.53 0-1.04-.21-1.41-.59L.59 42.58C.21 42.2 0 41.7 0 41.17V18.83c0-.53.21-1.04.59-1.41l1.83-1.83c.38-.38.88-.59 1.41-.59h4.92c.14 0 .25-.11.25-.25v-2.32C9 5.8 14.18.1 20.81 0S33 5.31 33 12v2.75c0 .14.11.25.25.25m-4.75-.25v-2.44c0-4.11-3.16-7.69-7.27-7.81S13.5 7.78 13.5 12v2.75c0 .14.11.25.25.25h14.5c.14 0 .25-.11.25-.25M17.12 27.88l1.76-1.76a3 3 0 0 1 4.24 0l1.76 1.76a3 3 0 0 1 0 4.24l-1.76 1.76a3 3 0 0 1-4.24 0l-1.76-1.76a3 3 0 0 1 0-4.24"/></svg>');
+			mask-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 45"><path fill-rule="evenodd" d="M33.25 15h4.92c.53 0 1.04.21 1.41.59l1.83 1.83c.38.38.59.88.59 1.41v22.34c0 .53-.21 1.04-.59 1.41l-1.83 1.83c-.38.38-.88.59-1.41.59H3.83c-.53 0-1.04-.21-1.41-.59L.59 42.58C.21 42.2 0 41.7 0 41.17V18.83c0-.53.21-1.04.59-1.41l1.83-1.83c.38-.38.88-.59 1.41-.59h4.92c.14 0 .25-.11.25-.25v-2.32C9 5.8 14.18.1 20.81 0S33 5.31 33 12v2.75c0 .14.11.25.25.25m-4.75-.25v-2.44c0-4.11-3.16-7.69-7.27-7.81S13.5 7.78 13.5 12v2.75c0 .14.11.25.25.25h14.5c.14 0 .25-.11.25-.25M17.12 27.88l1.76-1.76a3 3 0 0 1 4.24 0l1.76 1.76a3 3 0 0 1 0 4.24l-1.76 1.76a3 3 0 0 1-4.24 0l-1.76-1.76a3 3 0 0 1 0-4.24"/></svg>');
+	-webkit-mask-size: contain;
+			mask-size: contain;
+	-webkit-mask-position: center;
+			mask-position: center;
+	-webkit-mask-repeat: no-repeat;
+			mask-repeat: no-repeat;
+}
+
+/* Quest description locked timer text */
+
+.ItemDescriptionComponentStyle-commonBlockModal div.ItemDescriptionComponentStyle-paddingHeaderModal + div .TutorialModalComponentStyle-mediaContainer div:has(> .MainQuestComponentStyle-imgLockTimer) span[id*='timer'i] {
+	margin: 0;
+	color: var(--severitium-black-text-color);
+}
+
+/* Quest description modal timer block */
+
+.ItemDescriptionComponentStyle-commonBlockModal div.ItemDescriptionComponentStyle-paddingHeaderModal + div .TutorialModalComponentStyle-mediaContainer .MainQuestComponentStyle-timer {
+	padding: 0 .25em;
+	background-color: var(--severitium-timer-color);
+	border-radius: var(--severitium-border-radius);
+	border: none;
+	outline: none;
+	box-shadow: none;
+}
+
+/* Quest description modal timer text */
+
+.ItemDescriptionComponentStyle-commonBlockModal div.ItemDescriptionComponentStyle-paddingHeaderModal + div .TutorialModalComponentStyle-mediaContainer .MainQuestComponentStyle-timer > span {
+	font-size: 1.1em;
+	letter-spacing: .05em;
+	color: var(--severitium-black-text-color);
+}
+
+/* Item description modal content inner container */
+
+.ItemDescriptionComponentStyle-commonBlockModal > div.ItemDescriptionComponentStyle-contentModal .TanksPartComponentStyle-contentContainer,
+.ItemDescriptionComponentStyle-commonBlockModal div.ItemDescriptionComponentStyle-paddingHeaderModal + div .TutorialModalComponentStyle-contentContainer {
+	height: auto;
+	margin: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: flex-start;
+	gap: 1em;
+	align-self: flex-start;
+}
+
+/* Item description modal content paragraph */
+
+.ItemDescriptionComponentStyle-commonBlockModal > div.ItemDescriptionComponentStyle-contentModal .TanksPartComponentStyle-contentContainer > p,
+.ItemDescriptionComponentStyle-commonBlockModal div.ItemDescriptionComponentStyle-paddingHeaderModal + div .TutorialModalComponentStyle-contentContainer > p {
+	font-size: 1em;
+	color: var(--severitium-extra-light-gray-text-color);
+	line-height: 1.4;
+	align-self: flex-start;
+	text-align: justify;
+	padding: 0;
+	margin: 0;
+}
+
+/* Quest description modal rewards block */
+
+.ItemDescriptionComponentStyle-commonBlockModal div.ItemDescriptionComponentStyle-paddingHeaderModal + div .MainQuestComponentStyle-rewardsCommonBlock {
+	position: relative;
+	width: 100%;
+	height: auto;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: flex-start;
+	gap: .5em;
+	margin: 0;
+	margin-top: auto;
+	top: auto;
+	right: auto;
+	left: auto;
+	bottom: auto;
+}
+
+/* Quest description modal rewards block title */
+
+.ItemDescriptionComponentStyle-commonBlockModal div.ItemDescriptionComponentStyle-paddingHeaderModal + div .MainQuestComponentStyle-rewardsCommonBlock > span {
+	font-size: 1.25em;
+	color: var(--severitium-light-gray-text-color);
+	text-transform: uppercase;
+	letter-spacing: .05em;
+	margin: 0;
+	padding: 0;
+}
+
+/* Quest description modal rewards block reward container */
+
+.ItemDescriptionComponentStyle-commonBlockModal div.ItemDescriptionComponentStyle-paddingHeaderModal + div .MainQuestComponentStyle-rewardsCommonBlock .MainQuestComponentStyle-rewardsInDescriptionModal {
+	width: 100%;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: flex-start;
+	gap: .1em;
+	margin: 0;
+	padding: 0;
+	border-radius: 0;
+}
+
+/* Quest description modal rewards block reward item */
+
+.ItemDescriptionComponentStyle-commonBlockModal div.ItemDescriptionComponentStyle-paddingHeaderModal + div .MainQuestComponentStyle-rewardsCommonBlock .MainQuestComponentStyle-rewardsInDescriptionModal > div {
+	width: 100%;
+	height: auto;
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-content: flex-start;
+	gap: 1em;
+	margin: 0;
+	padding: .5em 1em;
+	background: none;
+	background-color: var(--severitium-light-transparent-background3);
+	box-shadow: none;
+	border-radius: var(--severitium-border-radius);
+}
+
+/* Quest description modal rewards block reward item all childs inside */
+
+.ItemDescriptionComponentStyle-commonBlockModal div.ItemDescriptionComponentStyle-paddingHeaderModal + div .MainQuestComponentStyle-rewardsCommonBlock .MainQuestComponentStyle-rewardsInDescriptionModal > div > * {
+	position: relative;
+	margin: 0;
+}
+
+/* Quest description modal rewards block reward item icon */
+
+.ItemDescriptionComponentStyle-commonBlockModal div.ItemDescriptionComponentStyle-paddingHeaderModal + div .MainQuestComponentStyle-rewardsCommonBlock .MainQuestComponentStyle-rewardsInDescriptionModal > div > div[class*='backgroundimage'i] {
+	height: 2.5em;
+	width: 4em;
+}
+
+/* Quest description modal rewards block reward item name */
+
+.ItemDescriptionComponentStyle-commonBlockModal div.ItemDescriptionComponentStyle-paddingHeaderModal + div .MainQuestComponentStyle-rewardsCommonBlock .MainQuestComponentStyle-rewardsInDescriptionModal > div > h3 {
+	flex: 1 1 auto;
+	font-size: 1em;
+	color: var(--severitium-white-text-color);
+	text-transform: uppercase;
+}
+
+/* Quest description modal rewards block reward item count */
+
+.ItemDescriptionComponentStyle-commonBlockModal div.ItemDescriptionComponentStyle-paddingHeaderModal + div .MainQuestComponentStyle-rewardsCommonBlock .MainQuestComponentStyle-rewardsInDescriptionModal > div > span {
+	font-size: 1em;
+	color: var(--severitium-light-gray-text-color);
+}
+
+/* Item description modal navigation button active */
+
+.ItemDescriptionComponentStyle-commonBlockModal > div.TutorialModalComponentStyle-navigationButton:not(.ButtonComponentStyle-disabled),
+.ItemDescriptionComponentStyle-commonBlockModal > div.MainQuestComponentStyle-buttonContainer:not(.ButtonComponentStyle-disabled) {
+	position: relative;
+	width: 100%;
+	bottom: 0;
+	right: 0;
+	margin: 0;
+	outline: none;
+	box-shadow: none;
+	border-radius: var(--severitium-border-radius);
+	background: var(--severitium-green-button-background);
+	border: var(--severitium-green-button-border-color) solid .1em;
+	transition: border .2s ease;
+}
+
+/* Button on hover */
+
+.ItemDescriptionComponentStyle-commonBlockModal > div.TutorialModalComponentStyle-navigationButton:not(.ButtonComponentStyle-disabled):hover,
+.ItemDescriptionComponentStyle-commonBlockModal > div.MainQuestComponentStyle-buttonContainer:not(.ButtonComponentStyle-disabled):hover {
+	outline: none;
+	box-shadow: none;
+	background: var(--severitium-green-button-background);
+	border: var(--severitium-green-button-border-color-hover) solid .1em;
+}
+
+/* Button text */
+
+.ItemDescriptionComponentStyle-commonBlockModal > div.TutorialModalComponentStyle-navigationButton:not(.ButtonComponentStyle-disabled) > span,
+.ItemDescriptionComponentStyle-commonBlockModal > div.MainQuestComponentStyle-buttonContainer:not(.ButtonComponentStyle-disabled) > span {
+	color: var(--severitium-green-button-color);
+}
+
+/* Disabled button container */
+
+.ItemDescriptionComponentStyle-commonBlockModal > div:has(> div.MainQuestComponentStyle-buttonContainer) {
+	width: 100%;
+	height: fit-content;
+}
+
+/* Disabled button */
+
+.ModalStyle-shaded .ItemDescriptionComponentStyle-commonBlockModal > div > div.MainQuestComponentStyle-buttonContainer {
+	width: 100%;
+	margin: 0;
+	pointer-events: none;
+	background: none;
+	border-radius: var(--severitium-border-radius);
+	border: var(--severitium-red-color) solid .1em;
+	outline: none;
+	box-shadow: none;
+}
+
+/* Disabled button text */
+
+.ModalStyle-shaded .ItemDescriptionComponentStyle-commonBlockModal > div > div.MainQuestComponentStyle-buttonContainer > span {
+	color: var(--severitium-red-text-color);
+}
+
+/* Quest description modal unlock button */
+
+.ItemDescriptionComponentStyle-commonBlockModal > div.MainQuestComponentStyle-containerButtonStore:not(.ButtonComponentStyle-disabled) {
+	position: relative;
+	width: 100%;
+	bottom: 0;
+	right: 0;
+	margin: 0;
+	outline: none;
+	box-shadow: none;
+	border-radius: var(--severitium-border-radius);
+	background: var(--severitium-gold-button-background);
+	border: var(--severitium-gold-button-border-color) solid .1em;
+	transition: border .2s ease;
+}
+
+/* Button on hover */
+
+.ItemDescriptionComponentStyle-commonBlockModal > div.MainQuestComponentStyle-containerButtonStore:not(.ButtonComponentStyle-disabled):hover {
+	outline: none;
+	box-shadow: none;
+	background: var(--severitium-gold-button-background);
+	border: var(--severitium-gold-button-border-color-hover) solid .1em;
+}
+
+/* Button text */
+
+.ItemDescriptionComponentStyle-commonBlockModal > div.MainQuestComponentStyle-containerButtonStore:not(.ButtonComponentStyle-disabled) > span {
+	color: var(--severitium-gold-button-color);
+}
+
+/* Custom button hotkey */
+
+.ItemDescriptionComponentStyle-commonBlockModal:has(.HeadlineComponentStyle-popupHeadlineContent + .-commonBlockForHotKey) > div.TutorialModalComponentStyle-navigationButton::after {
+	content: 'Z';
+	position: absolute;
+	top: 50%;
+	left: 2em;
+	-webkit-transform: translateY(-50%);
+			transform: translateY(-50%);
+	background: transparent;
+	border: var(--severitium-gray-color) dashed .1em;
+	border-radius: var(--severitium-border-radius);
+	color: var(--severitium-dark-white-text-color);
+	height: auto;
+	min-height: auto;
+	max-height: none;
+	width: auto;
+	min-width: auto;
+	max-width: none;
+	padding: .1em .2em;
+}
+
+/* Needed rank container */
+
+.ItemDescriptionComponentStyle-commonBlockModal .MainQuestComponentStyle-needRank {
+	width: 100%;
+	height: auto;
+	margin: 0;
+	padding: 1em 0;
+	background: none;
+	box-shadow: none;
+	outline: none;
+	border-radius: var(--severitium-border-radius);
+	border: .1em solid var(--severitium-red-color);
+}
+
+/* Needed rank original lock icon */
+
+.ItemDescriptionComponentStyle-commonBlockModal .MainQuestComponentStyle-needRank > img[src*='missionlock'i] {
+	display: none;
+}
+
+/* Needed rank custom lock icon */
+
+.ItemDescriptionComponentStyle-commonBlockModal .MainQuestComponentStyle-needRank:has(> img[src*='missionlock'i])::before {
+	content: '';
+	width: 2em;
+	aspect-ratio: 1 / 1;
+	background-color: var(--severitium-red-color);
+	-webkit-mask-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 45"><path fill-rule="evenodd" d="M33.25 15h4.92c.53 0 1.04.21 1.41.59l1.83 1.83c.38.38.59.88.59 1.41v22.34c0 .53-.21 1.04-.59 1.41l-1.83 1.83c-.38.38-.88.59-1.41.59H3.83c-.53 0-1.04-.21-1.41-.59L.59 42.58C.21 42.2 0 41.7 0 41.17V18.83c0-.53.21-1.04.59-1.41l1.83-1.83c.38-.38.88-.59 1.41-.59h4.92c.14 0 .25-.11.25-.25v-2.32C9 5.8 14.18.1 20.81 0S33 5.31 33 12v2.75c0 .14.11.25.25.25m-4.75-.25v-2.44c0-4.11-3.16-7.69-7.27-7.81S13.5 7.78 13.5 12v2.75c0 .14.11.25.25.25h14.5c.14 0 .25-.11.25-.25M17.12 27.88l1.76-1.76a3 3 0 0 1 4.24 0l1.76 1.76a3 3 0 0 1 0 4.24l-1.76 1.76a3 3 0 0 1-4.24 0l-1.76-1.76a3 3 0 0 1 0-4.24"/></svg>');
+			mask-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 45"><path fill-rule="evenodd" d="M33.25 15h4.92c.53 0 1.04.21 1.41.59l1.83 1.83c.38.38.59.88.59 1.41v22.34c0 .53-.21 1.04-.59 1.41l-1.83 1.83c-.38.38-.88.59-1.41.59H3.83c-.53 0-1.04-.21-1.41-.59L.59 42.58C.21 42.2 0 41.7 0 41.17V18.83c0-.53.21-1.04.59-1.41l1.83-1.83c.38-.38.88-.59 1.41-.59h4.92c.14 0 .25-.11.25-.25v-2.32C9 5.8 14.18.1 20.81 0S33 5.31 33 12v2.75c0 .14.11.25.25.25m-4.75-.25v-2.44c0-4.11-3.16-7.69-7.27-7.81S13.5 7.78 13.5 12v2.75c0 .14.11.25.25.25h14.5c.14 0 .25-.11.25-.25M17.12 27.88l1.76-1.76a3 3 0 0 1 4.24 0l1.76 1.76a3 3 0 0 1 0 4.24l-1.76 1.76a3 3 0 0 1-4.24 0l-1.76-1.76a3 3 0 0 1 0-4.24"/></svg>');
+	-webkit-mask-size: contain;
+			mask-size: contain;
+	-webkit-mask-position: center;
+			mask-position: center;
+	-webkit-mask-repeat: no-repeat;
+			mask-repeat: no-repeat;
+}
+
+/* Needed rank timer */
+
+.ItemDescriptionComponentStyle-commonBlockModal .MainQuestComponentStyle-needRank span[id*='timer'i] {
+	color: var(--severitium-red-text-color);
+}

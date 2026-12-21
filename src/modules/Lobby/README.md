@@ -13,6 +13,7 @@ The lobby is one of the most important screens in the game. It should be elegant
 - [Challenges](./Challenges/README.md)
 - [Chat window](./ChatWindow/README.md)
 - [Footer menu](./FooterMenu/README.md)
+- [Low GS modal](./LowGSModal/README.md)
 - [Main menu](./MainMenu/README.md)
 - [Newbie screens](./NewbieScreens/README.md)
 - [Matchmaiking waiting block](./MatchmakingWaitBlock/README.md)

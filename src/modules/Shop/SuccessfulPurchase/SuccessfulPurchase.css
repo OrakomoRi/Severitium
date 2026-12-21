@@ -159,3 +159,9 @@
 	border: var(--severitium-gray-color) dashed .1em;
 	border-radius: var(--severitium-border-radius);
 }
+
+/* Highlighted text inside successful purchase modal */
+
+.ModalStyle-shaded > div .SuccessfulPurchaseComponentStyle-reward span[class]:not([class*='common'i]) {
+	color: var(--severitium-white-text-color);
+}

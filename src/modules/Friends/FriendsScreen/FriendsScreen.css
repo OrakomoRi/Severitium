@@ -582,3 +582,40 @@
 .FriendListComponentStyle-containerFriends .TableComponentStyle-table tbody > tr .FriendRequestComponentStyle-buttonAccept > span {
 	color: var(--severitium-green-button-color);
 }
+
+/* Delete friend modal */
+
+/* Highlighted text inside delete friend modal */
+
+.ModalStyle-shaded .FriendListComponentStyle-commonBlockText span[class]:not([class*='common'i]) {
+	color: var(--severitium-main-color);
+}
+
+/* Modal container */
+
+.ModalStyle-shaded > div:has(.FriendListComponentStyle-commonBlockText > span) {
+	padding: 0;
+}
+
+/* Header container */
+
+.ModalStyle-shaded > div:has(.FriendListComponentStyle-commonBlockText > span) .HeadlineComponentStyle-popupHeadlineContent {
+	padding: 1em;
+}
+
+/* Content container */
+
+.ModalStyle-shaded > div:has(.FriendListComponentStyle-commonBlockText > span) .FriendListComponentStyle-commonBlockText {
+	display: flex;
+	flex-direction: column;
+	flex: 1 1 auto;
+	justify-content: center;
+	align-items: center;
+	padding: 1em;
+}
+
+/* Buttons container */
+
+.ModalStyle-shaded > div:has(.FriendListComponentStyle-commonBlockText > span) div:nth-of-type(3) {
+	padding: 1em;
+}

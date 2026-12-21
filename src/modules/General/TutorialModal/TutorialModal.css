@@ -1,0 +1,179 @@
+/* Tutorial modal outer fullscreen wrapper */
+
+.ModalStyle-shaded > .TutorialModalComponentStyle-modalContainer {
+	background: none;
+	-webkit-backdrop-filter: none;
+			backdrop-filter: none;
+	outline: none;
+	box-shadow: none;
+	border-radius: 0;
+}
+
+/* Tutorial modal visible background area */
+
+.ModalStyle-shaded .TutorialModalComponentStyle-backgroundClickArea {
+	background: none;
+}
+
+/* Tutorial modal content container */
+
+.ModalStyle-shaded .TutorialModalComponentStyle-modalContainer > .TutorialModalComponentStyle-contentWrapper {
+	position: relative;
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: flex-start;
+	gap: 1em;
+	padding: 1em 2em;
+	background: var(--severitium-dark-transparent-background1);
+	-webkit-backdrop-filter: blur(.5em);
+			backdrop-filter: blur(.5em);
+	outline: none;
+	border: none;
+	border-left: .1em solid var(--severitium-gray-color);
+	box-shadow: none;
+	border-radius: 0;
+	-webkit-animation: fadeInUpModal .3s ease;
+			animation: fadeInUpModal .3s ease;
+}
+
+/* All direct childs inside the modal content container */
+
+.TutorialModalComponentStyle-contentWrapper > * {
+	padding: 0;
+	margin: 0;
+}
+
+/* All childs and the container itself */
+
+.TutorialModalComponentStyle-contentWrapper,
+.TutorialModalComponentStyle-contentWrapper * {
+	box-sizing: border-box;
+}
+
+/* Tutorial modal header container element */
+
+.TutorialModalComponentStyle-contentWrapper > div .HeadlineComponentStyle-popupHeadlineContent > span {
+	font-size: 1.25em;
+	color: var(--severitium-white-text-color);
+	text-transform: uppercase;
+	letter-spacing: .05em;
+}
+
+/* Tutorial modal media element */
+
+.TutorialModalComponentStyle-contentWrapper > div.TutorialModalComponentStyle-mediaContainer > * {
+	border-radius: var(--severitium-border-radius);
+}
+
+/* Empty media inside the tutorial modal */
+
+.TutorialModalComponentStyle-contentWrapper > div.TutorialModalComponentStyle-mediaContainer > *[src*='tutorial_empty'i],
+.TutorialModalComponentStyle-contentWrapper > div.TutorialModalComponentStyle-mediaContainer > *[src*='tutorial-empty'i],
+.TutorialModalComponentStyle-contentWrapper > div.TutorialModalComponentStyle-mediaContainer > *[src*='imgmodal.'i] {
+	-webkit-filter: grayscale(1);
+	        filter: grayscale(1);
+}
+
+/* Tutorial modal content container */
+
+.TutorialModalComponentStyle-contentWrapper > div.TutorialModalComponentStyle-contentContainer {
+	flex: 1 1 auto;
+	overflow-y: auto;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: flex-start;
+	gap: 1em;
+}
+
+/* Tutorial modal content paragraph */
+
+.TutorialModalComponentStyle-contentWrapper > div.TutorialModalComponentStyle-contentContainer > p {
+	font-size: 1em;
+	color: var(--severitium-extra-light-gray-text-color);
+	line-height: 1.4;
+	align-self: flex-start;
+	text-align: justify;
+	padding: 0;
+	margin: 0;
+}
+
+/* Tutorial modal navigation container */
+
+.TutorialModalComponentStyle-contentWrapper > div.TutorialModalComponentStyle-navigationContainer {
+	display: flex;
+	flex-direction: column-reverse;
+	align-items: center;
+	justify-content: center;
+	gap: 1em;
+}
+
+/* Tutorial modal navigation pages numbers */
+
+.TutorialModalComponentStyle-contentWrapper > div.TutorialModalComponentStyle-navigationContainer .TutorialModalComponentStyle-navigationPages {
+	width: -webkit-fit-content;
+	width: -moz-fit-content;
+	width: fit-content;
+	font-size: 1.25em;
+	color: var(--severitium-light-gray-text-color);
+}
+
+/* Tutorial modal buttons container */
+
+.TutorialModalComponentStyle-contentWrapper > div.TutorialModalComponentStyle-navigationContainer > div:last-of-type {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-content: center;
+	gap: 1em;
+}
+
+/* Tutorial modal buttons */
+
+.TutorialModalComponentStyle-contentWrapper > div.TutorialModalComponentStyle-navigationContainer > div:last-of-type > div {
+	padding: 0;
+	margin: 0;
+}
+
+/* Tutorial modal navigation button active */
+
+.ModalStyle-shaded .TutorialModalComponentStyle-contentWrapper > div.TutorialModalComponentStyle-navigationContainer .TutorialModalComponentStyle-navigationButton:not(.ButtonComponentStyle-disabled) {
+	outline: none;
+	box-shadow: none;
+	border-radius: var(--severitium-border-radius);
+	background: var(--severitium-green-button-background);
+	border: var(--severitium-green-button-border-color) solid .1em;
+	transition: border .2s ease;
+}
+
+/* Button on hover */
+
+.ModalStyle-shaded .TutorialModalComponentStyle-contentWrapper > div.TutorialModalComponentStyle-navigationContainer .TutorialModalComponentStyle-navigationButton:not(.ButtonComponentStyle-disabled):hover {
+	outline: none;
+	box-shadow: none;
+	background: var(--severitium-green-button-background);
+	border: var(--severitium-green-button-border-color-hover) solid .1em;
+}
+
+/* Button text */
+
+.ModalStyle-shaded .TutorialModalComponentStyle-contentWrapper > div.TutorialModalComponentStyle-navigationContainer .TutorialModalComponentStyle-navigationButton:not(.ButtonComponentStyle-disabled) > span {
+	color: var(--severitium-green-button-color);
+}
+
+/* Tutorial modal navigation button disabled */
+
+.ModalStyle-shaded .TutorialModalComponentStyle-contentWrapper > div.TutorialModalComponentStyle-navigationContainer .TutorialModalComponentStyle-navigationButton.ButtonComponentStyle-disabled {
+	background: var(--severitium-gray-button-background);
+	border: transparent solid .1em;
+	pointer-events: none;
+}
+
+/* Button text */
+
+.ModalStyle-shaded .TutorialModalComponentStyle-contentWrapper > div.TutorialModalComponentStyle-navigationContainer .TutorialModalComponentStyle-navigationButton.ButtonComponentStyle-disabled > span {
+	color: var(--severitium-gray-button-color);
+	opacity: .5;
+}
