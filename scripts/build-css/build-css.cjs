@@ -8,17 +8,17 @@ const autoprefixer = require('autoprefixer');
 
 const BROWSERS = [
 	'> 0.3%',
-	'Chrome >= 88',
-	'Edge >= 88',
-	'Safari >= 10',
-	'Firefox >= 103',
-	'Opera >= 75',
-	'OperaMobile >= 73',
-	'Android >= 122',
-	'ChromeAndroid >= 122',
+	'Chrome >= 125',
+	'Edge >= 125',
+	'Safari >= 17.2',
+	'Firefox >= 121',
+	'Opera >= 111',
+	'OperaMobile >= 83',
+	'Android >= 125',
+	'ChromeAndroid >= 125',
 	'FirefoxAndroid >= 123',
-	'ios_saf >= 10',
-	'Samsung >= 15',
+	'ios_saf >= 17.2',
+	'Samsung >= 27',
 ];
 
 const ROOT = path.join(__dirname, '..', '..');

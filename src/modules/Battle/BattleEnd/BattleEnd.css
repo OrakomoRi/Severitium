@@ -81,7 +81,7 @@
 	margin: 0;
 }
 
-/* Battle results header description container (minimalist flat Severitium glass wings) */
+/* Battle results header description container (45-degree chamfered Severitium louver wings) */
 
 .BattleResultHeaderComponentStyle-accountTeams .BattleResultHeaderComponentStyle-descriptionVictory {
 	--sv-wing-color: var(--severitium-extra-light-gray-color);
@@ -98,13 +98,13 @@
 	margin: 0;
 }
 
-/* Victory state (wings up, subtle Severitium gold glass) */
+/* Victory state (ascending louvers, Severitium gold glass) */
 
 .BattleResultHeaderComponentStyle-accountTeams .BattleResultHeaderComponentStyle-descriptionVictory[data-result='victory'] {
 	--sv-wing-color: var(--severitium-gold-text-color);
 }
 
-/* Defeat state (wings down, subtle Severitium red glass) */
+/* Defeat state (descending louvers, Severitium red glass) */
 
 .BattleResultHeaderComponentStyle-accountTeams .BattleResultHeaderComponentStyle-descriptionVictory[data-result='defeat'] {
 	--sv-wing-color: var(--severitium-red-color);
@@ -139,7 +139,7 @@
 	letter-spacing: .07em;
 }
 
-/* Minimalist wings SVG host behind map name & result text */
+/* Angular louver wings SVG host behind map name & result text */
 
 .BattleResultHeaderComponentStyle-accountTeams .BattleResultHeaderComponentStyle-descriptionVictory .BattleResultHeaderComponentStyle-flashLight {
 	position: absolute;
@@ -155,11 +155,11 @@
 	overflow: visible;
 }
 
-/* Minimalist wings SVG */
+/* Angular louver wings SVG */
 
 .BattleResultHeaderComponentStyle-descriptionVictory .sv-battleend-emblem {
-	width: 31em;
-	height: 6.4em;
+	width: 32em;
+	height: 6.2em;
 	overflow: visible;
 	opacity: 0;
 }
@@ -168,10 +168,11 @@
 	opacity: 1;
 }
 
-/* Wing orientation toggles (victory -> up, defeat / draw / spectator -> down) */
+/* Wing orientation toggles (victory -> up, defeat -> down, draw / spectator -> neutral horizontal) */
 
 .BattleResultHeaderComponentStyle-descriptionVictory .sv-wings-up,
-.BattleResultHeaderComponentStyle-descriptionVictory .sv-wings-down {
+.BattleResultHeaderComponentStyle-descriptionVictory .sv-wings-down,
+.BattleResultHeaderComponentStyle-descriptionVictory .sv-wings-flat {
 	display: none;
 }
 
@@ -179,106 +180,100 @@
 	display: inline;
 }
 
-.BattleResultHeaderComponentStyle-descriptionVictory[data-result]:not([data-result='victory']) .sv-wings-down {
+.BattleResultHeaderComponentStyle-descriptionVictory[data-result='defeat'] .sv-wings-down {
 	display: inline;
 }
 
-/* Flat Severitium translucent glass fill + hairline leading contour */
+.BattleResultHeaderComponentStyle-descriptionVictory[data-result='draw'] .sv-wings-flat,
+.BattleResultHeaderComponentStyle-descriptionVictory[data-result='spectator'] .sv-wings-flat {
+	display: inline;
+}
+
+/* Flat Severitium translucent glass fill + crisp leading edge */
 
 .BattleResultHeaderComponentStyle-descriptionVictory .sv-wing-fill {
 	fill: url(#sv-wing-fill-grad);
 	stroke: url(#sv-wing-stroke-grad);
-	stroke-width: .75;
-	stroke-opacity: .65;
+	stroke-width: .8;
 }
 
 .BattleResultHeaderComponentStyle-descriptionVictory .sv-wing-edge {
 	fill: none;
 	stroke: url(#sv-wing-stroke-grad);
-	stroke-width: 1.1;
-	stroke-linecap: round;
+	stroke-width: 1.35;
+	stroke-linecap: butt;
 }
 
-/* Top-to-bottom venetian-blind tier cascade animation */
+/* Top-to-bottom venetian-blind louver cascade + compositor-only title lock-in */
 
 .BattleResultHeaderComponentStyle-descriptionVictory .sv-wing-tier {
 	transform-box: view-box;
 	will-change: transform, opacity;
 }
 
-.BattleResultHeaderComponentStyle-descriptionVictory .sv-wing-tier-1 { --sv-wing-delay: 40ms; }
-.BattleResultHeaderComponentStyle-descriptionVictory .sv-wing-tier-2 { --sv-wing-delay: 105ms; }
-.BattleResultHeaderComponentStyle-descriptionVictory .sv-wing-tier-3 { --sv-wing-delay: 170ms; }
-.BattleResultHeaderComponentStyle-descriptionVictory .sv-wing-tier-4 { --sv-wing-delay: 235ms; }
-.BattleResultHeaderComponentStyle-descriptionVictory .sv-wing-tier-5 { --sv-wing-delay: 300ms; }
+.BattleResultHeaderComponentStyle-descriptionVictory .sv-wing-tier-1 { --sv-wing-delay: 35ms; }
+.BattleResultHeaderComponentStyle-descriptionVictory .sv-wing-tier-2 { --sv-wing-delay: 87ms; }
+.BattleResultHeaderComponentStyle-descriptionVictory .sv-wing-tier-3 { --sv-wing-delay: 139ms; }
+.BattleResultHeaderComponentStyle-descriptionVictory .sv-wing-tier-4 { --sv-wing-delay: 191ms; }
+.BattleResultHeaderComponentStyle-descriptionVictory .sv-wing-tier-5 { --sv-wing-delay: 243ms; }
 
-.BattleResultHeaderComponentStyle-descriptionVictory[data-result='victory'] .sv-wings-up .sv-wing-tier {
-	-webkit-animation: sv-battleend-wing-up .32s cubic-bezier(.16, 1, .3, 1) var(--sv-wing-delay, 0ms) both;
-			animation: sv-battleend-wing-up .32s cubic-bezier(.16, 1, .3, 1) var(--sv-wing-delay, 0ms) both;
+.BattleResultHeaderComponentStyle-descriptionVictory[data-result='victory'] .sv-wings-up .sv-wing-tier,
+.BattleResultHeaderComponentStyle-descriptionVictory[data-result='defeat'] .sv-wings-down .sv-wing-tier,
+.BattleResultHeaderComponentStyle-descriptionVictory[data-result='draw'] .sv-wings-flat .sv-wing-tier,
+.BattleResultHeaderComponentStyle-descriptionVictory[data-result='spectator'] .sv-wings-flat .sv-wing-tier {
+	animation: sv-battleend-louver-open .29s cubic-bezier(.16, 1, .3, 1) var(--sv-wing-delay, 0ms) both;
 }
 
-.BattleResultHeaderComponentStyle-descriptionVictory[data-result]:not([data-result='victory']) .sv-wings-down .sv-wing-tier {
-	-webkit-animation: sv-battleend-wing-down .32s cubic-bezier(.16, 1, .3, 1) var(--sv-wing-delay, 0ms) both;
-			animation: sv-battleend-wing-down .32s cubic-bezier(.16, 1, .3, 1) var(--sv-wing-delay, 0ms) both;
+.BattleResultHeaderComponentStyle-descriptionVictory[data-result] .BattleResultHeaderComponentStyle-mapName {
+	animation: sv-battleend-map-in .22s ease-out 25ms both;
 }
 
-@-webkit-keyframes sv-battleend-wing-up {
+.BattleResultHeaderComponentStyle-descriptionVictory[data-result] .BattleResultHeaderComponentStyle-resultText {
+	animation: sv-battleend-title-in .28s cubic-bezier(.16, 1, .3, 1) 60ms both;
+}
+
+@keyframes sv-battleend-louver-open {
 	0% {
 		opacity: 0;
-		-webkit-transform: translateY(-8px) rotate(12deg) scaleX(.45);
-				transform: translateY(-8px) rotate(12deg) scaleX(.45);
+		transform: translateY(-7px) scaleX(.32);
 	}
 	45% {
 		opacity: 1;
 	}
 	100% {
 		opacity: 1;
-		-webkit-transform: translateY(0) rotate(0deg) scaleX(1);
-				transform: translateY(0) rotate(0deg) scaleX(1);
+		transform: translateY(0) scaleX(1);
 	}
 }
 
-@keyframes sv-battleend-wing-up {
+@keyframes sv-battleend-map-in {
 	0% {
 		opacity: 0;
-		transform: translateY(-8px) rotate(12deg) scaleX(.45);
-	}
-	45% {
-		opacity: 1;
 	}
 	100% {
 		opacity: 1;
-		transform: translateY(0) rotate(0deg) scaleX(1);
 	}
 }
 
-@-webkit-keyframes sv-battleend-wing-down {
+@keyframes sv-battleend-title-in {
 	0% {
 		opacity: 0;
-		-webkit-transform: translateY(-10px) rotate(-12deg) scaleX(.45);
-				transform: translateY(-10px) rotate(-12deg) scaleX(.45);
-	}
-	45% {
-		opacity: 1;
+		transform: translateY(.22em);
 	}
 	100% {
 		opacity: 1;
-		-webkit-transform: translateY(0) rotate(0deg) scaleX(1);
-				transform: translateY(0) rotate(0deg) scaleX(1);
+		transform: translateY(0);
 	}
 }
 
-@keyframes sv-battleend-wing-down {
-	0% {
-		opacity: 0;
-		transform: translateY(-10px) rotate(-12deg) scaleX(.45);
-	}
-	45% {
-		opacity: 1;
-	}
-	100% {
-		opacity: 1;
-		transform: translateY(0) rotate(0deg) scaleX(1);
+@media (prefers-reduced-motion: reduce) {
+	.BattleResultHeaderComponentStyle-descriptionVictory[data-result='victory'] .sv-wings-up .sv-wing-tier,
+	.BattleResultHeaderComponentStyle-descriptionVictory[data-result='defeat'] .sv-wings-down .sv-wing-tier,
+	.BattleResultHeaderComponentStyle-descriptionVictory[data-result='draw'] .sv-wings-flat .sv-wing-tier,
+	.BattleResultHeaderComponentStyle-descriptionVictory[data-result='spectator'] .sv-wings-flat .sv-wing-tier,
+	.BattleResultHeaderComponentStyle-descriptionVictory[data-result] .BattleResultHeaderComponentStyle-mapName,
+	.BattleResultHeaderComponentStyle-descriptionVictory[data-result] .BattleResultHeaderComponentStyle-resultText {
+		animation: none;
 	}
 }
 

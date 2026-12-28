@@ -89,22 +89,22 @@ Here's the list of browsers and their versions which support the code. On the ot
 
 Browser|Version
 -|:-:
-Google Chrome|105+
-Edge|105+
-Safary|15.4+
+Google Chrome|125+
+Edge|125+
+Safari|17.2+
 Firefox|121+
-Opera|91+
+Opera|111+
 
 ### :white_check_mark: Mobile
 
 Browser|Version
 -|:-:
-Opera Mobile|73+
-Android Browser|122+
-Google Chrome for Android|122+
+Opera Mobile|83+
+Android Browser|125+
+Google Chrome for Android|125+
 Firefox for Android|123+
-Safary for iOS|15.4+
-Samsung Internet|20+
+Safari for iOS|17.2+
+Samsung Internet|27+
 
 ## :zap: Built With
 
