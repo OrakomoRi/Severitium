@@ -1,0 +1,1303 @@
+/* BATTLE FINISH SPLASH (3-SECOND POST-ROUND BANNER) */
+
+/* Fullscreen overlay container */
+
+#app-root .BattleFinishStyle-container {
+	box-sizing: border-box;
+	background: none;
+	background-color: var(--severitium-dark-transparent-background4);
+	-webkit-backdrop-filter: blur(.25em);
+			backdrop-filter: blur(.25em);
+}
+
+/* Inner banner ribbon (replaces raw webp splash art) */
+
+#app-root .BattleFinishStyle-container > div {
+	box-sizing: border-box;
+	width: 100%;
+	height: auto;
+	padding: 3em 2em;
+	background-image: none;
+	background: linear-gradient(
+		90deg,
+		transparent 0%,
+		var(--severitium-dark-transparent-background4) 20%,
+		var(--severitium-dark-transparent-background4) 80%,
+		transparent 100%
+	);
+	border-top: .1em solid var(--severitium-gray-color);
+	border-bottom: .1em solid var(--severitium-gray-color);
+}
+
+/* Result splash title */
+
+#app-root .BattleFinishStyle-container > div > span {
+	font-family: BaseFontBold, FallbackFontBold;
+	text-transform: uppercase;
+	letter-spacing: .12em;
+	color: var(--severitium-white-text-color);
+	text-shadow: 0 0 .5em var(--severitium-black-color);
+}
+
+/* ROOT CONTAINER & STACKING (PRESERVE 3D TANK CANVAS ORDER) */
+
+#app-root .BattleComponentStyle-canvasContainer > .-container:has(.BattleResultHeaderComponentStyle-accountTeams) {
+	z-index: unset;
+}
+
+#app-root .BattleComponentStyle-canvasContainer > .-container:has(.BattleResultHeaderComponentStyle-accountTeams)::before {
+	pointer-events: none;
+}
+
+/* HEADER (RESULT BANNER, TEAM SCORES, MODE ICONS) */
+
+/* Battle results header wrapper */
+
+.-blockCenter:has(> .BattleResultHeaderComponentStyle-accountTeams) {
+	position: relative;
+	flex-shrink: 0;
+	z-index: 2;
+}
+
+/* Battle results header container and all elements inside it */
+
+.BattleResultHeaderComponentStyle-accountTeams,
+.BattleResultHeaderComponentStyle-accountTeams * {
+	box-sizing: border-box;
+}
+
+/* Battle results header container */
+
+.BattleResultHeaderComponentStyle-accountTeams {
+	width: 100%;
+	position: relative;
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-content: center;
+	gap: 1.5em;
+	background: none;
+	padding: 0;
+	margin: 0;
+}
+
+/* Battle results header description container (minimalist flat Severitium glass wings) */
+
+.BattleResultHeaderComponentStyle-accountTeams .BattleResultHeaderComponentStyle-descriptionVictory {
+	--sv-wing-color: var(--severitium-extra-light-gray-color);
+	width: 34em;
+	height: 6.6em;
+	position: relative;
+	isolation: isolate;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: .25em;
+	padding: .5em 2em;
+	margin: 0;
+}
+
+/* Victory state (wings up, subtle Severitium gold glass) */
+
+.BattleResultHeaderComponentStyle-accountTeams .BattleResultHeaderComponentStyle-descriptionVictory[data-result='victory'] {
+	--sv-wing-color: var(--severitium-gold-text-color);
+}
+
+/* Defeat state (wings down, subtle Severitium red glass) */
+
+.BattleResultHeaderComponentStyle-accountTeams .BattleResultHeaderComponentStyle-descriptionVictory[data-result='defeat'] {
+	--sv-wing-color: var(--severitium-red-color);
+}
+
+/* Original header description background */
+
+.BattleResultHeaderComponentStyle-accountTeams .BattleResultHeaderComponentStyle-descriptionVictory > img[src*='resultbg'i] {
+	display: none;
+}
+
+/* Header description map name text */
+
+.BattleResultHeaderComponentStyle-accountTeams .BattleResultHeaderComponentStyle-descriptionVictory .BattleResultHeaderComponentStyle-mapName {
+	position: relative;
+	z-index: 2;
+	font-size: .9em;
+	color: var(--severitium-light-gray-text-color);
+	text-transform: uppercase;
+	letter-spacing: .12em;
+}
+
+/* Header description result text */
+
+.BattleResultHeaderComponentStyle-accountTeams .BattleResultHeaderComponentStyle-descriptionVictory .BattleResultHeaderComponentStyle-resultText {
+	position: relative;
+	z-index: 2;
+	font-family: BaseFontBold, FallbackFontBold;
+	font-size: 2.35em;
+	color: var(--severitium-white-text-color);
+	text-transform: uppercase;
+	letter-spacing: .07em;
+}
+
+/* Minimalist wings SVG host behind map name & result text */
+
+.BattleResultHeaderComponentStyle-accountTeams .BattleResultHeaderComponentStyle-descriptionVictory .BattleResultHeaderComponentStyle-flashLight {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: none;
+	z-index: 1;
+	pointer-events: none;
+	overflow: visible;
+}
+
+/* Minimalist wings SVG */
+
+.BattleResultHeaderComponentStyle-descriptionVictory .sv-battleend-emblem {
+	width: 31em;
+	height: 6.4em;
+	overflow: visible;
+	opacity: 0;
+}
+
+.BattleResultHeaderComponentStyle-descriptionVictory[data-result] .sv-battleend-emblem {
+	opacity: 1;
+}
+
+/* Wing orientation toggles (victory -> up, defeat / draw / spectator -> down) */
+
+.BattleResultHeaderComponentStyle-descriptionVictory .sv-wings-up,
+.BattleResultHeaderComponentStyle-descriptionVictory .sv-wings-down {
+	display: none;
+}
+
+.BattleResultHeaderComponentStyle-descriptionVictory[data-result='victory'] .sv-wings-up {
+	display: inline;
+}
+
+.BattleResultHeaderComponentStyle-descriptionVictory[data-result]:not([data-result='victory']) .sv-wings-down {
+	display: inline;
+}
+
+/* Flat Severitium translucent glass fill + hairline leading contour */
+
+.BattleResultHeaderComponentStyle-descriptionVictory .sv-wing-fill {
+	fill: url(#sv-wing-fill-grad);
+	stroke: url(#sv-wing-stroke-grad);
+	stroke-width: .75;
+	stroke-opacity: .65;
+}
+
+.BattleResultHeaderComponentStyle-descriptionVictory .sv-wing-edge {
+	fill: none;
+	stroke: url(#sv-wing-stroke-grad);
+	stroke-width: 1.1;
+	stroke-linecap: round;
+}
+
+/* Top-to-bottom venetian-blind tier cascade animation */
+
+.BattleResultHeaderComponentStyle-descriptionVictory .sv-wing-tier {
+	transform-box: view-box;
+	will-change: transform, opacity;
+}
+
+.BattleResultHeaderComponentStyle-descriptionVictory .sv-wing-tier-1 { --sv-wing-delay: 40ms; }
+.BattleResultHeaderComponentStyle-descriptionVictory .sv-wing-tier-2 { --sv-wing-delay: 105ms; }
+.BattleResultHeaderComponentStyle-descriptionVictory .sv-wing-tier-3 { --sv-wing-delay: 170ms; }
+.BattleResultHeaderComponentStyle-descriptionVictory .sv-wing-tier-4 { --sv-wing-delay: 235ms; }
+.BattleResultHeaderComponentStyle-descriptionVictory .sv-wing-tier-5 { --sv-wing-delay: 300ms; }
+
+.BattleResultHeaderComponentStyle-descriptionVictory[data-result='victory'] .sv-wings-up .sv-wing-tier {
+	-webkit-animation: sv-battleend-wing-up .32s cubic-bezier(.16, 1, .3, 1) var(--sv-wing-delay, 0ms) both;
+			animation: sv-battleend-wing-up .32s cubic-bezier(.16, 1, .3, 1) var(--sv-wing-delay, 0ms) both;
+}
+
+.BattleResultHeaderComponentStyle-descriptionVictory[data-result]:not([data-result='victory']) .sv-wings-down .sv-wing-tier {
+	-webkit-animation: sv-battleend-wing-down .32s cubic-bezier(.16, 1, .3, 1) var(--sv-wing-delay, 0ms) both;
+			animation: sv-battleend-wing-down .32s cubic-bezier(.16, 1, .3, 1) var(--sv-wing-delay, 0ms) both;
+}
+
+@-webkit-keyframes sv-battleend-wing-up {
+	0% {
+		opacity: 0;
+		-webkit-transform: translateY(-8px) rotate(12deg) scaleX(.45);
+				transform: translateY(-8px) rotate(12deg) scaleX(.45);
+	}
+	45% {
+		opacity: 1;
+	}
+	100% {
+		opacity: 1;
+		-webkit-transform: translateY(0) rotate(0deg) scaleX(1);
+				transform: translateY(0) rotate(0deg) scaleX(1);
+	}
+}
+
+@keyframes sv-battleend-wing-up {
+	0% {
+		opacity: 0;
+		transform: translateY(-8px) rotate(12deg) scaleX(.45);
+	}
+	45% {
+		opacity: 1;
+	}
+	100% {
+		opacity: 1;
+		transform: translateY(0) rotate(0deg) scaleX(1);
+	}
+}
+
+@-webkit-keyframes sv-battleend-wing-down {
+	0% {
+		opacity: 0;
+		-webkit-transform: translateY(-10px) rotate(-12deg) scaleX(.45);
+				transform: translateY(-10px) rotate(-12deg) scaleX(.45);
+	}
+	45% {
+		opacity: 1;
+	}
+	100% {
+		opacity: 1;
+		-webkit-transform: translateY(0) rotate(0deg) scaleX(1);
+				transform: translateY(0) rotate(0deg) scaleX(1);
+	}
+}
+
+@keyframes sv-battleend-wing-down {
+	0% {
+		opacity: 0;
+		transform: translateY(-10px) rotate(-12deg) scaleX(.45);
+	}
+	45% {
+		opacity: 1;
+	}
+	100% {
+		opacity: 1;
+		transform: translateY(0) rotate(0deg) scaleX(1);
+	}
+}
+
+/* Header teams containers (clean borderless score + mode icon) */
+
+.BattleResultHeaderComponentStyle-accountTeams .BattleResultHeaderComponentStyle-firstTeamAccount,
+.BattleResultHeaderComponentStyle-accountTeams .BattleResultHeaderComponentStyle-twoTeamAccount {
+	position: relative;
+	left: auto;
+	right: auto;
+	width: fit-content;
+	height: fit-content;
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-content: center;
+	gap: .65em;
+	padding: .5em 1em;
+	margin: 0;
+	background: none;
+	border: none;
+}
+
+/* Elements inside header teams containers */
+
+.BattleResultHeaderComponentStyle-accountTeams .BattleResultHeaderComponentStyle-firstTeamAccount *,
+.BattleResultHeaderComponentStyle-accountTeams .BattleResultHeaderComponentStyle-twoTeamAccount * {
+	margin: 0;
+}
+
+/* Ally team score & mode icon mask color */
+
+.BattleResultHeaderComponentStyle-accountTeams .BattleResultHeaderComponentStyle-firstTeamAccount .BattleResultHeaderComponentStyle-teamAccount {
+	color: var(--severitium-light-blue-text-color);
+	font-family: BaseFontBold, FallbackFontBold;
+}
+
+.BattleResultHeaderComponentStyle-accountTeams .BattleResultHeaderComponentStyle-firstTeamAccount .BattleResultHeaderComponentStyle-modeIconBox {
+	background-color: var(--severitium-light-blue-color);
+}
+
+/* Enemy team score & mode icon mask color */
+
+.BattleResultHeaderComponentStyle-accountTeams .BattleResultHeaderComponentStyle-twoTeamAccount .BattleResultHeaderComponentStyle-teamAccount {
+	color: var(--severitium-red-text-color);
+	font-family: BaseFontBold, FallbackFontBold;
+}
+
+.BattleResultHeaderComponentStyle-accountTeams .BattleResultHeaderComponentStyle-twoTeamAccount .BattleResultHeaderComponentStyle-modeIconBox {
+	background-color: var(--severitium-red-color);
+}
+
+/* NAVIGATION (MM TOP TABS & PRO / MM SIDE ACTION BUTTONS) */
+
+/* MM top navigation bar (harmonizes with TopMenu.css; beats late-appended ksc styles) */
+
+.-container .BattleResultNavigationComponentStyle-commonBlockBattleResultNavigation {
+	box-sizing: border-box;
+	position: relative;
+	top: auto;
+	height: 3.25em;
+	flex-shrink: 0;
+	z-index: 3;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background-color: var(--severitium-dark-transparent-background2);
+	-webkit-backdrop-filter: blur(.25em);
+			backdrop-filter: blur(.25em);
+	border-top: .1em solid var(--severitium-dark-gray-color);
+	border-bottom: .1em solid var(--severitium-gray-color);
+}
+
+/* Hide duplicate underline inside battle result top menu */
+
+.-container .BattleResultNavigationComponentStyle-commonBlockBattleResultNavigation .MenuComponentStyle-decorLineMenu {
+	display: none;
+}
+
+/* Q/E container inside MM top navigation bar */
+
+.-container .BattleResultNavigationComponentStyle-commonBlockBattleResultNavigation .BattleResultNavigationComponentStyle-buttonsQE {
+	height: 100%;
+	align-items: center;
+}
+
+/* Menu items container inside MM top navigation bar */
+
+.-container .BattleResultNavigationComponentStyle-commonBlockBattleResultNavigation .BattleResultNavigationComponentStyle-menuItemsContainer {
+	height: 100%;
+	align-items: stretch;
+	gap: .5em;
+}
+
+/* Active tab text color & bottom indicator alignment inside MM top navigation bar */
+
+.-container .BattleResultNavigationComponentStyle-commonBlockBattleResultNavigation > div,
+.-container .BattleResultNavigationComponentStyle-commonBlockBattleResultNavigation .MenuComponentStyle-battleTitleCommunity,
+.-container .BattleResultNavigationComponentStyle-commonBlockBattleResultNavigation .MenuComponentStyle-battleTitleCommunity > div {
+	height: 100%;
+	align-items: center;
+}
+
+.-container .BattleResultNavigationComponentStyle-commonBlockBattleResultNavigation .MenuComponentStyle-mainMenuItem {
+	position: relative;
+	height: 100%;
+	display: flex;
+	align-items: center;
+}
+
+.-container .BattleResultNavigationComponentStyle-commonBlockBattleResultNavigation .MenuComponentStyle-mainMenuItem.-activeMenu {
+	color: var(--severitium-main-color);
+}
+
+.-container .BattleResultNavigationComponentStyle-commonBlockBattleResultNavigation .MenuComponentStyle-mainMenuItem.-activeMenu > .-menuItemActive {
+	top: auto;
+	bottom: 0;
+	margin: 0;
+}
+
+/* PRO & MM side button containers */
+
+.-container .BattleResultNavigationComponentStyle-commonBlockProBattleButton,
+.-container .BattleResultNavigationComponentStyle-commonBlockButtonNextLeave {
+	box-sizing: border-box;
+	height: auto;
+	gap: .75em;
+	z-index: 3;
+}
+
+/* Shared base style for all side action buttons */
+
+.-container .BattleResultNavigationComponentStyle-commonBlockProBattleButton > div,
+.-container .BattleResultNavigationComponentStyle-commonBlockButtonNextLeave > .BattleResultNavigationComponentStyle-button {
+	box-sizing: border-box;
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	border-radius: var(--severitium-border-radius);
+	box-shadow: none;
+	outline: none;
+	transition: background-color .2s ease, border-color .2s ease;
+}
+
+/* Hide empty span inside icon-only side buttons so custom mask centers cleanly */
+
+.-container .BattleResultNavigationComponentStyle-commonBlockProBattleButton > .BattleResultNavigationComponentStyle-disabledButton > span:empty,
+.-container .BattleResultNavigationComponentStyle-commonBlockButtonNextLeave > .BattleResultNavigationComponentStyle-button > span:empty {
+	display: none;
+}
+
+/* Hide original SVG images inside side buttons */
+
+.-container .BattleResultNavigationComponentStyle-commonBlockProBattleButton > div > img,
+.-container .BattleResultNavigationComponentStyle-commonBlockButtonNextLeave > .BattleResultNavigationComponentStyle-button > img {
+	display: none;
+}
+
+/* Shared custom icon mask base for side buttons */
+
+.-container .BattleResultNavigationComponentStyle-commonBlockProBattleButton > div::before,
+.-container .BattleResultNavigationComponentStyle-commonBlockButtonNextLeave > .BattleResultNavigationComponentStyle-button::before {
+	content: '';
+	display: block;
+	width: 2.35em;
+	height: 2.35em;
+	flex-shrink: 0;
+	-webkit-mask-position: center;
+			mask-position: center;
+	-webkit-mask-repeat: no-repeat;
+			mask-repeat: no-repeat;
+	-webkit-mask-size: contain;
+			mask-size: contain;
+	transition: background-color .2s ease, opacity .2s ease;
+}
+
+/* PRO Leave button (clickable despite misleading class name) */
+
+.-container .BattleResultNavigationComponentStyle-commonBlockProBattleButton > .BattleResultNavigationComponentStyle-disabledButton.BattleResultNavigationComponentStyle-button {
+	background: none;
+	background-color: var(--severitium-red-button-background);
+	border: .1em solid var(--severitium-red-button-border-color);
+	box-shadow: none;
+}
+
+.-container .BattleResultNavigationComponentStyle-commonBlockProBattleButton > .BattleResultNavigationComponentStyle-disabledButton.BattleResultNavigationComponentStyle-button:hover {
+	background-color: var(--severitium-red-button-background);
+	border-color: var(--severitium-red-button-border-color-hover);
+	box-shadow: none;
+}
+
+.-container .BattleResultNavigationComponentStyle-commonBlockProBattleButton > .BattleResultNavigationComponentStyle-disabledButton.BattleResultNavigationComponentStyle-button::before {
+	width: 2em;
+	height: 2em;
+	background-color: var(--severitium-red-button-color);
+	-webkit-mask-image: var(--severitium-general-nav-exit-icon);
+			mask-image: var(--severitium-general-nav-exit-icon);
+}
+
+/* PRO Continue / Next button with timer (active) */
+
+.-container .BattleResultNavigationComponentStyle-commonBlockProBattleButton > .BattleResultNavigationComponentStyle-buttonNextWithTimer.BattleResultNavigationComponentStyle-buttonWithTimer {
+	background: none;
+	background-color: var(--severitium-green-button-background);
+	border: .1em solid var(--severitium-green-button-border-color);
+	box-shadow: none;
+}
+
+.-container .BattleResultNavigationComponentStyle-commonBlockProBattleButton > .BattleResultNavigationComponentStyle-buttonNextWithTimer.BattleResultNavigationComponentStyle-buttonWithTimer:hover {
+	background-color: var(--severitium-green-button-background);
+	border-color: var(--severitium-green-button-border-color-hover);
+	box-shadow: none;
+}
+
+.-container .BattleResultNavigationComponentStyle-commonBlockProBattleButton > .BattleResultNavigationComponentStyle-buttonNextWithTimer.BattleResultNavigationComponentStyle-buttonWithTimer::before {
+	background-color: var(--severitium-green-button-color);
+	-webkit-mask-image: var(--severitium-general-nav-next-icon);
+			mask-image: var(--severitium-general-nav-next-icon);
+}
+
+/* PRO Continue / Next button with timer (disabled) */
+
+.-container .BattleResultNavigationComponentStyle-commonBlockProBattleButton > .BattleResultNavigationComponentStyle-disabledButtonWithTimer.ButtonComponentStyle-disabled {
+	background: none;
+	background-color: var(--severitium-gray-button-background);
+	border: .1em solid var(--severitium-dark-gray-color);
+	box-shadow: none;
+	opacity: 1;
+}
+
+.-container .BattleResultNavigationComponentStyle-commonBlockProBattleButton > .BattleResultNavigationComponentStyle-disabledButtonWithTimer.ButtonComponentStyle-disabled::before {
+	background-color: var(--severitium-gray-button-color);
+	opacity: .45;
+	-webkit-mask-image: var(--severitium-general-nav-next-icon);
+			mask-image: var(--severitium-general-nav-next-icon);
+}
+
+/* Timer text anchored at bottom so the center arrow aligns cleanly and never collides with SPACE hotkey */
+
+.-container .BattleResultNavigationComponentStyle-commonBlockProBattleButton > .BattleResultNavigationComponentStyle-buttonNextWithTimer > span,
+.-container .BattleResultNavigationComponentStyle-commonBlockProBattleButton > .BattleResultNavigationComponentStyle-disabledButtonWithTimer > span {
+	position: absolute;
+	bottom: .45em;
+	left: 0;
+	right: 0;
+	margin: 0;
+	text-align: center;
+	font-size: 1em;
+	line-height: 1.2;
+}
+
+.-container .BattleResultNavigationComponentStyle-commonBlockProBattleButton > .BattleResultNavigationComponentStyle-buttonNextWithTimer > span {
+	color: var(--severitium-green-button-color);
+}
+
+.-container .BattleResultNavigationComponentStyle-commonBlockProBattleButton > .BattleResultNavigationComponentStyle-disabledButtonWithTimer > span {
+	color: var(--severitium-gray-button-color);
+	opacity: .5;
+}
+
+/* MM / Spectator side button (Next tab on tabs 0-1) */
+
+.-container .BattleResultNavigationComponentStyle-commonBlockButtonNextLeave > .BattleResultNavigationComponentStyle-button {
+	background: none;
+	background-color: var(--severitium-green-button-background);
+	border: .1em solid var(--severitium-green-button-border-color);
+	box-shadow: none;
+}
+
+.-container .BattleResultNavigationComponentStyle-commonBlockButtonNextLeave > .BattleResultNavigationComponentStyle-button:hover {
+	background-color: var(--severitium-green-button-background);
+	border-color: var(--severitium-green-button-border-color-hover);
+	box-shadow: none;
+}
+
+.-container .BattleResultNavigationComponentStyle-commonBlockButtonNextLeave > .BattleResultNavigationComponentStyle-button::before {
+	background-color: var(--severitium-green-button-color);
+	-webkit-mask-image: var(--severitium-general-nav-next-icon);
+			mask-image: var(--severitium-general-nav-next-icon);
+}
+
+/* MM / Spectator side button on KillBoard tab (exits to Lobby) */
+
+.-container:has(.BattleKillBoardComponentStyle-tableContainer) .BattleResultNavigationComponentStyle-commonBlockButtonNextLeave > .BattleResultNavigationComponentStyle-button {
+	background-color: var(--severitium-red-button-background);
+	border-color: var(--severitium-red-button-border-color);
+}
+
+.-container:has(.BattleKillBoardComponentStyle-tableContainer) .BattleResultNavigationComponentStyle-commonBlockButtonNextLeave > .BattleResultNavigationComponentStyle-button:hover {
+	border-color: var(--severitium-red-button-border-color-hover);
+}
+
+.-container:has(.BattleKillBoardComponentStyle-tableContainer) .BattleResultNavigationComponentStyle-commonBlockButtonNextLeave > .BattleResultNavigationComponentStyle-button::before {
+	width: 2em;
+	height: 2em;
+	background-color: var(--severitium-red-button-color);
+	-webkit-mask-image: var(--severitium-general-nav-exit-icon);
+			mask-image: var(--severitium-general-nav-exit-icon);
+}
+
+/* Hotkey badges inside PRO & MM side buttons */
+
+.-container .BattleResultNavigationComponentStyle-commonBlockProBattleButton h3.-commonBlockForHotKey,
+.-container .BattleResultNavigationComponentStyle-commonBlockButtonNextLeave h3.-commonBlockForHotKey {
+	background: transparent;
+	border: var(--severitium-gray-color) dashed .1em;
+	border-radius: var(--severitium-border-radius);
+	color: var(--severitium-dark-white-text-color);
+	box-shadow: none;
+}
+
+.-container .BattleResultNavigationComponentStyle-commonBlockProBattleButton > .BattleResultNavigationComponentStyle-disabledButtonWithTimer h3.-commonBlockForHotKey {
+	opacity: .4;
+}
+
+/* KILLBOARD TABLE (PRO & MM TAB 2 & SPECTATOR) */
+
+/* Outer centered wrapper of KillBoard */
+
+.-blockCenter:has(> .BattleKillBoardComponentStyle-tableContainer) {
+	margin-top: 1.5em;
+	position: relative;
+	z-index: 2;
+}
+
+/* KillBoard table container and descendants */
+
+.BattleKillBoardComponentStyle-tableContainer,
+.BattleKillBoardComponentStyle-tableContainer * {
+	box-sizing: border-box;
+}
+
+/* KillBoard table layout */
+
+.BattleKillBoardComponentStyle-tableContainer > table {
+	width: 72.375em;
+	margin-top: 0;
+}
+
+/* Header row (matches BattleList & ExistingClan tables) */
+
+.BattleKillBoardComponentStyle-tableContainer > table > thead {
+	width: 71.25em;
+	position: relative;
+}
+
+.BattleKillBoardComponentStyle-tableContainer > table > thead > tr {
+	width: 71.25em;
+	background-color: var(--severitium-dark-transparent-background1);
+	-webkit-backdrop-filter: blur(.25em);
+			backdrop-filter: blur(.25em);
+	border: .1em solid var(--severitium-dark-gray-color);
+	border-radius: var(--severitium-border-radius);
+	overflow: hidden;
+}
+
+/* Header cells */
+
+.-blockCenter > .BattleKillBoardComponentStyle-tableContainer > table > thead > tr > th {
+	background-color: transparent;
+	gap: .25em;
+	padding: 0;
+	cursor: pointer;
+}
+
+.-blockCenter > .BattleKillBoardComponentStyle-tableContainer > table > thead > tr > th:first-child {
+	padding-left: 1em;
+}
+
+.-blockCenter > .BattleKillBoardComponentStyle-tableContainer > table > thead > tr > th > :first-child {
+	margin-left: 0;
+}
+
+.-blockCenter > .BattleKillBoardComponentStyle-tableContainer > table > thead > tr > th > :last-child {
+	margin-right: 0;
+}
+
+.-blockCenter > .BattleKillBoardComponentStyle-tableContainer > table > thead > tr > th + th {
+	border-left: .1em solid var(--severitium-dark-gray-color);
+}
+
+/* Active sort column header (no background highlight, matching Clan & BattleList tables) */
+
+.-blockCenter > .BattleKillBoardComponentStyle-tableContainer > table > thead > tr > th.TableComponentStyle-activeHeaderColumn {
+	background-color: transparent;
+}
+
+/* Header titles (qualified with .-blockCenter to beat late-appended ksc styles) */
+
+.-blockCenter > .BattleKillBoardComponentStyle-tableContainer > table > thead > tr > th > h2 {
+	color: var(--severitium-white-text-color);
+	margin: 0;
+}
+
+/* Compact CommonSort padding inside KillBoard headers so icon + arrows stay centered over values */
+
+.BattleKillBoardComponentStyle-tableContainer > table > thead > tr > th div.TableComponentStyle-commonSort {
+	padding: .25em;
+}
+
+/* Original crystal & star header icons */
+
+.BattleKillBoardComponentStyle-tableContainer > table > thead > tr > th > img.BattleResultStyle-crystalSize,
+.BattleKillBoardComponentStyle-tableContainer > table > thead > tr > th > img.BattleResultStyle-starSize {
+	display: none;
+}
+
+/* Custom crystal & star header icons */
+
+.BattleKillBoardComponentStyle-tableContainer > table > thead > tr > th:has(> img.BattleResultStyle-crystalSize)::before,
+.BattleKillBoardComponentStyle-tableContainer > table > thead > tr > th:has(> img.BattleResultStyle-starSize)::before {
+	content: '';
+	display: block;
+	width: 1.15em;
+	height: 1.15em;
+	flex-shrink: 0;
+	-webkit-mask-position: center;
+			mask-position: center;
+	-webkit-mask-repeat: no-repeat;
+			mask-repeat: no-repeat;
+	-webkit-mask-size: contain;
+			mask-size: contain;
+}
+
+.BattleKillBoardComponentStyle-tableContainer > table > thead > tr > th:has(> img.BattleResultStyle-crystalSize)::before {
+	background-color: var(--severitium-crystal-color);
+	-webkit-mask-image: var(--severitium-game-currency-crystal-icon);
+			mask-image: var(--severitium-game-currency-crystal-icon);
+}
+
+.BattleKillBoardComponentStyle-tableContainer > table > thead > tr > th:has(> img.BattleResultStyle-starSize)::before {
+	background-color: var(--severitium-yellow-color);
+	-webkit-mask-image: var(--severitium-game-icons-star-icon);
+			mask-image: var(--severitium-game-icons-star-icon);
+}
+
+/* Table body */
+
+.BattleKillBoardComponentStyle-tableContainer > table > tbody {
+	width: 72.375em;
+	margin-top: .5em;
+	scrollbar-width: thin;
+}
+
+/* Player rows base (matches TabContainer.css neutral monochrome style) */
+
+.BattleKillBoardComponentStyle-tableContainer table tbody tr#selfUserBg,
+.BattleKillBoardComponentStyle-tableContainer table tbody tr#blueCommand,
+.BattleKillBoardComponentStyle-tableContainer table tbody tr#enemyCommand {
+	width: 71.25em;
+	background-color: var(--severitium-tab-other-string-background);
+	-webkit-backdrop-filter: blur(.2em);
+			backdrop-filter: blur(.2em);
+	border: .1em solid var(--severitium-tab-borders-color);
+	border-radius: var(--severitium-border-radius);
+	box-shadow: none;
+	transition: border-color .2s ease;
+}
+
+.BattleKillBoardComponentStyle-tableContainer table tbody tr#selfUserBg:hover,
+.BattleKillBoardComponentStyle-tableContainer table tbody tr#blueCommand:hover,
+.BattleKillBoardComponentStyle-tableContainer table tbody tr#enemyCommand:hover {
+	border-color: var(--severitium-tab-borders-hover-color);
+}
+
+/* Local player row (matches TabContainer.css self-row highlight) */
+
+.BattleKillBoardComponentStyle-tableContainer table tbody tr#selfUserBg {
+	background-color: var(--severitium-tab-self-string-background);
+}
+
+/* Spacer rows between players and between teams */
+
+.BattleKillBoardComponentStyle-tableContainer table tbody tr#rowSpace,
+.BattleKillBoardComponentStyle-tableContainer table tbody tr#teamRowSpace {
+	background-color: transparent;
+	border: none;
+	box-shadow: none;
+	pointer-events: none;
+}
+
+.BattleKillBoardComponentStyle-tableContainer table tbody tr#teamRowSpace {
+	height: 1.25em;
+}
+
+/* Row numeric cell colors */
+
+.BattleKillBoardComponentStyle-tableContainer table tbody tr td.BattleKillBoardComponentStyle-col3 > span,
+.BattleKillBoardComponentStyle-tableContainer table tbody tr td.BattleKillBoardComponentStyle-col4 > span,
+.BattleKillBoardComponentStyle-tableContainer table tbody tr td.BattleKillBoardComponentStyle-col5 > span,
+.BattleKillBoardComponentStyle-tableContainer table tbody tr td.BattleKillBoardComponentStyle-col6 > span {
+	color: var(--severitium-extra-light-gray-text-color);
+}
+
+.BattleKillBoardComponentStyle-tableContainer table tbody tr#selfUserBg td.BattleKillBoardComponentStyle-col3 > span,
+.BattleKillBoardComponentStyle-tableContainer table tbody tr#selfUserBg td.BattleKillBoardComponentStyle-col4 > span,
+.BattleKillBoardComponentStyle-tableContainer table tbody tr#selfUserBg td.BattleKillBoardComponentStyle-col5 > span,
+.BattleKillBoardComponentStyle-tableContainer table tbody tr#selfUserBg td.BattleKillBoardComponentStyle-col6 > span {
+	color: var(--severitium-white-text-color);
+}
+
+/* Row crystals & stars cell colors */
+
+.BattleKillBoardComponentStyle-tableContainer table tbody tr td.BattleKillBoardComponentStyle-col7 > span {
+	color: var(--severitium-crystal-color);
+}
+
+.BattleKillBoardComponentStyle-tableContainer table tbody tr td.BattleKillBoardComponentStyle-col8 > span {
+	color: var(--severitium-yellow-color);
+	margin-left: 0;
+}
+
+/* Nickname colors & hover (matches TabContainer.css) */
+
+.BattleKillBoardComponentStyle-tableContainer table tbody tr:not(#selfUserBg) td:first-child span {
+	color: var(--severitium-tab-nickname-color);
+	transition: color .2s ease;
+}
+
+.BattleKillBoardComponentStyle-tableContainer table tbody tr:not(#selfUserBg) td:first-child:hover span {
+	color: var(--severitium-tab-nickname-hover-color);
+}
+
+.BattleKillBoardComponentStyle-tableContainer table tbody tr#selfUserBg td:first-child span {
+	color: var(--severitium-white-text-color);
+}
+
+/* REWARDS TAB (MM TAB 1: USER INFO, REWARDS TABLE, BUY PREMIUM, 3D TANK) */
+
+/* User info outer wrapper (beats late-appended ksc margin-top) */
+
+.-container > .-flexCenterAlignCenterColumn:has(> .BattleResultUserInfoComponentStyle-userInfoNick) {
+	margin-top: 1em;
+	gap: .4em;
+}
+
+/* Player nickname above rank bar */
+
+.-flexCenterAlignCenterColumn > .BattleResultUserInfoComponentStyle-userInfoNick {
+	margin-top: 0;
+	color: var(--severitium-white-text-color);
+	letter-spacing: .04em;
+}
+
+/* Rank progress card */
+
+.-flexCenterAlignCenterColumn > .BattleResultUserInfoComponentStyle-progressVictoryContainer {
+	box-sizing: border-box;
+	gap: 1em;
+	padding: 0 1em;
+	background: none;
+	background-color: var(--severitium-dark-transparent-background2);
+	-webkit-backdrop-filter: blur(.25em);
+			backdrop-filter: blur(.25em);
+	border: .1em solid var(--severitium-dark-gray-color);
+	border-radius: var(--severitium-border-radius);
+}
+
+/* Rank progress middle column flexes cleanly so rank icons never crowd rank names */
+
+.BattleResultUserInfoComponentStyle-progressVictoryContainer > .BattleResultUserInfoComponentStyle-blockProgress {
+	position: relative;
+	flex: 1 1 0;
+	width: auto;
+	min-width: 0;
+	height: auto;
+	margin: 0;
+}
+
+.BattleResultUserInfoComponentStyle-blockProgress > .BattleResultUserInfoComponentStyle-containerProgress {
+	position: relative;
+	width: 100%;
+}
+
+/* Earned XP row (single clean gap via XP.css ::before, no double spacing) */
+
+.BattleResultUserInfoComponentStyle-containerProgress .BattleResultUserInfoComponentStyle-xp {
+	gap: 0;
+}
+
+.BattleResultUserInfoComponentStyle-containerProgress .BattleResultUserInfoComponentStyle-xp:has(> img[src*='experience'i])::before {
+	flex-shrink: 0;
+	margin-right: .3em;
+}
+
+.BattleResultUserInfoComponentStyle-containerProgress .BattleResultUserInfoComponentStyle-xp > span {
+	color: var(--severitium-green-text-color);
+}
+
+/* Earned Premium XP bonus row (present only with active Premium) */
+
+.BattleResultUserInfoComponentStyle-containerProgress .BattleResultUserInfoComponentStyle-xpPremium {
+	margin-left: 0;
+	gap: .3em;
+}
+
+.BattleResultUserInfoComponentStyle-containerProgress .BattleResultUserInfoComponentStyle-xpPremium > span {
+	color: var(--severitium-gold-text-color);
+	margin: 0;
+}
+
+.BattleResultUserInfoComponentStyle-containerProgress .BattleResultUserInfoComponentStyle-xpPremium > img[src*='premium'i] {
+	display: none;
+}
+
+.BattleResultUserInfoComponentStyle-containerProgress .BattleResultUserInfoComponentStyle-xpPremium:has(> img[src*='premium'i])::after {
+	content: '';
+	display: block;
+	width: 1.15em;
+	height: 1.15em;
+	flex-shrink: 0;
+	background-color: var(--severitium-gold-text-color);
+	-webkit-mask-image: var(--severitium-game-icons-premium-icon);
+			mask-image: var(--severitium-game-icons-premium-icon);
+	-webkit-mask-size: contain;
+			mask-size: contain;
+	-webkit-mask-position: center;
+			mask-position: center;
+	-webkit-mask-repeat: no-repeat;
+			mask-repeat: no-repeat;
+}
+
+/* Current & next rank names */
+
+.BattleResultUserInfoComponentStyle-containerProgress > .BattleResultUserInfoComponentStyle-rankNameContainer > span {
+	color: var(--severitium-extra-light-gray-text-color);
+}
+
+/* Rank progress bar track & base fill (preserve dynamic ::after width, left & premium diff color) */
+
+.BattleResultUserInfoComponentStyle-containerProgress > div:nth-of-type(3),
+.BattleResultUserInfoComponentStyle-containerProgress > div:nth-of-type(4) {
+	width: 100%;
+}
+
+.BattleResultUserInfoComponentStyle-containerProgress > div:nth-of-type(3) {
+	background-color: var(--severitium-light-transparent-background3);
+	border-radius: var(--severitium-border-radius);
+}
+
+.BattleResultUserInfoComponentStyle-containerProgress > div:nth-of-type(3)::after {
+	background: var(--severitium-green-color);
+	box-shadow: 0 0 .35em color-mix(in srgb, var(--severitium-green-color) 65%, transparent);
+	border-radius: var(--severitium-border-radius);
+}
+
+.BattleResultUserInfoComponentStyle-containerProgress > div:nth-of-type(4)::after {
+	border-radius: var(--severitium-border-radius);
+}
+
+/* Rewards container & table */
+
+.BattleRewardsComponentStyle-commonBlockButtonRewards {
+	margin-top: .5em;
+}
+
+.BattleRewardsComponentStyle-commonBlockButtonRewards,
+.BattleRewardsComponentStyle-commonBlockButtonRewards * {
+	box-sizing: border-box;
+}
+
+.BattleRewardsComponentStyle-commonBlockButtonRewards > .BattleResultStyle-contentContainer {
+	width: 50em;
+	height: auto;
+	max-height: calc(100vh - 18em);
+	scrollbar-width: thin;
+}
+
+/* Rewards rows (replace harsh blue-to-red gradient with clean dark cards) */
+
+.BattleRewardsComponentStyle-commonBlockButtonRewards table tr.BattleRewardsComponentStyle-normalRow {
+	background: none;
+	background-color: var(--severitium-dark-transparent-background2);
+	-webkit-backdrop-filter: blur(.25em);
+			backdrop-filter: blur(.25em);
+	border-radius: var(--severitium-border-radius);
+	box-shadow: inset 0 0 0 .1em var(--severitium-dark-gray-color);
+}
+
+.BattleRewardsComponentStyle-commonBlockButtonRewards table tr.BattleRewardsComponentStyle-selectedRow {
+	background: none;
+	background-color: var(--severitium-dark-transparent-background1);
+	-webkit-backdrop-filter: blur(.25em);
+			backdrop-filter: blur(.25em);
+	border-radius: var(--severitium-border-radius);
+	box-shadow: inset 0 0 0 .1em var(--severitium-gray-color);
+}
+
+/* Action label column (col 1) */
+
+.BattleRewardsComponentStyle-commonBlockButtonRewards table tr.BattleRewardsComponentStyle-normalRow > td:first-child > span {
+	color: var(--severitium-extra-light-gray-text-color);
+}
+
+.BattleRewardsComponentStyle-commonBlockButtonRewards table tr.BattleRewardsComponentStyle-selectedRow > td:first-child > span {
+	color: var(--severitium-white-text-color);
+}
+
+/* Fix XP.css ::before icon inside table-cell (col 2 of normalRow) with matching margin-right */
+
+.BattleRewardsComponentStyle-commonBlockButtonRewards table tr.BattleRewardsComponentStyle-normalRow > td:nth-child(2):has(> img[src*='experience'i])::before {
+	display: inline-block;
+	vertical-align: middle;
+	margin-right: .35em;
+}
+
+.BattleRewardsComponentStyle-commonBlockButtonRewards table tr.BattleRewardsComponentStyle-normalRow > td:nth-child(2) > span {
+	color: var(--severitium-green-text-color);
+	vertical-align: middle;
+}
+
+/* Premium column divider & gold XP icon alignment (DO NOT override td:nth-child(3) opacity!) */
+
+.BattleRewardsComponentStyle-commonBlockButtonRewards table .BattleRewardsComponentStyle-imgPremium {
+	border-left: .1em solid var(--severitium-dark-gray-color);
+}
+
+.BattleRewardsComponentStyle-commonBlockButtonRewards table tr.BattleRewardsComponentStyle-normalRow .BattleRewardsComponentStyle-imgPremium:has(> img[src*='experience'i])::before {
+	flex-shrink: 0;
+	margin-right: .35em;
+	background-image: none;
+	background-color: var(--severitium-gold-text-color);
+	-webkit-mask-image: var(--severitium-game-icons-xp-icon);
+			mask-image: var(--severitium-game-icons-xp-icon);
+	-webkit-mask-size: contain;
+			mask-size: contain;
+	-webkit-mask-position: center;
+			mask-position: center;
+	-webkit-mask-repeat: no-repeat;
+			mask-repeat: no-repeat;
+}
+
+.BattleRewardsComponentStyle-commonBlockButtonRewards table tr.BattleRewardsComponentStyle-normalRow .BattleRewardsComponentStyle-imgPremium > span {
+	color: var(--severitium-gold-text-color);
+}
+
+/* Custom Premium icon in Premium column */
+
+.BattleRewardsComponentStyle-commonBlockButtonRewards table img.BattleRewardsComponentStyle-iconPremium {
+	display: none;
+}
+
+.BattleRewardsComponentStyle-commonBlockButtonRewards table .BattleRewardsComponentStyle-imgPremium:has(> img.BattleRewardsComponentStyle-iconPremium)::after {
+	content: '';
+	position: absolute;
+	right: .75em;
+	top: 50%;
+	-webkit-transform: translateY(-50%);
+			transform: translateY(-50%);
+	width: 1.25em;
+	height: 1.25em;
+	background-color: var(--severitium-gold-text-color);
+	-webkit-mask-image: var(--severitium-game-icons-premium-icon);
+			mask-image: var(--severitium-game-icons-premium-icon);
+	-webkit-mask-size: contain;
+			mask-size: contain;
+	-webkit-mask-position: center;
+			mask-position: center;
+	-webkit-mask-repeat: no-repeat;
+			mask-repeat: no-repeat;
+}
+
+/* Custom crystal & star icons in summary rows */
+
+.BattleRewardsComponentStyle-commonBlockButtonRewards table .BattleRewardsComponentStyle-crystalBox > img.BattleRewardsComponentStyle-img,
+.BattleRewardsComponentStyle-commonBlockButtonRewards table .BattleRewardsComponentStyle-starBox > img.BattleRewardsComponentStyle-img {
+	display: none;
+}
+
+.BattleRewardsComponentStyle-commonBlockButtonRewards table .BattleRewardsComponentStyle-crystalBox,
+.BattleRewardsComponentStyle-commonBlockButtonRewards table .BattleRewardsComponentStyle-starBox {
+	gap: .35em;
+}
+
+.BattleRewardsComponentStyle-commonBlockButtonRewards table .BattleRewardsComponentStyle-crystalBox::before,
+.BattleRewardsComponentStyle-commonBlockButtonRewards table .BattleRewardsComponentStyle-starBox::before {
+	content: '';
+	display: block;
+	width: 1.15em;
+	height: 1.15em;
+	flex-shrink: 0;
+	-webkit-mask-position: center;
+			mask-position: center;
+	-webkit-mask-repeat: no-repeat;
+			mask-repeat: no-repeat;
+	-webkit-mask-size: contain;
+			mask-size: contain;
+}
+
+.BattleRewardsComponentStyle-commonBlockButtonRewards table .BattleRewardsComponentStyle-crystalBox::before {
+	background-color: var(--severitium-crystal-color);
+	-webkit-mask-image: var(--severitium-game-currency-crystal-icon);
+			mask-image: var(--severitium-game-currency-crystal-icon);
+}
+
+.BattleRewardsComponentStyle-commonBlockButtonRewards table .BattleRewardsComponentStyle-starBox::before {
+	background-color: var(--severitium-yellow-color);
+	-webkit-mask-image: var(--severitium-game-icons-star-icon);
+			mask-image: var(--severitium-game-icons-star-icon);
+}
+
+/* Summary crystal & star text colors (game CSS sets !important here) */
+
+.BattleRewardsComponentStyle-commonBlockButtonRewards table .BattleRewardsComponentStyle-crystalBox > span {
+	color: var(--severitium-crystal-color) !important;
+}
+
+.BattleRewardsComponentStyle-commonBlockButtonRewards table .BattleRewardsComponentStyle-starBox > span {
+	color: var(--severitium-yellow-color) !important;
+}
+
+/* Buy Premium button (shown only when !hasPremium) */
+
+.BattleRewardsComponentStyle-commonBlockButtonRewards > .BattleResultStyle-contentContainer > table + div:not(.BlockResultTankComponentStyle-blockTank) > .SquarePriceButtonComponentStyle-commonBlockButton {
+	box-sizing: border-box;
+	height: 100%;
+	min-height: 0;
+	background: none;
+	background-color: var(--severitium-gold-button-background);
+	border: .1em solid var(--severitium-gold-button-border-color);
+	border-radius: var(--severitium-border-radius);
+	box-shadow: none;
+	transition: background-color .2s ease, border-color .2s ease;
+}
+
+.BattleRewardsComponentStyle-commonBlockButtonRewards > .BattleResultStyle-contentContainer > table + div:not(.BlockResultTankComponentStyle-blockTank) > .SquarePriceButtonComponentStyle-commonBlockButton:hover {
+	background-color: var(--severitium-gold-button-background);
+	border-color: var(--severitium-gold-button-border-color-hover);
+	box-shadow: none;
+}
+
+.BattleRewardsComponentStyle-commonBlockButtonRewards > .BattleResultStyle-contentContainer > table + div:not(.BlockResultTankComponentStyle-blockTank) > .SquarePriceButtonComponentStyle-commonBlockButton h2,
+.BattleRewardsComponentStyle-commonBlockButtonRewards > .BattleResultStyle-contentContainer > table + div:not(.BlockResultTankComponentStyle-blockTank) > .SquarePriceButtonComponentStyle-commonBlockButton span {
+	color: var(--severitium-gold-button-color);
+}
+
+.BattleRewardsComponentStyle-commonBlockButtonRewards > .BattleResultStyle-contentContainer > table + div:not(.BlockResultTankComponentStyle-blockTank) > .SquarePriceButtonComponentStyle-commonBlockButton h3.-commonBlockForHotKey {
+	background: transparent;
+	border: var(--severitium-gray-color) dashed .1em;
+	border-radius: var(--severitium-border-radius);
+	color: var(--severitium-dark-white-text-color);
+	box-shadow: none;
+}
+
+/* Buy Premium disabled state when user is inDebt (matches Garage/DescriptionBlock disabled button) */
+
+.BattleRewardsComponentStyle-commonBlockButtonRewards > .BattleResultStyle-contentContainer > table + div:not(.BlockResultTankComponentStyle-blockTank) > .SquarePriceButtonComponentStyle-commonBlockButton.GarageCommonStyle-bigActionButton {
+	height: 100%;
+	min-height: 0;
+	background-color: var(--severitium-gray-button-background);
+	border-color: var(--severitium-gray-button-border-color);
+	pointer-events: none;
+}
+
+.BattleRewardsComponentStyle-commonBlockButtonRewards > .BattleResultStyle-contentContainer > table + div:not(.BlockResultTankComponentStyle-blockTank) > .SquarePriceButtonComponentStyle-commonBlockButton.GarageCommonStyle-bigActionButton > div > [class*='backgroundimage'i] {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: fit-content;
+	height: fit-content;
+	background: none;
+}
+
+.BattleRewardsComponentStyle-commonBlockButtonRewards > .BattleResultStyle-contentContainer > table + div:not(.BlockResultTankComponentStyle-blockTank) > .SquarePriceButtonComponentStyle-commonBlockButton.GarageCommonStyle-bigActionButton > div > [class*='backgroundimage'i]::before {
+	content: '';
+	display: block;
+	width: 1.5em;
+	height: 1.5em;
+	background-color: var(--severitium-gray-button-color);
+	opacity: .65;
+	-webkit-mask-image: var(--severitium-game-items-lock-icon);
+			mask-image: var(--severitium-game-items-lock-icon);
+	-webkit-mask-size: contain;
+			mask-size: contain;
+	-webkit-mask-position: center;
+			mask-position: center;
+	-webkit-mask-repeat: no-repeat;
+			mask-repeat: no-repeat;
+}
+
+.BattleRewardsComponentStyle-commonBlockButtonRewards > .BattleResultStyle-contentContainer > table + div:not(.BlockResultTankComponentStyle-blockTank) > .SquarePriceButtonComponentStyle-commonBlockButton.GarageCommonStyle-bigActionButton .-flexEndAlignEnd {
+	height: 100%;
+	align-items: center;
+}
+
+.BattleRewardsComponentStyle-commonBlockButtonRewards > .BattleResultStyle-contentContainer > table + div:not(.BlockResultTankComponentStyle-blockTank) > .SquarePriceButtonComponentStyle-commonBlockButton.GarageCommonStyle-bigActionButton span {
+	margin: 0;
+	padding: 0 .75em;
+	color: var(--severitium-gray-button-color);
+	opacity: .65;
+	text-transform: uppercase;
+}
+
+/* 3D Tank preview container & borderless GearScore indicator (keep .tankPreview transparent) */
+
+.BlockResultTankComponentStyle-blockTank .BlockResultTankComponentStyle-gsContainer {
+	gap: .4em;
+	padding: 0;
+	background: none;
+	border: none;
+}
+
+.BlockResultTankComponentStyle-blockTank .BlockResultTankComponentStyle-gsContainer > img[src*='iconGS'i] {
+	display: none;
+}
+
+.BlockResultTankComponentStyle-blockTank .BlockResultTankComponentStyle-gsContainer:has(> img[src*='iconGS'i])::after {
+	content: '';
+	display: block;
+	width: 1.5em;
+	height: 1.25em;
+	flex-shrink: 0;
+	background-color: var(--severitium-extra-light-gray-color);
+	-webkit-mask-image: var(--severitium-game-icons-gearscore-icon);
+			mask-image: var(--severitium-game-icons-gearscore-icon);
+	-webkit-mask-size: contain;
+			mask-size: contain;
+	-webkit-mask-position: center;
+			mask-position: center;
+	-webkit-mask-repeat: no-repeat;
+			mask-repeat: no-repeat;
+}
+
+/* QUESTS & CONTRACTS TAB (MM TAB 0, MATCHING QUESTSSCREEN.CSS) */
+
+/* Quests scroll container on BattleResult (flex: 1 1 0 overrides inline height: 100%; !important overrides inline margin-top) */
+
+.-container:has(.BattleResultHeaderComponentStyle-accountTeams) > .QuestsComponentStyle-scrollBlock {
+	flex: 1 1 0;
+	min-height: 0;
+	margin-top: 1.5em !important;
+	position: relative;
+	z-index: 2;
+	scrollbar-width: thin;
+}
+
+/* Empty quests state (scoped to BattleResult so QuestsScreen is untouched) */
+
+.-container:has(.BattleResultHeaderComponentStyle-accountTeams) .QuestsComponentStyle-scrollBlock .QuestsComponentStyle-emptyList h2 {
+	width: auto;
+	height: auto;
+	background-color: var(--severitium-main-color);
+	color: var(--severitium-black-text-color);
+	font-size: 1.25em;
+	margin: 0;
+	padding: .15em .45em;
+	border-radius: var(--severitium-border-radius);
+}
+
+.-container:has(.BattleResultHeaderComponentStyle-accountTeams) .QuestsComponentStyle-scrollBlock .QuestsComponentStyle-emptyList p {
+	color: var(--severitium-white-text-color);
+	font-size: 1em;
+}
+
+/* Quest / Contract progress row (in-progress; !important overrides React inline background-color) */
+
+.QuestsComponentStyle-scrollBlock .BattleResultQuestProgressComponentStyle-container {
+	box-sizing: border-box;
+	background-color: var(--severitium-dark-transparent-background2) !important;
+	-webkit-backdrop-filter: blur(.25em);
+			backdrop-filter: blur(.25em);
+	border: .1em solid var(--severitium-dark-gray-color);
+	border-radius: var(--severitium-border-radius);
+	transition: background-color .2s ease, border-color .2s ease;
+}
+
+.QuestsComponentStyle-scrollBlock .BattleResultQuestProgressComponentStyle-container:hover {
+	background-color: var(--severitium-dark-transparent-background3) !important;
+	border-color: var(--severitium-gray-color);
+}
+
+/* Quest / Contract progress row (completed: no counter wrapper in title row) */
+
+.QuestsComponentStyle-scrollBlock .BattleResultQuestProgressComponentStyle-container:not(:has(.-flexCenterAlignEndColumn)) {
+	background-color: var(--severitium-green-button-background) !important;
+	border-color: var(--severitium-green-button-border-color);
+}
+
+.QuestsComponentStyle-scrollBlock .BattleResultQuestProgressComponentStyle-container:not(:has(.-flexCenterAlignEndColumn)):hover {
+	background-color: var(--severitium-green-button-background) !important;
+	border-color: var(--severitium-green-button-border-color-hover);
+}
+
+/* Quest / Contract title text */
+
+.QuestsComponentStyle-scrollBlock .BattleResultQuestProgressComponentStyle-container .BattleResultQuestProgressComponentStyle-text {
+	color: var(--severitium-white-text-color);
+}
+
+/* Completed label text (!important overrides React inline color) */
+
+.QuestsComponentStyle-scrollBlock .BattleResultQuestProgressComponentStyle-container:not(:has(.-flexCenterAlignEndColumn)) .-flexSpaceBetween > .BattleResultQuestProgressComponentStyle-text:last-child {
+	color: var(--severitium-green-text-color) !important;
+}
+
+/* In-progress counter text (!important overrides React inline light-blue color; keep spacer span opacity untouched) */
+
+.QuestsComponentStyle-scrollBlock .BattleResultQuestProgressComponentStyle-container .-flexCenterAlignEndColumn > .BattleResultQuestProgressComponentStyle-text:last-child {
+	color: var(--severitium-extra-light-gray-text-color) !important;
+}
+
+/* Quest / Contract progress bar (matches QuestsScreen.css green palette; preserves dynamic width & left) */
+
+.QuestsComponentStyle-scrollBlock .BattleResultQuestProgressComponentStyle-container .BattleResultQuestProgressComponentStyle-progressContainer {
+	width: 100%;
+	background-color: var(--severitium-gray-color);
+	border-radius: var(--severitium-border-radius);
+	overflow: hidden;
+}
+
+.QuestsComponentStyle-scrollBlock .BattleResultQuestProgressComponentStyle-container .BattleResultQuestProgressComponentStyle-progressValue {
+	background-color: var(--severitium-green-color);
+	box-shadow: none;
+}
+
+.QuestsComponentStyle-scrollBlock .BattleResultQuestProgressComponentStyle-container .BattleResultQuestProgressComponentStyle-progressDiff {
+	background-color: var(--severitium-yellow-color);
+	box-shadow: none;
+}
