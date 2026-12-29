@@ -779,6 +779,107 @@
 
 /* RIGHT SIDE */
 
+/* Animated background (replaces low-res animated webp in Common Premium & Elite final reward) */
+
+.QuestsChallengesComponentStyle-containerParametrsChallenge .QuestsChallengesComponentStyle-blockImage {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	background: none;
+	mix-blend-mode: normal;
+	opacity: 1;
+	overflow: hidden;
+	pointer-events: none;
+	contain: strict;
+	z-index: 1;
+}
+
+.QuestsChallengesComponentStyle-containerParametrsChallenge .QuestsChallengesComponentStyle-blockImage::before,
+.QuestsChallengesComponentStyle-containerParametrsChallenge .QuestsChallengesComponentStyle-blockImage::after {
+	content: '';
+	position: absolute;
+	top: 0;
+	background-repeat: repeat;
+	pointer-events: none;
+	will-change: transform;
+}
+
+/* Far depth layer: slow vertical drift of fine translucent luminance motes */
+
+.QuestsChallengesComponentStyle-containerParametrsChallenge .QuestsChallengesComponentStyle-blockImage::before {
+	--sv-tile-w: round(nearest, 20em, 1px);
+	--sv-tile-h: round(nearest, 28em, 1px);
+	left: 0;
+	right: 0;
+	height: calc(100% + var(--sv-tile-h));
+	opacity: .24;
+	background-size: var(--sv-tile-w) var(--sv-tile-h);
+	background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 440"><g fill="white"><path d="M44 38l1.8 1.8-1.8 1.8-1.8-1.8z" opacity=".55"/><path d="M168 24q0 3.5 3.5 3.5-3.5 0-3.5 3.5 0-3.5-3.5-3.5 3.5 0 3.5-3.5z" opacity=".5"/><path d="M274 60l2 2-2 2-2-2z" opacity=".48"/><rect x="108" y="86" width="1.8" height="1.8" opacity=".45"/><path d="M222 106l1.6 1.6-1.6 1.6-1.6-1.6z" opacity=".42"/><path d="M62 140q0 3.2 3.2 3.2-3.2 0-3.2 3.2 0-3.2-3.2-3.2 3.2 0 3.2-3.2z" opacity=".46"/><rect x="290" y="158" width="1.6" height="1.6" opacity=".44"/><path d="M144 178l2 2-2 2-2-2z" opacity=".5"/><path d="M248 208q0 3.5 3.5 3.5-3.5 0-3.5 3.5 0-3.5-3.5-3.5 3.5 0 3.5-3.5z" opacity=".52"/><rect x="30" y="226" width="1.6" height="1.6" opacity=".4"/><path d="M192 256l1.8 1.8-1.8 1.8-1.8-1.8z" opacity=".5"/><path d="M92 288l2.2 2.2-2.2 2.2-2.2-2.2z" opacity=".46"/><path d="M280 314l1.8 1.8-1.8 1.8-1.8-1.8z" opacity=".48"/><path d="M136 338q0 3.2 3.2 3.2-3.2 0-3.2 3.2 0-3.2-3.2-3.2 3.2 0 3.2-3.2z" opacity=".46"/><rect x="50" y="368" width="1.6" height="1.6" opacity=".44"/><path d="M236 384l2 2-2 2-2-2z" opacity=".5"/><rect x="176" y="412" width="1.6" height="1.6" opacity=".42"/><path d="M98 420l1.6 1.6-1.6 1.6-1.6-1.6z" opacity=".4"/></g></svg>');
+	animation: sv-challenges-embers-far 20s linear infinite;
+}
+
+/* Near layer: crisp fine 4-point glints and angular micro-sparks with gentle sway */
+
+.QuestsChallengesComponentStyle-containerParametrsChallenge .QuestsChallengesComponentStyle-blockImage::after {
+	--sv-tile-w: round(nearest, 21em, 1px);
+	--sv-tile-h: round(nearest, 25em, 1px);
+	left: -.75em;
+	right: -.75em;
+	height: calc(100% + var(--sv-tile-h));
+	opacity: .42;
+	background-size: var(--sv-tile-w) var(--sv-tile-h);
+	background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 400"><g fill="white"><path d="M78 36q0 5.5 5.5 5.5-5.5 0-5.5 5.5 0-5.5-5.5-5.5 5.5 0 5.5-5.5z" opacity=".78"/><path d="M242 28l.8 9-.8 1.5-.8-1.5z" opacity=".42"/><path d="M294 76l2.4 2.4-2.4 2.4-2.4-2.4z" opacity=".62"/><path d="M164 90l.8 10-.8 1.5-.8-1.5z" opacity=".38"/><path d="M40 130l2 2-2 2-2-2z" opacity=".56"/><path d="M262 138q0 6.5 6.5 6.5-6.5 0-6.5 6.5 0-6.5-6.5-6.5 6.5 0 6.5-6.5z" opacity=".84"/><rect x="128" y="164" width="2" height="2" transform="rotate(45 129 165)" opacity=".55"/><path d="M196 198l2.6 2.6-2.6 2.6-2.6-2.6z" opacity=".6"/><path d="M68 216l.8 9-.8 1.5-.8-1.5z" opacity=".4"/><path d="M306 240l.8 8-.8 1.5-.8-1.5z" opacity=".38"/><path d="M116 264q0 5 5 5-5 0-5 5 0-5-5-5 5 0 5-5z" opacity=".72"/><path d="M234 296l2.4 2.4-2.4 2.4-2.4-2.4z" opacity=".58"/><path d="M162 326l.8 10-.8 1.5-.8-1.5z" opacity=".42"/><path d="M286 348q0 4.8 4.8 4.8-4.8 0-4.8 4.8 0-4.8-4.8-4.8 4.8 0 4.8-4.8z" opacity=".7"/><path d="M52 358l2.4 2.4-2.4 2.4-2.4-2.4z" opacity=".54"/><rect x="208" y="376" width="2" height="2" transform="rotate(45 209 377)" opacity=".52"/></g></svg>');
+	animation: sv-challenges-embers-near 13s linear infinite;
+}
+
+@keyframes sv-challenges-embers-far {
+	0% {
+		transform: translate3d(0, 0, 0);
+	}
+	100% {
+		transform: translate3d(0, calc(-1 * var(--sv-tile-h)), 0);
+	}
+}
+
+@keyframes sv-challenges-embers-near {
+	0% {
+		transform: translate3d(0, 0, 0);
+	}
+	12.5% {
+		transform: translate3d(.32em, calc(-.125 * var(--sv-tile-h)), 0);
+	}
+	25% {
+		transform: translate3d(.45em, calc(-.25 * var(--sv-tile-h)), 0);
+	}
+	37.5% {
+		transform: translate3d(.32em, calc(-.375 * var(--sv-tile-h)), 0);
+	}
+	50% {
+		transform: translate3d(0, calc(-.5 * var(--sv-tile-h)), 0);
+	}
+	62.5% {
+		transform: translate3d(-.32em, calc(-.625 * var(--sv-tile-h)), 0);
+	}
+	75% {
+		transform: translate3d(-.45em, calc(-.75 * var(--sv-tile-h)), 0);
+	}
+	87.5% {
+		transform: translate3d(-.32em, calc(-.875 * var(--sv-tile-h)), 0);
+	}
+	100% {
+		transform: translate3d(0, calc(-1 * var(--sv-tile-h)), 0);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.QuestsChallengesComponentStyle-containerParametrsChallenge .QuestsChallengesComponentStyle-blockImage::before,
+	.QuestsChallengesComponentStyle-containerParametrsChallenge .QuestsChallengesComponentStyle-blockImage::after {
+		animation: none;
+	}
+}
+
 /* COMMON CHALLENGES */
 
 /* Common challenges max tiers block (right side) */
