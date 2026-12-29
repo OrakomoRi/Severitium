@@ -4619,6 +4619,12 @@
       "date": "2026-12-29",
       "comment": "1.10.0+build43 feat: add animated background to challenges screen",
       "hash": "96f9e30434ca7b25c550f7f194e36bfd119f4c8f"
+    },
+    {
+      "version": "1.10.0+build44",
+      "date": "2026-12-29",
+      "comment": "1.10.0+build44 feat: add modular holiday decorations and New Year preset",
+      "hash": "b751270b4728cfb4071831cc1e5ed9b22f52fe4d"
     }
   ]
 }
