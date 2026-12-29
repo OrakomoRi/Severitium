@@ -1,0 +1,125 @@
+/* New Year full-width garland base wire */
+
+:root[data-severitium-holiday='newyear'] .severitium-holiday-garland {
+	background-image: var(--severitium-holidays-newyear-garland-wire-icon);
+}
+
+/* New Year garland light channels (compositor-only opacity twinkle) */
+
+:root[data-severitium-holiday='newyear'] .severitium-holiday-garland>.severitium-holiday-garland-channel-1 {
+	background-image: var(--severitium-holidays-newyear-garland-lights-a-icon);
+	animation: severitium-newyear-twinkle-1 2.7s ease-in-out infinite;
+}
+
+:root[data-severitium-holiday='newyear'] .severitium-holiday-garland>.severitium-holiday-garland-channel-2 {
+	background-image: var(--severitium-holidays-newyear-garland-lights-b-icon);
+	animation: severitium-newyear-twinkle-2 3.5s ease-in-out -.9s infinite;
+}
+
+:root[data-severitium-holiday='newyear'] .severitium-holiday-garland>.severitium-holiday-garland-channel-3 {
+	background-image: var(--severitium-holidays-newyear-garland-lights-c-icon);
+	animation: severitium-newyear-twinkle-3 4.3s ease-in-out -2.1s infinite;
+}
+
+@keyframes severitium-newyear-twinkle-1 {
+
+	0%,
+	100% {
+		opacity: 1;
+	}
+
+	34% {
+		opacity: .24;
+	}
+
+	52% {
+		opacity: .82;
+	}
+
+	74% {
+		opacity: .2;
+	}
+}
+
+@keyframes severitium-newyear-twinkle-2 {
+
+	0%,
+	100% {
+		opacity: .22;
+	}
+
+	28% {
+		opacity: 1;
+	}
+
+	62% {
+		opacity: .3;
+	}
+
+	84% {
+		opacity: .94;
+	}
+}
+
+@keyframes severitium-newyear-twinkle-3 {
+
+	0%,
+	100% {
+		opacity: .68;
+	}
+
+	22% {
+		opacity: .18;
+	}
+
+	50% {
+		opacity: 1;
+	}
+
+	78% {
+		opacity: .26;
+	}
+}
+
+/* Top-corner ornament artwork bindings */
+
+:root[data-severitium-holiday='newyear'] .severitium-holiday-ornament[data-severitium-edge='top'][data-severitium-asset='ruby-bauble']>.severitium-holiday-art {
+	background-image: var(--severitium-holidays-newyear-corner-top-ruby-bauble-icon);
+}
+
+:root[data-severitium-holiday='newyear'] .severitium-holiday-ornament[data-severitium-edge='top'][data-severitium-asset='candy-cane']>.severitium-holiday-art {
+	background-image: var(--severitium-holidays-newyear-corner-top-candy-cane-icon);
+}
+
+:root[data-severitium-holiday='newyear'] .severitium-holiday-ornament[data-severitium-edge='top'][data-severitium-asset='gold-pine']>.severitium-holiday-art {
+	background-image: var(--severitium-holidays-newyear-corner-top-gold-pine-icon);
+}
+
+:root[data-severitium-holiday='newyear'] .severitium-holiday-ornament[data-severitium-edge='top'][data-severitium-asset='crystal-star']>.severitium-holiday-art {
+	background-image: var(--severitium-holidays-newyear-corner-top-crystal-star-icon);
+}
+
+/* Bottom-edge hanging pendant artwork bindings */
+
+:root[data-severitium-holiday='newyear'] .severitium-holiday-ornament[data-severitium-edge='pendant'][data-severitium-asset='ruby-bauble']>.severitium-holiday-art {
+	background-image: var(--severitium-holidays-newyear-pendant-ruby-bauble-icon);
+}
+
+:root[data-severitium-holiday='newyear'] .severitium-holiday-ornament[data-severitium-edge='pendant'][data-severitium-asset='candy-cane']>.severitium-holiday-art {
+	background-image: var(--severitium-holidays-newyear-pendant-candy-cane-icon);
+}
+
+:root[data-severitium-holiday='newyear'] .severitium-holiday-ornament[data-severitium-edge='pendant'][data-severitium-asset='gold-pine']>.severitium-holiday-art {
+	background-image: var(--severitium-holidays-newyear-pendant-gold-pine-icon);
+}
+
+:root[data-severitium-holiday='newyear'] .severitium-holiday-ornament[data-severitium-edge='pendant'][data-severitium-asset='crystal-star']>.severitium-holiday-art {
+	background-image: var(--severitium-holidays-newyear-pendant-crystal-star-icon);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:root[data-severitium-holiday='newyear'] .severitium-holiday-garland>.severitium-holiday-garland-channel {
+		animation: none;
+		opacity: .85;
+	}
+}

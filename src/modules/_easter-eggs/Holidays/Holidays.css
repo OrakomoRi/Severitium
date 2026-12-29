@@ -1,0 +1,185 @@
+/* Base holiday decoration node */
+
+.severitium-holiday {
+	position: absolute;
+	display: block;
+	font-style: normal;
+	pointer-events: none;
+	user-select: none;
+	z-index: 6;
+}
+
+/* Full-width header garland (height adapts to any host panel) */
+
+.severitium-holiday-garland {
+	top: 96%;
+	left: 0;
+	right: 0;
+	height: clamp(1.85em, 54%, 2.35em);
+	background-repeat: repeat-x;
+	background-position: top left;
+	background-size: auto 100%;
+	contain: layout style;
+	z-index: 8;
+}
+
+/* Individual garland light channel layer */
+
+.severitium-holiday-garland > .severitium-holiday-garland-channel {
+	position: absolute;
+	inset: 0;
+	display: block;
+	background-repeat: repeat-x;
+	background-position: top left;
+	background-size: auto 100%;
+	pointer-events: none;
+	will-change: opacity;
+}
+
+/* Adaptive ornament sizing derived from host card proportions */
+
+.severitium-holiday-ornament {
+	height: clamp(4.2em, 58%, 6.4em);
+	max-width: 68%;
+}
+
+/* Top-corner ornament aspect ratio */
+
+.severitium-holiday-corner {
+	aspect-ratio: 1;
+}
+
+/* Bottom-edge hanging pendant aspect ratio */
+
+.severitium-holiday-pendant {
+	aspect-ratio: 92 / 100;
+}
+
+/* Inner ornament artwork layer */
+
+.severitium-holiday-ornament > .severitium-holiday-art {
+	position: relative;
+	display: block;
+	width: 100%;
+	height: 100%;
+	background-position: center;
+	background-repeat: no-repeat;
+	background-size: contain;
+}
+
+/* Top-left corner anchor */
+
+.severitium-holiday-top-left {
+	top: 0;
+	left: 0;
+	translate: -24% -24%;
+	transform-origin: 24% 24%;
+}
+
+/* Top-right corner anchor (mirrored horizontally to keep gravity downward) */
+
+.severitium-holiday-top-right {
+	top: 0;
+	right: 0;
+	translate: 24% -24%;
+	transform-origin: 76% 24%;
+}
+
+.severitium-holiday-top-right > .severitium-holiday-art {
+	transform: scaleX(-1);
+}
+
+/* Inset offsets for overflow: hidden hosts */
+
+.severitium-holiday-top-left.severitium-holiday-inset {
+	translate: 8% 8%;
+}
+
+.severitium-holiday-top-right.severitium-holiday-inset {
+	translate: -8% 8%;
+}
+
+/* Outset offsets for compact text cards */
+
+.severitium-holiday-top-left.severitium-holiday-outset {
+	translate: -34% -28%;
+}
+
+.severitium-holiday-top-right.severitium-holiday-outset {
+	translate: 34% -28%;
+}
+
+/* Bottom-right hanging pendant anchor (clamped to bottom rim, hanging downward) */
+
+.severitium-holiday-bottom-right {
+	top: 100%;
+	right: 0;
+	translate: 8% -18%;
+	transform-origin: 50% 18%;
+}
+
+/* Bottom-left hanging pendant anchor */
+
+.severitium-holiday-bottom-left {
+	top: 100%;
+	left: 0;
+	translate: -8% -18%;
+	transform-origin: 50% 18%;
+}
+
+.severitium-holiday-bottom-left > .severitium-holiday-art {
+	transform: scaleX(-1);
+}
+
+/* Gentle rotation-only sway on host hover */
+
+.severitium-holiday-interactive {
+	transform: rotate(0deg);
+	transition: transform .24s ease-out;
+}
+
+:hover > .severitium-holiday-interactive {
+	animation: severitium-holiday-sway .76s ease-in-out;
+}
+
+@keyframes severitium-holiday-sway {
+	0%, 100% {
+		transform: rotate(0deg);
+	}
+	28% {
+		transform: rotate(2.2deg);
+	}
+	62% {
+		transform: rotate(-1.3deg);
+	}
+	84% {
+		transform: rotate(.5deg);
+	}
+}
+
+/* Keep inner header garland stacked cleanly above screen content */
+
+:root[data-severitium-holiday] .BreadcrumbsComponentStyle-headerContainer {
+	z-index: 10;
+}
+
+/* Shrink-wrap settings wrapper to its visible scrolling card */
+
+:root[data-severitium-holiday] .SettingsComponentStyle-containerBlock {
+	position: relative;
+	width: fit-content;
+}
+
+/* Establish positioning context on cross-screen ornament hosts */
+
+:root[data-severitium-holiday] .ContainersComponentStyle-infoPanel .ContainersComponentStyle-possibleRewardsBlock,
+:root[data-severitium-holiday] .TanksPartComponentStyle-descriptionContainer .ItemDescriptionComponentStyle-captionDevice,
+:root[data-severitium-holiday] .BattleInfoComponentStyle-commonBlockSelectBattle {
+	position: relative;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:hover > .severitium-holiday-interactive {
+		animation: none;
+	}
+}

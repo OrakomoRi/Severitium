@@ -587,6 +587,27 @@ span.ThemeModalComponentStyle-highlightedText {
 	pointer-events: none;
 }
 
+/* Global holiday decorations toggle row */
+
+.SettingsComponentStyle-blockContentOptions .ThemeSettingsComponentStyle-row.ThemeSettingsComponentStyle-toggleRow {
+	justify-content: space-between;
+	margin-top: 1.5em;
+	padding-top: 1.25em;
+	border-top: .1em solid var(--severitium-dark-gray-color);
+}
+
+.SettingsComponentStyle-blockContentOptions .ThemeSettingsComponentStyle-toggleLabel {
+	font-family: BaseFontRegular, FallbackFontRegular;
+	font-size: 1em;
+	color: var(--severitium-extra-light-gray-text-color);
+	cursor: pointer;
+	user-select: none;
+}
+
+.SettingsComponentStyle-blockContentOptions .ThemeSettingsComponentStyle-toggleRow .CheckBoxStyle-checkbox label {
+	cursor: pointer;
+}
+
 /* Coloris button (over input field) */
 
 .clr-field button {
