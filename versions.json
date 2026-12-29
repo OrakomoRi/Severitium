@@ -4613,6 +4613,12 @@
       "date": "2026-12-29",
       "comment": "1.10.0+build42 feat: add BattleEnd module for post-battle screens",
       "hash": "7c145e20721895c8fda7d81a269bdf6ea5897231"
+    },
+    {
+      "version": "1.10.0+build43",
+      "date": "2026-12-29",
+      "comment": "1.10.0+build43 feat: add animated background to challenges screen",
+      "hash": "96f9e30434ca7b25c550f7f194e36bfd119f4c8f"
     }
   ]
 }
