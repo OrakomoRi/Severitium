@@ -2,7 +2,7 @@
 
 // @name			Severitium
 // @namespace		TankiOnline
-// @version			1.10.0+build44
+// @version			1.10.0+build45
 // @description		Custom theme for Tanki Online
 // @author			OrakomoRi
 
@@ -35,11 +35,45 @@
 	'use strict';
 
 	const isLogging = false;
+	let blackScreenDismissed = false;
 
-	function addBlackScreen() { const e = document.createElement("div"); e.style.position = "absolute", e.style.top = "0", e.style.left = "0", e.style.width = "100vw", e.style.height = "100vh", e.style.backgroundColor = "black", e.style.zIndex = "999999", e.style.pointerEvents = "none", e.style.overflow = "hidden", e.className = "severitium-black-screen", e.setAttribute("data-severitium", "black-screen"), document.body.appendChild(e) } function removeBlackScreen() { const e = document.querySelector('.severitium-black-screen[data-severitium="black-screen"]'); e && e.remove() } document.body ? addBlackScreen() : document.addEventListener("DOMContentLoaded", (() => { addBlackScreen() }));
+	function addBlackScreen() {
+		if (blackScreenDismissed || !document.body) return;
+		if (document.querySelector('.severitium-black-screen[data-severitium="black-screen"]')) return;
+		const e = document.createElement('div');
+		e.style.position = 'absolute';
+		e.style.top = '0';
+		e.style.left = '0';
+		e.style.width = '100vw';
+		e.style.height = '100vh';
+		e.style.backgroundColor = 'black';
+		e.style.zIndex = '999999';
+		e.style.pointerEvents = 'none';
+		e.style.overflow = 'hidden';
+		e.className = 'severitium-black-screen';
+		e.setAttribute('data-severitium', 'black-screen');
+		document.body.appendChild(e);
+	}
+
+	function removeBlackScreen() {
+		blackScreenDismissed = true;
+		const e = document.querySelector('.severitium-black-screen[data-severitium="black-screen"]');
+		if (e) e.remove();
+	}
+
+	if (document.body) {
+		addBlackScreen();
+	} else {
+		document.addEventListener('DOMContentLoaded', addBlackScreen, { once: true });
+	}
 
 	window.addEventListener('severitium:fetch', (event) => {
-		const { id, url, format } = event.detail;
+		const { id, url, format } = event.detail || {};
+		if (!id || typeof url !== 'string') return;
+
+		const respond = (detail) => {
+			window.dispatchEvent(new CustomEvent('severitium:fetch:response', { detail }));
+		};
 
 		GM_xmlhttpRequest({
 			method: 'GET',
@@ -47,50 +81,51 @@
 			responseType: format === 'base64' ? 'blob' : 'text',
 			onload: (response) => {
 				if (response.status >= 400) {
-					window.dispatchEvent(new CustomEvent('severitium:fetch:response', {
-						detail: { id, error: `HTTP ${response.status}: ${url}` }
-					}));
+					respond({ id, error: `HTTP ${response.status}: ${url}` });
 					return;
 				}
 
-				let data;
-
 				try {
 					if (format === 'json') {
-						data = JSON.parse(response.responseText);
+						respond({ id, data: JSON.parse(response.responseText) });
 					} else if (format === 'base64') {
 						const reader = new FileReader();
-						reader.onloadend = () => {
-							data = reader.result.split(',')[1];
-							window.dispatchEvent(new CustomEvent('severitium:fetch:response', {
-								detail: { id, data }
-							}));
+						reader.onload = () => {
+							if (typeof reader.result !== 'string') {
+								respond({ id, error: `Failed to encode response: ${url}` });
+								return;
+							}
+							respond({ id, data: reader.result.split(',')[1] || '' });
+						};
+						reader.onerror = () => {
+							respond({ id, error: reader.error?.message || `FileReader error: ${url}` });
+						};
+						reader.onabort = () => {
+							respond({ id, error: `FileReader aborted: ${url}` });
 						};
 						reader.readAsDataURL(response.response);
-						return;
 					} else {
-						data = response.responseText;
+						respond({ id, data: response.responseText });
 					}
-
-					window.dispatchEvent(new CustomEvent('severitium:fetch:response', {
-						detail: { id, data }
-					}));
 				} catch (error) {
-					window.dispatchEvent(new CustomEvent('severitium:fetch:response', {
-						detail: { id, error: error.message }
-					}));
+					respond({ id, error: error?.message || String(error) });
 				}
 			},
 			onerror: (error) => {
-				window.dispatchEvent(new CustomEvent('severitium:fetch:response', {
-					detail: { id, error: error.message || 'Network error' }
-				}));
+				respond({ id, error: error?.message || 'Network error' });
+			},
+			ontimeout: () => {
+				respond({ id, error: `Request timeout: ${url}` });
+			},
+			onabort: () => {
+				respond({ id, error: `Request aborted: ${url}` });
 			}
 		});
 	});
 
 	window.addEventListener('severitium:store:get', (event) => {
-		const { id, key, default: defaultValue } = event.detail;
+		const { id, key, default: defaultValue } = event.detail || {};
+		if (!id || typeof key !== 'string') return;
 		const value = GM_getValue(key, defaultValue);
 
 		window.dispatchEvent(new CustomEvent('severitium:store:response', {
@@ -99,17 +134,19 @@
 	});
 
 	window.addEventListener('severitium:store:set', (event) => {
-		const { key, value } = event.detail;
+		const { key, value } = event.detail || {};
+		if (typeof key !== 'string') return;
 		GM_setValue(key, value);
 	});
 
 	window.addEventListener('severitium:open-tab', (event) => {
-		const { url } = event.detail;
-		GM_openInTab(url, { active: true });
+		const { url } = event.detail || {};
+		if (typeof url === 'string') GM_openInTab(url, { active: true });
 	});
 
 	window.addEventListener('severitium:update', (event) => {
-		const { hash } = event.detail;
+		const { hash } = event.detail || {};
+		if (typeof hash !== 'string' || !hash) return;
 		const updateUrl = `https://cdn.statically.io/gh/OrakomoRi/Severitium@${hash}/release/severitium.user.js`;
 		GM_openInTab(updateUrl, { active: true });
 	});
@@ -132,14 +169,14 @@
 			if (response.status === 200 || response.status === 304) {
 				const script = document.createElement('script');
 				script.textContent = response.responseText;
-				if (document.body) {
+				const mount = () => {
 					document.body.appendChild(script);
 					removeBlackScreen();
+				};
+				if (document.body) {
+					mount();
 				} else {
-					document.addEventListener('DOMContentLoaded', () => {
-						document.body.appendChild(script);
-						removeBlackScreen();
-					});
+					document.addEventListener('DOMContentLoaded', mount, { once: true });
 				}
 
 				if (isLogging) {
@@ -154,6 +191,14 @@
 		},
 		onerror: (error) => {
 			console.error('[Severitium] Failed to check loader script!', 'Error:', error);
+			removeBlackScreen();
+		},
+		ontimeout: () => {
+			console.error('[Severitium] Loader script request timed out!', LOADER_URL);
+			removeBlackScreen();
+		},
+		onabort: () => {
+			console.error('[Severitium] Loader script request aborted!', LOADER_URL);
 			removeBlackScreen();
 		}
 	});
