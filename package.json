@@ -1,6 +1,6 @@
 {
 	"name": "severitium",
-	"version": "1.10.0+build51",
+	"version": "1.10.0+build52",
 	"private": true,
 	"type": "module",
 	"scripts": {
@@ -20,11 +20,9 @@
 		"test:compare": "node tests/run.js bench --refs=HEAD~1,worktree"
 	},
 	"devDependencies": {
-		"@rollup/plugin-replace": "^6.0.3",
 		"@rollup/plugin-terser": "^1.0.0",
 		"autoprefixer": "^10.5.4",
 		"csso": "^5.0.5",
-		"csso-cli": "^4.0.2",
 		"glob": "^13.0.6",
 		"postcss": "^8.5.26",
 		"rollup": "^4.62.5"

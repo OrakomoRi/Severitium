@@ -1,6 +1,5 @@
 import { glob } from 'glob';
 import terser from '@rollup/plugin-terser';
-import replace from '@rollup/plugin-replace';
 import path from 'path';
 import { fileURLToPath } from 'url';
 

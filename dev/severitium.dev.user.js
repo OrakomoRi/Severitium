@@ -3,7 +3,7 @@
 // @name			Severitium (development)
 // @namespace		TankiOnline
 // @version			0.0.0-development
-// @description		Loads Severitium from a local dev server or branch channel
+// @description		Loads Severitium from a local dev server
 // @author			OrakomoRi
 
 // @icon			https://i.imgur.com/8MoASmv.png
@@ -38,7 +38,6 @@
 	'use strict';
 
 	const LOCAL_SOURCE = 'http://localhost:4174/';
-	const CHANNELS = 'https://severitium-builds.vercel.app/channels/';
 	const BOOT_CURTAIN_ID = 'severitium-boot-curtain';
 	let bootCurtainDismissed = false;
 	let bootCurtainTimer = 0;
@@ -261,13 +260,6 @@
 
 	GM_registerMenuCommand('Use local build', () => {
 		GM_setValue('SeveritiumDevSource', LOCAL_SOURCE);
-		location.reload();
-	});
-
-	GM_registerMenuCommand('Use branch channel…', () => {
-		const branch = prompt('Branch name', 'dev');
-		if (!branch) return;
-		GM_setValue('SeveritiumDevSource', `${CHANNELS}${branch.replace(/[^A-Za-z0-9._-]/g, '-')}/`);
 		location.reload();
 	});
 

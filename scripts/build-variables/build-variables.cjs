@@ -27,8 +27,7 @@ function parseVariables(css) {
 
 function main() {
 	if (!fs.existsSync(VARIABLES_CSS)) {
-		console.log('No variables.css found, skipping.');
-		return;
+		throw new Error(`Required variables file not found: ${path.relative(ROOT, VARIABLES_CSS)}`);
 	}
 
 	console.log('Building variables...');

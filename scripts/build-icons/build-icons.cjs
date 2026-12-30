@@ -40,12 +40,12 @@ function encodeSVG(content) {
 	return content
 		.replace(/\s+/g, ' ')
 		.trim()
-		.replace(/'/g, "\"")
-		// .replace(/%/g, '%25')
+		.replace(/'/g, '"')
+		.replace(/%/g, '%25')
 		.replace(/#/g, '%23')
 		.replace(/&/g, '%26')
-		// .replace(/</g, '%3C')
-		// .replace(/>/g, '%3E');
+		.replace(/</g, '%3C')
+		.replace(/>/g, '%3E');
 }
 
 function main() {
@@ -53,7 +53,7 @@ function main() {
 
 	fs.mkdirSync(OUTPUT_DIR, { recursive: true });
 
-	const svgFiles = collectSVGs(SVG_DIR);
+	const svgFiles = collectSVGs(SVG_DIR).sort();
 	const seen = new Map();
 	const vars = [];
 
@@ -62,9 +62,9 @@ function main() {
 		if (!name) continue;
 
 		if (seen.has(name)) {
-			console.warn(`Collision: "${name}" (${file})`);
+			throw new Error(`Duplicate icon name "${name}": ${path.relative(ROOT, seen.get(name))} and ${path.relative(ROOT, file)}`);
 		}
-		seen.set(name, true);
+		seen.set(name, file);
 
 		const content = fs.readFileSync(file, 'utf8');
 		const encoded = encodeSVG(content);
