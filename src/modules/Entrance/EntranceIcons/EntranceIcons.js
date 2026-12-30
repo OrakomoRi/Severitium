@@ -20,6 +20,7 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 		if (!icon) return;
 
 		const src = icon.getAttribute('src');
+		if (!src) return;
 		for (const key in SVGs) {
 			if (src.includes(key)) {
 				const text = button.querySelector(`span[class*='buttontext'i]`)?.innerText || '';

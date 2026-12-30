@@ -1,6 +1,6 @@
 import { watchElement } from '../../../libs/modules/MutationHandler/MutationHandler.js';
 import { bindInsert, createRuleWatcher } from '../../../libs/modules/StyleRuleInterceptor/StyleRuleInterceptor.js';
-import { continuousClearAllInlineStyle } from '../../../libs/modules/InlineStyleRemover/InlineStyleRemover.js';
+import { continuousClearInlineStyle } from '../../../libs/modules/InlineStyleRemover/InlineStyleRemover.js';
 import { RARITY_COLORS } from '../../../libs/modules/constants/RarityColors.js';
 
 (function () {
@@ -58,7 +58,7 @@ import { RARITY_COLORS } from '../../../libs/modules/constants/RarityColors.js';
 		}
 	}
 
-	continuousClearAllInlineStyle(RECEIVED_CORNER_SELECTOR, ['width', 'height']);
+	continuousClearInlineStyle(RECEIVED_CORNER_SELECTOR, ['width', 'height']);
 
 	bindInsert(rarityWatcher, CORNER_SELECTOR, tagRarity);
 	watchElement(CORNER_SELECTOR, tagRarity);

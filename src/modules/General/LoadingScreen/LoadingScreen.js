@@ -10,9 +10,6 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 	const SMOOTHNESS_FACTOR = 50;
 	const BASE_ACCELERATION = 0.5;
 
-	// Stars in flight on the loader currently shown, in drawing order
-	let stars = new Set();
-
 	/** Animation frame of each animated loader. */
 	const animationFrames = new WeakMap();
 
@@ -23,8 +20,9 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 
 	/** A star that flies out from around the center of the canvas, speeding up, until it leaves it. */
 	class Star {
-		constructor(canvas) {
+		constructor(canvas, stars) {
 			this.canvas = canvas;
+			this.stars = stars;
 			this.X = canvas.width / 2;
 			this.Y = canvas.height / 2;
 			this.SX = Math.random() * 10 - 5;
@@ -36,7 +34,7 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 
 			this.C = STAR_COLORS[Math.floor(Math.random() * STAR_COLORS.length)];
 			this.scale = randomNum(2, 8, 2);
-			stars.add(this);
+			this.stars.add(this);
 		}
 
 		/** Move by the time elapsed since the last frame (`delta`, in seconds) and draw. */
@@ -52,7 +50,7 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 				this.X < -this.scale * 10 || this.X > this.canvas.width ||
 				this.Y < -this.scale * 10 || this.Y > this.canvas.height
 			) {
-				stars.delete(this);
+				this.stars.delete(this);
 			}
 
 			ctx.save();
@@ -68,7 +66,7 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 	/** Fill a loader with a starfield canvas that keeps its size and density while it is shown. */
 	function animatedBackground(backgroundElement) {
 		if (animationFrames.has(backgroundElement)) return;
-		stars = new Set();
+		const stars = new Set();
 
 		const canvas = document.createElement('canvas');
 		canvas.className = 'severitium-star-canvas';
@@ -83,22 +81,31 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 		canvas.height = backgroundElement.clientHeight;
 
 		const ctx = canvas.getContext('2d');
-		const starsToDraw = (canvas.width * canvas.height) / STAR_DENSITY;
+		if (!ctx) {
+			canvasContainer.remove();
+			return;
+		}
 		let lastTime = performance.now();
 
 		function draw(currentTime) {
+			if (!backgroundElement.isConnected || !canvas.isConnected) {
+				animatedBackgroundDelete(backgroundElement);
+				return;
+			}
+
 			if (canvas.width !== backgroundElement.clientWidth || canvas.height !== backgroundElement.clientHeight) {
 				canvas.width = backgroundElement.clientWidth;
 				canvas.height = backgroundElement.clientHeight;
 			}
 
-			const delta = (currentTime - lastTime) / 1000;
+			const starsToDraw = (canvas.width * canvas.height) / STAR_DENSITY;
+			const delta = Math.min(Math.max((currentTime - lastTime) / 1000, 0), 0.1);
 			lastTime = currentTime;
 
 			ctx.fillStyle = 'rgba(0, 0, 0, 1)';
 			ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-			while (stars.size < starsToDraw) new Star(canvas);
+			while (stars.size < starsToDraw) new Star(canvas, stars);
 			for (const star of stars) star.draw(delta, ctx);
 
 			animationFrames.set(backgroundElement, requestAnimationFrame(draw));
@@ -111,7 +118,6 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 	function animatedBackgroundDelete(backgroundElement) {
 		cancelAnimationFrame(animationFrames.get(backgroundElement));
 		animationFrames.delete(backgroundElement);
-		stars = new Set();
 		backgroundElement.querySelector('.severitium-star-canvas-container')?.remove();
 	}
 

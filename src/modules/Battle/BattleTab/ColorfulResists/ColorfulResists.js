@@ -1,4 +1,4 @@
-import { onMutation } from '../../../../libs/modules/MutationHandler/MutationHandler.js';
+import { watchElement } from '../../../../libs/modules/MutationHandler/MutationHandler.js';
 
 (function () {
 	// Map for turret icon URLs and initial colors
@@ -92,15 +92,36 @@ import { onMutation } from '../../../../libs/modules/MutationHandler/MutationHan
 	// Selector for all candidate elements
 	const candidateSelector = '.BattleTabStatisticComponentStyle-deviceCell div, .BattleTabStatisticComponentStyle-commonBlockScroll + div div, .BattleTabStatisticComponentStyle-defenceCell div, .BattleTabStatisticComponentStyle-defenceLabel div';
 
+	/** Clear previously injected inline icon/color overrides before re-evaluating a recycled React node. */
+	function resetStyledElement(element) {
+		element.style.removeProperty('background-image');
+		element.style.removeProperty('mask-image');
+		element.style.removeProperty('mask-position');
+		element.style.removeProperty('mask-repeat');
+		element.style.removeProperty('mask-size');
+		element.style.removeProperty('background-color');
+		const adjacentText = element.nextElementSibling;
+		if (adjacentText && (adjacentText.tagName === 'H3' || adjacentText.tagName === 'SPAN')) {
+			adjacentText.style.removeProperty('color');
+		}
+	}
+
 	/**
 	 * General function to process elements and apply styling based on background or mask image.
-	 * Skips elements that have already been processed.
+	 * Re-evaluates when React recycles a row and updates the element's className.
 	 *
 	 * @param {Element} element - The HTML element to process.
 	 */
 	function processElement(element) {
-		// Skip already processed elements
-		if (element.dataset.severitiumProcessed) return;
+		const classKey = typeof element.className === 'string' ? element.className : '';
+		if (element.dataset.severitiumProcessed && element.dataset.severitiumClass === classKey) {
+			return;
+		}
+
+		if (element.dataset.severitiumProcessed) {
+			resetStyledElement(element);
+			delete element.dataset.severitiumProcessed;
+		}
 
 		const computedStyle = getComputedStyle(element);
 		const { backgroundImage, maskImage } = computedStyle;
@@ -108,7 +129,10 @@ import { onMutation } from '../../../../libs/modules/MutationHandler/MutationHan
 		const hasBg = backgroundImage && backgroundImage !== 'none';
 		const hasMask = maskImage && maskImage !== 'none';
 
-		if (!hasBg && !hasMask) return;
+		if (!hasBg && !hasMask) {
+			delete element.dataset.severitiumClass;
+			return;
+		}
 
 		// Check turret resistances
 		for (const [key, value] of turretColorMap) {
@@ -116,6 +140,7 @@ import { onMutation } from '../../../../libs/modules/MutationHandler/MutationHan
 			if (inMask || (hasBg && backgroundImage.includes(key))) {
 				applyStyledElement(element, value, computedStyle, inMask);
 				element.dataset.severitiumProcessed = '1';
+				element.dataset.severitiumClass = classKey;
 				return;
 			}
 		}
@@ -125,9 +150,12 @@ import { onMutation } from '../../../../libs/modules/MutationHandler/MutationHan
 			if ((hasBg && backgroundImage.includes(key)) || (hasMask && maskImage.includes(key))) {
 				applyStyledElement(element, value);
 				element.dataset.severitiumProcessed = '1';
+				element.dataset.severitiumClass = classKey;
 				return;
 			}
 		}
+
+		delete element.dataset.severitiumClass;
 	}
 
 	/**
@@ -161,23 +189,5 @@ import { onMutation } from '../../../../libs/modules/MutationHandler/MutationHan
 		}
 	}
 
-	/**
-	 * Processes only newly added nodes from mutations instead of re-querying the whole DOM.
-	 *
-	 * @param {MutationRecord[]} mutations - List of mutations
-	 */
-	function processMutations(mutations) {
-		for (const { addedNodes } of mutations) {
-			for (const node of addedNodes) {
-				if (node.nodeType !== Node.ELEMENT_NODE) continue;
-				if (node.matches(candidateSelector)) processElement(node);
-				node.querySelectorAll(candidateSelector).forEach(processElement);
-			}
-		}
-	}
-
-	onMutation(processMutations);
-
-	// Initial execution to apply styles on page load
-	document.querySelectorAll(candidateSelector).forEach(processElement);
+	watchElement(candidateSelector, processElement);
 })();

@@ -8,7 +8,7 @@ export class Logger {
 	constructor(scriptName, logging = false) {
 		this.scriptName = scriptName;
 		this.logging = logging;
-		this.isDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches;
+		this.isDarkMode = window.matchMedia?.('(prefers-color-scheme: dark)')?.matches ?? true;
 	}
 
 	/**
@@ -39,9 +39,10 @@ export class Logger {
 		};
 
 		const styles = this.isDarkMode ? darkStyles : lightStyles;
+		const headerStyle = this.isDarkMode ? 'color: white; font-weight: bold' : 'color: #111; font-weight: bold';
 		console.log(
 			`%c${this.scriptName} log:\n%c${message}`,
-			'color: white; font-weight: bold',
+			headerStyle,
 			styles[type] || styles.log
 		);
 	}

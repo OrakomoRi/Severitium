@@ -40,8 +40,8 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 		for (const { addedNodes } of mutations) {
 			for (const node of addedNodes) {
 				if (node.nodeType !== Node.ELEMENT_NODE) continue;
-				const checkboxContainer = node.matches(CHECKBOX_SELECTOR) ? node : node.querySelector(CHECKBOX_SELECTOR);
-				if (checkboxContainer) replaceEntranceCheckbox(checkboxContainer);
+				if (node.matches(CHECKBOX_SELECTOR)) replaceEntranceCheckbox(node);
+				node.querySelectorAll(CHECKBOX_SELECTOR).forEach(replaceEntranceCheckbox);
 			}
 		}
 	}

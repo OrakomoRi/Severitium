@@ -4,7 +4,8 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 	const ICON_SELECTOR = '.-backgroundImageContain';
 	const SHOP_ITEM_SELECTOR = '.ShopCategoryOfferSectionStyle-containerItem > div > div[class*=\'item\'i]';
 	// `…/<four octal parts>/<version>/<file>` at the end of a resource URL
-	const RESOURCE_PATH_RE = /(\d+\/\d+\/\d+\/\d+)\/[^/]+\/([^/]+)$/;
+	const RESOURCE_PATH_RE = /([0-7]+\/[0-7]+\/[0-7]+\/[0-7]+)\/[^/]+\/([^/]+)$/;
+	const OCTAL_PART_RE = /^[0-7]+$/;
 	const CSS_URL_RE = /url\(["']?([^"')]+)["']?\)/;
 
 	/**
@@ -16,8 +17,10 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 	 */
 	function getResourceID(path) {
 		const parts = path.replace(/^\/|\/$/g, '').split('/');
-		if (parts.length !== 4) return null;
-		const [high, part1, part2, part3] = parts.map(part => parseInt(part, 8));
+		if (parts.length !== 4 || parts.some(part => !OCTAL_PART_RE.test(part))) return null;
+		const parsed = parts.map(part => parseInt(part, 8));
+		if (parsed.some(n => !Number.isSafeInteger(n))) return null;
+		const [high, part1, part2, part3] = parsed;
 		const low = ((part1 << 16) | (part2 << 8) | part3) >>> 0;
 		return ((BigInt(high) << 32n) | BigInt(low)).toString();
 	}

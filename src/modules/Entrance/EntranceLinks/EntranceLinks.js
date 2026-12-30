@@ -22,10 +22,11 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 	/** Replace the links icon with a 3×3 grid whose squares light up one at a time while hovered. */
 	function changeEntranceLinksIcon() {
 		const icon = document.querySelector(ICON_SELECTOR);
-		if (!icon) return;
+		if (!icon || icon.querySelector('.severitium-link-rects')) return;
 
 		icon.innerHTML = ICON_MARKUP;
 		const svg = icon.querySelector('.severitium-link-rects');
+		if (!svg) return;
 		const rects = [...svg.querySelectorAll('rect')];
 		let interval = 0;
 
@@ -33,6 +34,11 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 			clearInterval(interval);
 			let lastIndex = -1;
 			interval = setInterval(() => {
+				if (!svg.isConnected) {
+					clearInterval(interval);
+					interval = 0;
+					return;
+				}
 				lastIndex = randomInt(0, rects.length, lastIndex);
 				rects.forEach((rect, i) => {
 					if (i === lastIndex) rect.setAttribute('fill', 'var(--severitium-main-color)');
@@ -43,6 +49,7 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 
 		svg.addEventListener('mouseleave', () => {
 			clearInterval(interval);
+			interval = 0;
 			for (const rect of rects) rect.removeAttribute('fill');
 		});
 	}
