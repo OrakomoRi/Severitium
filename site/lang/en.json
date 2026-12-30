@@ -37,7 +37,7 @@
 		},
 		"item3": {
 			"title": "Open Source",
-			"desc": "Full source on GitHub under MIT license. No tracking, no ads, no telemetry. Community contributions welcome."
+			"desc": "Full source on GitHub under MIT license. No ads, transparent opt-out analytics. Community contributions welcome."
 		}
 	},
 	"about": {
@@ -145,15 +145,15 @@
 	"privacy": {
 		"section1": {
 			"title": "Data We Collect",
-			"body": "When you use the Severitium script, the following data may be collected automatically: your IP address, your browser's User-Agent string, and your in-game language setting."
+			"body": "When analytics is enabled on the main game server, Severitium sends a random client UUID, your in-game display nickname (without clan tag), theme version, in-game language, and country derived on the server. Raw IP addresses are not stored, and test servers are excluded."
 		},
 		"section2": {
 			"title": "Purpose of Collection",
-			"body": "This data is used solely for analytics — to understand how the script is used, which browsers and regions are most common, and to improve compatibility and the overall experience."
+			"body": "This data is used solely for basic usage analytics — understanding active installations, popular theme versions, languages, and regions to guide updates and improve compatibility."
 		},
 		"section3": {
-			"title": "Data Retention",
-			"body": "Collected data may be retained indefinitely, unless otherwise required by applicable law. No personally identifiable information beyond what is listed above is stored."
+			"title": "Control & Retention",
+			"body": "Analytics is enabled by default and can be turned off at any time in the in-game Settings -> Theme tab. When disabled, no analytics requests are sent. Collected records are retained for project statistics unless removed on request."
 		},
 		"section4": {
 			"title": "Third Parties",

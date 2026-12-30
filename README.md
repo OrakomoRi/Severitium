@@ -137,6 +137,10 @@ Any donations would be appreciated
 - **USDT (Tron)**: *TQj3EjdQXv8fhRsf3eXWowxz7YpYvYEoLU*
 - **USDT (Solana)**: *2UKZe2J4TohqFsF1kQRqmCXqwCcdUJkAvcM6ByZiqds8*
 
+## :lock: Privacy & Analytics
+
+When running on the main game server, Severitium collects minimal usage analytics by default: a random client UUID, your in-game display nickname (without clan tag), theme version, in-game language, and server-derived country. Raw IP addresses are not stored, and test servers (`test*.tankionline.com`) are excluded. You can opt out at any time in **Settings -> Theme -> Usage analytics** (when disabled, no analytics requests are sent).
+
 ## :page_facing_up: License
 
 Distributed under the MIT License. See `LICENSE` for more information.

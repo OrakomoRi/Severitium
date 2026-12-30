@@ -587,7 +587,7 @@ span.ThemeModalComponentStyle-highlightedText {
 	pointer-events: none;
 }
 
-/* Global holiday decorations toggle row */
+/* Global settings toggle rows */
 
 .SettingsComponentStyle-blockContentOptions .ThemeSettingsComponentStyle-row.ThemeSettingsComponentStyle-toggleRow {
 	justify-content: space-between;
@@ -596,12 +596,31 @@ span.ThemeModalComponentStyle-highlightedText {
 	border-top: .1em solid var(--severitium-dark-gray-color);
 }
 
+.SettingsComponentStyle-blockContentOptions .ThemeSettingsComponentStyle-row.ThemeSettingsComponentStyle-toggleRow + .ThemeSettingsComponentStyle-row.ThemeSettingsComponentStyle-toggleRow {
+	margin-top: 0;
+	padding-top: .5em;
+	border-top: none;
+}
+
+.SettingsComponentStyle-blockContentOptions .ThemeSettingsComponentStyle-toggleInfo {
+	display: flex;
+	flex-direction: column;
+	gap: .25em;
+}
+
 .SettingsComponentStyle-blockContentOptions .ThemeSettingsComponentStyle-toggleLabel {
 	font-family: BaseFontRegular, FallbackFontRegular;
 	font-size: 1em;
 	color: var(--severitium-extra-light-gray-text-color);
 	cursor: pointer;
 	user-select: none;
+}
+
+.SettingsComponentStyle-blockContentOptions .ThemeSettingsComponentStyle-toggleHint {
+	font-family: BaseFontRegular, FallbackFontRegular;
+	font-size: .8em;
+	color: var(--severitium-light-gray-text-color);
+	line-height: 1.35;
 }
 
 .SettingsComponentStyle-blockContentOptions .ThemeSettingsComponentStyle-toggleRow .CheckBoxStyle-checkbox label {

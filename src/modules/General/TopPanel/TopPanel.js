@@ -109,6 +109,7 @@ import { createRuleWatcher } from '../../../libs/modules/StyleRuleInterceptor/St
 		}
 	}
 
+	const isTestServer = /(^|\.)test[^.]*\.(tankionline\.com|3dtank\.com)$/i.test(window.location?.hostname || '');
 	let lastNick = null;
 
 	/** Announce the player's nickname, without the clan tag, through `severitium:nickname` when it changes. */
@@ -124,14 +125,16 @@ import { createRuleWatcher } from '../../../libs/modules/StyleRuleInterceptor/St
 		if (span) handleNickname(span);
 	}
 
-	onMutation(mutations => {
-		for (const { addedNodes } of mutations) {
-			for (const node of addedNodes) {
-				if (node.nodeType !== Node.ELEMENT_NODE) continue;
-				if (node.matches(nicknameSelector) || node.querySelector(nicknameSelector)) checkNickname();
+	if (!isTestServer) {
+		onMutation(mutations => {
+			for (const { addedNodes } of mutations) {
+				for (const node of addedNodes) {
+					if (node.nodeType !== Node.ELEMENT_NODE) continue;
+					if (node.matches(nicknameSelector) || node.querySelector(nicknameSelector)) checkNickname();
+				}
 			}
-		}
-	});
+		});
 
-	checkNickname();
+		checkNickname();
+	}
 })();

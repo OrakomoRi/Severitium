@@ -3,6 +3,12 @@ import { LoadingScreen } from './LoadingScreen.js';
 import { CONFIG } from '../config/config.js';
 import { _detectLanguage } from '../utils/_detectLanguage.js';
 
+const TEST_SERVER_RE = /(^|\.)test[^.]*\.(tankionline\.com|3dtank\.com)$/i;
+const NICK_SYNC_KEY = 'SeveritiumNickSync';
+const TELEMETRY_KEY = 'SeveritiumTelemetryEnabled';
+const NICK_SYNC_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+const MAX_NICK_SYNC_ENTRIES = 20;
+
 export class ResourceLoader {
 	constructor(version, season, logger) {
 		this.version = version;
@@ -11,6 +17,11 @@ export class ResourceLoader {
 		this.loadingScreen = null;
 		this.imageLinks = [];
 		this.criticalError = false;
+		this.telemetryEnabled = true;
+		this._clientId = null;
+		this._nickSyncCache = null;
+		this._nickSyncInFlight = new Set();
+		this._nicknameListenerAttached = false;
 		this.translations = this.getTranslations();
 	}
 
@@ -33,16 +44,53 @@ export class ResourceLoader {
 		return translations[_detectLanguage()] || translations.en;
 	}
 
+	_isTestServer() {
+		return TEST_SERVER_RE.test(window.location?.hostname || '');
+	}
+
+	_canSendTelemetry() {
+		return !CONFIG.DEVELOPMENT_SOURCE && !this._isTestServer() && this.telemetryEnabled;
+	}
+
+	async _loadTelemetryPreference() {
+		let enabled = true;
+		try {
+			const stored = await Bridge.getValue(TELEMETRY_KEY, null);
+			if (stored === false || stored === 'false') {
+				enabled = false;
+			} else if (stored === true || stored === 'true') {
+				enabled = true;
+			} else {
+				enabled = localStorage.getItem(TELEMETRY_KEY) !== 'false';
+			}
+		} catch {
+			try {
+				enabled = localStorage.getItem(TELEMETRY_KEY) !== 'false';
+			} catch {
+				enabled = true;
+			}
+		}
+
+		this.telemetryEnabled = enabled;
+		try {
+			localStorage.setItem(TELEMETRY_KEY, enabled ? 'true' : 'false');
+		} catch {}
+		return enabled;
+	}
+
 	async getClientId() {
+		if (this._clientId) return this._clientId;
 		let clientId = await Bridge.getValue('SeveritiumClientId', '');
 		if (!clientId) {
 			clientId = crypto.randomUUID();
-			Bridge.setValue('SeveritiumClientId', clientId);
+			await Bridge.setValue('SeveritiumClientId', clientId);
 		}
+		this._clientId = clientId;
 		return clientId;
 	}
 
 	async _presence(clientId) {
+		if (!this._canSendTelemetry()) return;
 		try {
 			const params = new URLSearchParams({ cid: clientId });
 			await Bridge.fetch(`${CONFIG.PRESENCE_URL}?${params}`, 'text');
@@ -52,6 +100,7 @@ export class ResourceLoader {
 	}
 
 	async _track(clientId) {
+		if (!this._canSendTelemetry()) return;
 		try {
 			const params = new URLSearchParams({
 				cid: clientId,
@@ -66,21 +115,63 @@ export class ResourceLoader {
 		}
 	}
 
-	_initNicknameTracking(clientId) {
-		const sent = new Set();
+	async _getNickSyncCache(clientId) {
+		if (this._nickSyncCache && this._nickSyncCache.cid === clientId) {
+			return this._nickSyncCache;
+		}
+		let stored = null;
+		try {
+			stored = await Bridge.getValue(NICK_SYNC_KEY, null);
+		} catch {}
+		if (stored && typeof stored === 'object' && stored.cid === clientId && stored.nicks && typeof stored.nicks === 'object') {
+			this._nickSyncCache = { cid: clientId, nicks: { ...stored.nicks } };
+		} else {
+			this._nickSyncCache = { cid: clientId, nicks: {} };
+		}
+		return this._nickSyncCache;
+	}
+
+	_initNicknameTracking() {
+		if (this._nicknameListenerAttached) return;
+		this._nicknameListenerAttached = true;
 
 		window.addEventListener('severitium:nickname', async (e) => {
-			const nick = e.detail?.nick;
-			if (!nick || sent.has(nick)) return;
-			sent.add(nick);
+			if (!this._canSendTelemetry()) return;
+			const nick = typeof e.detail?.nick === 'string' ? e.detail.nick.trim() : '';
+			if (!nick || this._nickSyncInFlight.has(nick)) return;
 
-			this.logger.log(`Nickname changed: ${nick}`, 'info');
-
+			this._nickSyncInFlight.add(nick);
 			try {
+				const clientId = await this.getClientId();
+				const cache = await this._getNickSyncCache(clientId);
+				const now = Date.now();
+
+				for (const [key, ts] of Object.entries(cache.nicks)) {
+					if (typeof ts !== 'number' || now - ts >= NICK_SYNC_TTL_MS) {
+						delete cache.nicks[key];
+					}
+				}
+
+				if (typeof cache.nicks[nick] === 'number' && now - cache.nicks[nick] < NICK_SYNC_TTL_MS) {
+					return;
+				}
+
+				this.logger.log(`Nickname changed: ${nick}`, 'info');
+
 				const params = new URLSearchParams({ cid: clientId, nick });
 				await Bridge.fetch(`${CONFIG.NICKNAME_URL}?${params}`, 'text');
-			} catch (e) {
-				this.logger.log(`Nickname tracking failed: ${e}`, 'warn');
+
+				cache.nicks[nick] = Date.now();
+				const entries = Object.entries(cache.nicks);
+				if (entries.length > MAX_NICK_SYNC_ENTRIES) {
+					entries.sort((a, b) => b[1] - a[1]);
+					cache.nicks = Object.fromEntries(entries.slice(0, MAX_NICK_SYNC_ENTRIES));
+				}
+				await Bridge.setValue(NICK_SYNC_KEY, cache);
+			} catch (err) {
+				this.logger.log(`Nickname tracking failed: ${err}`, 'warn');
+			} finally {
+				this._nickSyncInFlight.delete(nick);
 			}
 		});
 	}
@@ -91,11 +182,19 @@ export class ResourceLoader {
 		this.loadingScreen = LoadingScreen.add(CONFIG.SCRIPT_NAME);
 		let severitium;
 
+		window.addEventListener('severitium:telemetry-change', (e) => {
+			this.telemetryEnabled = e.detail?.enabled !== false;
+		});
+
 		try {
-			if (!devSource) {
-				const clientId = await this.getClientId();
-				this._initNicknameTracking(clientId);
-				this._presence(clientId);
+			await this._loadTelemetryPreference();
+
+			if (!devSource && !this._isTestServer()) {
+				this._initNicknameTracking();
+				if (this._canSendTelemetry()) {
+					const clientId = await this.getClientId();
+					this._presence(clientId);
+				}
 			}
 			severitium = {
 				theme: {},
@@ -353,8 +452,10 @@ export class ResourceLoader {
 			return;
 		}
 		
-		const clientId = await this.getClientId();
-		this._track(clientId);
+		if (this._canSendTelemetry()) {
+			const clientId = await this.getClientId();
+			this._track(clientId);
+		}
 
 		this._mergeDefaultVars(severitium);
 

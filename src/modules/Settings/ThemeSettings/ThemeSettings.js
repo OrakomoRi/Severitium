@@ -37,6 +37,7 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 	const CONFIG = {
 		THEME_STORAGE_KEY: 'SeveritiumThemes',
 		HOLIDAY_DECOR_KEY: 'SeveritiumHolidayDecor',
+		TELEMETRY_KEY: 'SeveritiumTelemetryEnabled',
 		THEME_MODULE: 'SeveritiumSettingsTab',
 	};
 
@@ -72,7 +73,9 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 			'Are you sure you want to delete this theme?': 'Are you sure you want to delete this theme?',
 			'This action cannot be undone.': 'This action cannot be undone.',
 			'Theme': 'Theme',
-			'Holiday decorations': 'Holiday decorations'
+			'Holiday decorations': 'Holiday decorations',
+			'Usage analytics': 'Usage analytics',
+			'Usage analytics hint': 'Sends random ID, display nickname, theme build, language, and country (no raw IP stored)'
 		},
 		ru: {
 			'Main theme color': 'Основной цвет темы',
@@ -86,7 +89,9 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 			'Are you sure you want to delete this theme?': 'Вы уверены, что хотите удалить эту тему?',
 			'This action cannot be undone.': 'Это действие нельзя отменить.',
 			'Theme': 'Тема',
-			'Holiday decorations': 'Праздничные украшения'
+			'Holiday decorations': 'Праздничные украшения',
+			'Usage analytics': 'Аналитика использования',
+			'Usage analytics hint': 'Отправляет случайный ID, игровой никнейм, сборку темы, язык и страну (без хранения IP)'
 		},
 		hy: {
 			'Main theme color': 'Հիմնական գույնի թեմա',
@@ -100,7 +105,9 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 			'Are you sure you want to delete this theme?': 'Վստա՞հ եք, որ ուզում եք ջնջել այս թեման:',
 			'This action cannot be undone.': 'Այս գործողությունը հնարավոր չէ չեղարկել:',
 			'Theme': 'Թեմա',
-			'Holiday decorations': 'Տոնական զարդարանքներ'
+			'Holiday decorations': 'Տոնական զարդարանքներ',
+			'Usage analytics': 'Օգտագործման վերլուծություն',
+			'Usage analytics hint': 'Ուղարկում է պատահական ID, խաղային մականուն, լեզու և երկիր (առանց IP-ի պահպանման)'
 		},
 		es: {
 			'Main theme color': 'Color principal del tema',
@@ -114,7 +121,9 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 			'Are you sure you want to delete this theme?': '¿Estás seguro de que quieres eliminar este tema?',
 			'This action cannot be undone.': 'Esta acción no se puede deshacer.',
 			'Theme': 'Tema',
-			'Holiday decorations': 'Decoraciones festivas'
+			'Holiday decorations': 'Decoraciones festivas',
+			'Usage analytics': 'Analítica de uso',
+			'Usage analytics hint': 'Envía ID aleatorio, apodo, idioma y país (sin guardar la IP)'
 		},
 		pl: {
 			'Main theme color': 'Główny kolor motywu',
@@ -128,7 +137,9 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 			'Are you sure you want to delete this theme?': 'Czy na pewno chcesz usunąć ten motyw?',
 			'This action cannot be undone.': 'Tej czynności nie można cofnąć.',
 			'Theme': 'Motyw',
-			'Holiday decorations': 'Dekoracje świąteczne'
+			'Holiday decorations': 'Dekoracje świąteczne',
+			'Usage analytics': 'Statystyki użycia',
+			'Usage analytics hint': 'Wysyła losowy ID, nick w grze, język i kraj (bez zapisywania IP)'
 		},
 		pt: {
 			'Main theme color': 'Cor principal do tema',
@@ -142,7 +153,9 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 			'Are you sure you want to delete this theme?': 'Tem certeza de que deseja excluir este tema?',
 			'This action cannot be undone.': 'Esta ação não pode ser desfeita.',
 			'Theme': 'Tema',
-			'Holiday decorations': 'Decorações festivas'
+			'Holiday decorations': 'Decorações festivas',
+			'Usage analytics': 'Estatísticas de uso',
+			'Usage analytics hint': 'Envia ID aleatório, apelido, idioma e país (sem salvar o IP)'
 		},
 		de: {
 			'Main theme color': 'Hauptfarbe des Themas',
@@ -156,7 +169,9 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 			'Are you sure you want to delete this theme?': 'Sind Sie sicher, dass Sie dieses Theme löschen möchten?',
 			'This action cannot be undone.': 'Diese Aktion kann nicht rückgängig gemacht werden.',
 			'Theme': 'Theme',
-			'Holiday decorations': 'Feiertagsdekoration'
+			'Holiday decorations': 'Feiertagsdekoration',
+			'Usage analytics': 'Nutzungsstatistiken',
+			'Usage analytics hint': 'Sendet zufällige ID, Spielernamen, Sprache und Land (ohne IP-Speicherung)'
 		},
 		fr: {
 			'Main theme color': 'Couleur principale du thème',
@@ -170,7 +185,9 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 			'Are you sure you want to delete this theme?': 'Êtes-vous sûr de vouloir supprimer ce thème ?',
 			'This action cannot be undone.': 'Cette action ne peut pas être annulée.',
 			'Theme': 'Thème',
-			'Holiday decorations': 'Décorations des fêtes'
+			'Holiday decorations': 'Décorations des fêtes',
+			'Usage analytics': 'Statistiques d’utilisation',
+			'Usage analytics hint': 'Envoie un ID aléatoire, le pseudo, la langue et le pays (sans stocker l’IP)'
 		},
 		ja: {
 			'Main theme color': 'メインテーマカラー',
@@ -184,7 +201,9 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 			'Are you sure you want to delete this theme?': 'このテーマを削除してもよろしいですか？',
 			'This action cannot be undone.': 'この操作は取り消すことができません。',
 			'Theme': 'テーマ',
-			'Holiday decorations': 'ホリデー装飾'
+			'Holiday decorations': 'ホリデー装飾',
+			'Usage analytics': '利用状況の分析',
+			'Usage analytics hint': 'ランダムID・プレイヤー名・言語・国を送信します（IPは保存しません）'
 		},
 		uk: {
 			'Main theme color': 'Основний колір теми',
@@ -198,7 +217,9 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 			'Are you sure you want to delete this theme?': 'Ви впевнені, що хочете видалити цю тему?',
 			'This action cannot be undone.': 'Цю дію неможливо скасувати.',
 			'Theme': 'Тема',
-			'Holiday decorations': 'Святкові прикраси'
+			'Holiday decorations': 'Святкові прикраси',
+			'Usage analytics': 'Аналітика використання',
+			'Usage analytics hint': 'Надсилає випадковий ID, ігровий нікнейм, мову та країну (без збереження IP)'
 		},
 		tr: {
 			'Main theme color': 'Ana tema rengi',
@@ -212,7 +233,9 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 			'Are you sure you want to delete this theme?': 'Bu temayı silmek istediğinizden emin misiniz?',
 			'This action cannot be undone.': 'Bu işlem geri alınamaz.',
 			'Theme': 'Tema',
-			'Holiday decorations': 'Tatil süslemeleri'
+			'Holiday decorations': 'Tatil süslemeleri',
+			'Usage analytics': 'Kullanım istatistikleri',
+			'Usage analytics hint': 'Rastgele ID, oyuncu adı, dil ve ülke gönderir (IP saklanmaz)'
 		},
 		cs: {
 			'Main theme color': 'Hlavní barva motivu',
@@ -226,7 +249,9 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 			'Are you sure you want to delete this theme?': 'Opravdu chcete tento motiv smazat?',
 			'This action cannot be undone.': 'Tuto akci nelze vrátit zpět.',
 			'Theme': 'Motiv',
-			'Holiday decorations': 'Sváteční dekorace'
+			'Holiday decorations': 'Sváteční dekorace',
+			'Usage analytics': 'Statistiky používání',
+			'Usage analytics hint': 'Odesílá náhodné ID, herní přezdívku, jazyk a zemi (bez ukládání IP)'
 		},
 		hi: {
 			'Main theme color': 'मुख्य थीम रंग',
@@ -240,7 +265,9 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 			'Are you sure you want to delete this theme?': 'क्या आप वाकई इस थीम को हटाना चाहते हैं?',
 			'This action cannot be undone.': 'यह क्रिया पूर्ववत नहीं की जा सकती।',
 			'Theme': 'थीम',
-			'Holiday decorations': 'त्योहारी सजावट'
+			'Holiday decorations': 'त्योहारी सजावट',
+			'Usage analytics': 'उपयोग विश्लेषण',
+			'Usage analytics hint': 'रैंडम ID, खिलाड़ी का नाम, भाषा और देश भेजता है (IP सहेजा नहीं जाता)'
 		}
 	};
 
@@ -294,6 +321,21 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 				window.localStorage?.setItem(CONFIG.HOLIDAY_DECOR_KEY, enabled ? 'true' : 'false');
 			} catch {}
 			window.dispatchEvent(new CustomEvent('severitium:holiday-decor-change', { detail: { enabled } }));
+		},
+
+		isTelemetryEnabled: () => {
+			try {
+				return window.localStorage?.getItem(CONFIG.TELEMETRY_KEY) !== 'false';
+			} catch {
+				return true;
+			}
+		},
+
+		setTelemetryEnabled: (enabled) => {
+			try {
+				window.localStorage?.setItem(CONFIG.TELEMETRY_KEY, enabled ? 'true' : 'false');
+			} catch {}
+			window.dispatchEvent(new CustomEvent('severitium:telemetry-change', { detail: { enabled } }));
 		},
 
 		nowTs: () => Date.now(),
@@ -599,6 +641,19 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 							</label>
 						</div>
 					</div>
+
+					<div class="ThemeSettingsComponentStyle-row ThemeSettingsComponentStyle-toggleRow">
+						<div class="ThemeSettingsComponentStyle-toggleInfo">
+							<label class="ThemeSettingsComponentStyle-toggleLabel" for="severitium-telemetry-toggle">${Utils.t('Usage analytics')}</label>
+							<span class="ThemeSettingsComponentStyle-toggleHint">${Utils.t('Usage analytics hint')}</span>
+						</div>
+						<div class="CheckBoxStyle-checkbox">
+							<label>
+								<input id="severitium-telemetry-toggle" data-toggle="telemetry" type="checkbox" ${Utils.isTelemetryEnabled() ? 'checked' : ''}/>
+								<span></span>
+							</label>
+						</div>
+					</div>
 				</div>
 			`;
 
@@ -620,6 +675,7 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 				varsGrid: el.querySelector('.ThemeSettingsComponentStyle-variableGrid'),
 				selectContainer: el.querySelector('[data-select="theme-select-container"]'),
 				holidayToggle: el.querySelector('[data-toggle="holiday-decor"]'),
+				telemetryToggle: el.querySelector('[data-toggle="telemetry"]'),
 			};
 
 			this.renderInputs(elements.varsGrid, active);
@@ -833,6 +889,13 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 				this.bindEvent(elements.holidayToggle, 'change', (e) => {
 					Utils.setHolidayDecorEnabled(Boolean(e.target.checked));
 				}, 'holiday_decor_toggle');
+			}
+
+			// Global usage analytics toggle (opt-out)
+			if (elements.telemetryToggle) {
+				this.bindEvent(elements.telemetryToggle, 'change', (e) => {
+					Utils.setTelemetryEnabled(Boolean(e.target.checked));
+				}, 'telemetry_toggle');
 			}
 		},
 

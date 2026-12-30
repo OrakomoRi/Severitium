@@ -95,4 +95,14 @@ import { CONFIG } from './config/config.js';
 			logger.log(`Failed to save themes: ${error}`, 'error');
 		}
 	});
+
+	window.addEventListener('severitium:telemetry-change', async (event) => {
+		const enabled = event.detail?.enabled !== false;
+		try {
+			await Bridge.setValue('SeveritiumTelemetryEnabled', enabled);
+			logger.log(`Telemetry ${enabled ? 'enabled' : 'disabled'}`, 'info');
+		} catch (error) {
+			logger.log(`Failed to save telemetry setting: ${error}`, 'error');
+		}
+	});
 })();
