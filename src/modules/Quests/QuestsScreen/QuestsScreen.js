@@ -1,30 +1,36 @@
+import { watchElement } from '../../../libs/modules/MutationHandler/MutationHandler.js';
+
 (function () {
 	const BUTTON_SELECTOR = '.SuperMissionComponentStyle-descriptionSuperMission div.SuperMissionComponentStyle-buttonCollect';
 
-	// Cursor position over the super mission's collect button, written to CSS variables once per frame
-	let lastX = 0, lastY = 0;
-	let ticking = false;
+	function attachPointerGlow(button) {
+		if (button.dataset.severitiumGlowBound === 'true') return;
+		button.dataset.severitiumGlowBound = 'true';
 
-	document.body.addEventListener('mousemove', (e) => {
-		const button = e.target.closest(BUTTON_SELECTOR);
-		if (!button) return;
+		let lastX = 0;
+		let lastY = 0;
+		let ticking = false;
 
-		const rect = button.getBoundingClientRect();
-		const x = e.clientX - rect.left;
-		const y = e.clientY - rect.top;
+		button.addEventListener('mousemove', (e) => {
+			const rect = button.getBoundingClientRect();
+			const x = e.clientX - rect.left;
+			const y = e.clientY - rect.top;
 
-		if (x !== lastX || y !== lastY) {
+			if (x === lastX && y === lastY) return;
 			lastX = x;
 			lastY = y;
 
 			if (!ticking) {
 				ticking = true;
 				requestAnimationFrame(() => {
+					ticking = false;
+					if (!button.isConnected) return;
 					button.style.setProperty('--severitium-superquest-button-x', `${lastX}px`);
 					button.style.setProperty('--severitium-superquest-button-y', `${lastY}px`);
-					ticking = false;
 				});
 			}
-		}
-	}, { passive: true });
+		}, { passive: true });
+	}
+
+	watchElement(BUTTON_SELECTOR, attachPointerGlow, { attributeFilter: [] });
 })();

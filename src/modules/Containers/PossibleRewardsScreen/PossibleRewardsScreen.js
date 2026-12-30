@@ -71,8 +71,15 @@ import { RARITY_COLORS } from '../../../libs/modules/constants/RarityColors.js';
 		syncRarityLabel(clickedElement);
 	}
 
+	function isEditableTarget(target) {
+		if (!target || target.nodeType !== Node.ELEMENT_NODE) return false;
+		const tag = target.tagName;
+		return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable;
+	}
+
 	/** Q and E switch the category, like the menu hotkeys. */
 	function handleKeydown(event) {
+		if (event.ctrlKey || event.altKey || event.metaKey || isEditableTarget(event.target)) return;
 		if (event.code === 'KeyE' || event.code === 'KeyQ') {
 			updateToZeroState();
 		}

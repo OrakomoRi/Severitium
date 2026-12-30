@@ -1,10 +1,11 @@
-import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandler.js';
+import { watchElement } from '../../../libs/modules/MutationHandler/MutationHandler.js';
 
 (function () {
 	'use strict';
 
 	const SELECTORS = {
 		scrollingMenu: '.SettingsComponentStyle-scrollingMenu',
+		scrollingMenuContent: '.SettingsComponentStyle-scrollingMenu > div',
 		container: '.SettingsComponentStyle-blockContentOptions',
 		menuItem: '.SettingsMenuComponentStyle-menuItemOptions:not([data-module="SeveritiumSettingsTab"])',
 	};
@@ -24,7 +25,7 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 	}
 
 	function tagSupportTab(scrollingMenu) {
-		if (!isLastNativeTabActive(scrollingMenu)) return;
+		if (!scrollingMenu || !isLastNativeTabActive(scrollingMenu)) return;
 
 		const wrapper = scrollingMenu.querySelector(':scope > div');
 		if (!wrapper) return;
@@ -37,13 +38,13 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 			?.classList.add(CLASSES.applyButton);
 	}
 
-	function refresh() {
-		const scrollingMenus = document.querySelectorAll(SELECTORS.scrollingMenu);
-		if (!scrollingMenus.length) return;
-
-		scrollingMenus.forEach(tagSupportTab);
-	}
-
-	onMutation(refresh);
-	refresh();
+	watchElement(SELECTORS.scrollingMenu, tagSupportTab, { attributeFilter: [] });
+	watchElement(SELECTORS.scrollingMenuContent, (wrapper) => {
+		tagSupportTab(wrapper.closest(SELECTORS.scrollingMenu));
+	}, { attributeFilter: [] });
+	watchElement(SELECTORS.menuItem, (item) => {
+		if (!item.matches('[class*="activeitem" i]')) return;
+		const container = item.closest(SELECTORS.container);
+		container?.querySelectorAll(SELECTORS.scrollingMenu).forEach(tagSupportTab);
+	});
 })();

@@ -64,7 +64,14 @@ import { elementHasStyleRule } from '../../../libs/modules/StyleRuleInspector/St
 		if (event.target.closest(LAST_HOTKEY_SELECTOR)) navigate(1);
 	}
 
+	function isEditableTarget(target) {
+		if (!target || target.nodeType !== Node.ELEMENT_NODE) return false;
+		const tag = target.tagName;
+		return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable;
+	}
+
 	function handleKeydown(event) {
+		if (event.ctrlKey || event.altKey || event.metaKey || isEditableTarget(event.target)) return;
 		if (event.code === 'KeyQ') navigate(-1);
 		else if (event.code === 'KeyE') navigate(1);
 	}
@@ -93,7 +100,9 @@ import { elementHasStyleRule } from '../../../libs/modules/StyleRuleInspector/St
 
 	/** Whether `node` is a category button or holds the rewards screen: it opens or closes with them. */
 	function isRewardsMenu(node) {
-		return node.matches(BUTTON_SELECTOR) || node.querySelector(REWARDS_CONTAINER_SELECTOR) !== null;
+		return node.matches(BUTTON_SELECTOR) ||
+			node.matches(REWARDS_CONTAINER_SELECTOR) ||
+			node.querySelector(REWARDS_CONTAINER_SELECTOR) !== null;
 	}
 
 	onMutation(mutations => {
@@ -106,7 +115,9 @@ import { elementHasStyleRule } from '../../../libs/modules/StyleRuleInspector/St
 			}
 
 			for (const node of removedNodes) {
-				if (node.nodeType === Node.ELEMENT_NODE && isRewardsMenu(node)) removeEventListeners();
+				if (node.nodeType === Node.ELEMENT_NODE && isRewardsMenu(node) && !document.querySelector(REWARDS_CONTAINER_SELECTOR)) {
+					removeEventListeners();
+				}
 			}
 		}
 	});
