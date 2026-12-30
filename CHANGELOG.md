@@ -1,5 +1,142 @@
 # CHANGELOG
 
+## [1.11.0] - 2026-12-30
+
+### Added
+
+- Battle
+  - BattleControls
+  - BattleEnd
+  - BattleHud
+- Garage
+  - CustomizationScreen
+  - ItemsList
+  - SuppliesKitModal
+- General
+  - ItemDescriptionModal
+  - PremiumModal
+  - Tooltip
+  - TutorialModal
+- Lobby
+  - LowGSModal
+- ProBattles
+  - BattleCreate
+  - BattleInfo
+  - BattleList
+  - BattleModes
+- Ranks
+  - RankProgressModal
+  - RankupModal
+- Shop
+  - ConverterModal
+- Modular holiday decorations engine with a New Year preset (twinkling top-bar garland, corner ornaments, and hanging pendants with a toggle in Theme Settings) :tada:
+- Local development server (`npm run dev`), dev userscript with hot-reload (`DevHotReload`), and branch preview channels (`channel-builds`) :tada:
+- Automated headless Chromium contract test suite and performance benchmark harness (`tests/`)
+
+### Changed
+
+- Battle
+  - BattleChat
+  - BattlePause
+  - BattleTab
+    - ColorfulResists
+    - TabContainer
+- Challenges
+  - ChallengesScreen
+- Clan
+  - ClanModal
+  - ExistingClan
+- Containers
+  - ContainersOpening
+  - ContainersScreen
+  - PossibleRewardsMenu
+  - PossibleRewardsScreen
+- Entrance
+  - EntranceForms
+  - EntranceIcons
+  - EntranceLinks
+- Friends
+  - FriendsScreen
+- Garage
+  - DescriptionBlock
+  - PreviewScreen
+  - UpgradesBlock
+- General
+  - CheckboxInput
+  - ClientInfo
+  - CommonSort
+  - Dropdown
+  - GameIcon
+  - LoadingScreen
+  - Modal
+  - Notification
+  - PlayerContextMenu
+  - RangeInput
+  - ScrollingCards
+  - TopMenu
+  - TopPanel
+- Lobby
+  - BattleSelect
+    - BattleType
+  - Challenges
+    - CommonChallenges
+  - ChatWindow
+  - GroupBlock
+  - MainMenu
+  - PlayButton
+- Quests
+  - ContractsScreen
+  - QuestsScreen
+- Ranks
+  - RanksScreen
+- Settings
+  - SettingsContent
+  - ThemeSettings
+- Shop
+  - MainScreen
+  - SectionMenu
+  - ShopWindow
+  - SuccessfulPurchase
+- Variables
+- Split monolithic `Modal` styles into a lean base layer and dedicated modal modules (`PremiumModal`, `TutorialModal`, `ItemDescriptionModal`, `SuppliesKitModal`, `LowGSModal`, `RankProgressModal`, `RankupModal`, `ConverterModal`, `Tooltip`)
+- Upgraded `MutationHandler` (microtask flushing, failure isolation, pre-body support) and `StyleRuleInterceptor` (`bindInsert`, scoped descendants, `deleteRule` fallback) for lower latency and zero mount micro-flicker
+- Reworked `CustomTips` to inject tips cleanly in DOM without patching `localStorage` or running a 60 fps loop
+- Hardened host bridges (`severitium.user.js`, `severitium.client.js`, `severitium.dev.user.js`) with URL/storage allowlists, timeouts, acknowledgement responses, and CSS/HTML sanitization across injector, Theme Settings, and website
+- Reworked release CI workflow (stable-only root loader updates, versioned prerelease loaders, deterministic builds with `package-lock.json`, automated contract test gate, old build & Vercel deployment cleanup)
+- Consolidated build script docs into `scripts/README.md` and updated browser compatibility targets
+
+### Fixed
+
+- Battle
+  - BattlePause (fixed hidden moderator/organizer buttons, disabled button contrast, and native hover tint bleed)
+  - BattleTab (fixed pointer flicker on read-only header icons, own-row hover contrast, 4x50% resist fit, and narrow-screen layout)
+- Challenges
+  - ChallengesScreen (fixed bright seasonal backdrop contrast on Elite Challenges and aligned bottom action buttons)
+- Entrance
+  - EntranceForms (fixed browser autofill highlight bleed and checkbox styling)
+- Friends
+  - FriendsScreen (fixed Remove Friend confirmation modal text alignment)
+- General
+  - CheckboxInput (fixed broken `<label>` clicks by syncing `htmlFor` with input `id` and switched to native `:checked`/`:disabled` states)
+  - LoadingScreen (eliminated original preloader flash with a `document-start` boot curtain, fixed starfield freeze before load completion, and prevented detaching React-owned progress nodes)
+  - PlayerContextMenu (fixed hover highlight on cloned fade-out menus and added cleanup timeout fallback)
+  - TopPanel (fixed 8-digit currency counter spacing and Tancoin container overflow)
+- Lobby
+  - ChatWindow (fixed duplicate select mounting, restored admin/clanmate/friend nickname colors, and fixed send button hover)
+  - PlayButton (fixed disabled lock icon selector shifting when holiday ornaments are active and cancelled stale `rAF` timers)
+- ProBattles
+  - BattleInfo (fixed repeated invite copy state tagging)
+  - BattleList (fixed stuck row hover icons on scroll and own-battle dot color)
+- Settings
+  - ThemeSettings (fixed null-storage recovery, Coloris/BreeziumSelect listener leaks on unmount, and heavy `backdrop-filter` blur)
+- Fixed Electron client loader crash on failed fetches and renamed Cyrillic `Сoloris` folder to ASCII `Coloris`
+- Removed all remaining unstable `ksc` CSS selectors across modules and restored optional icons compatibility for `1.9.x` hosts
+
+### Removed
+
+- `glitchium` library (`src/libs/modules/glitchium`, `site/libs/glitchium.min.js`, `HeroGlitchController`) and `RandomHoverGlitch` easter egg
+- Unused `_extractFileName` utility, dead config/update branches, and redundant per-script README files
+
 ## [1.10.0] - 2026-08-21
 
 ### Added
