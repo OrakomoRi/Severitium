@@ -25,10 +25,10 @@
 	max-width: calc(100vw - 2em);
 	background-color: var(--severitium-tab-background);
 	border-radius: var(--severitium-border-radius);
-	box-shadow: 0 .6em 2em rgba(0, 0, 0, .55);
+	box-shadow: none;
 	box-sizing: border-box;
-	-webkit-backdrop-filter: var(--severitium-hud-blur);
-			backdrop-filter: var(--severitium-hud-blur);
+	-webkit-backdrop-filter: blur(.2em);
+			backdrop-filter: blur(.2em);
 }
 
 .BattleTabStatisticComponentStyle-container > div::before,
@@ -40,6 +40,7 @@
 	border: .1em solid transparent;
 	border-radius: var(--severitium-border-radius);
 	pointer-events: none;
+	will-change: clip-path;
 }
 
 .BattleTabStatisticComponentStyle-container > div::before {
@@ -157,13 +158,18 @@
 	color: var(--severitium-light-gray-text-color);
 }
 
-/* PRO battle options icons (read-only status indicators: no pointer cursor or fake hover) */
+/* PRO battle options icons (read-only status indicators: suppress pointer cursor on TooltipComponent wrappers too) */
 
 .BattleTabStatisticComponentStyle-commonContainerIconOptions {
 	top: 50%;
 	right: .85em;
 	transform: translateY(-50%);
 	gap: .25em;
+}
+
+.BattleTabStatisticComponentStyle-container > div .BattleTabStatisticComponentStyle-commonContainerIconOptions,
+.BattleTabStatisticComponentStyle-container > div .BattleTabStatisticComponentStyle-commonContainerIconOptions > div,
+.BattleTabStatisticComponentStyle-container > div .BattleTabStatisticComponentStyle-commonContainerIconOptions > div > div {
 	cursor: default;
 }
 
@@ -241,7 +247,7 @@
 	box-shadow: none;
 }
 
-/* Local player row: keep pointer-events auto so long nickname ticker can scroll */
+/* Local player row: subtle hover feedback while preserving long nickname ticker scroll */
 
 .BattleTabStatisticComponentStyle-selectedRowBackGround {
 	cursor: default;
@@ -249,6 +255,7 @@
 }
 
 .BattleTabStatisticComponentStyle-selectedRowBackGround:hover {
+	border-color: var(--severitium-tab-borders-hover-color);
 	box-shadow: none;
 }
 
@@ -290,6 +297,10 @@
 	overflow: hidden;
 }
 
+.BattleTabStatisticComponentStyle-tablesContainer table tbody tr td.BattleTabStatisticComponentStyle-nicknameCell span {
+	transition: color .15s ease;
+}
+
 .BattleTabStatisticComponentStyle-tablesContainer table tbody tr:not(.BattleTabStatisticComponentStyle-selectedRowBackGround) td.BattleTabStatisticComponentStyle-nicknameCell > div > div:hover,
 .BattleTabStatisticComponentStyle-tablesContainer table tbody tr:not(.BattleTabStatisticComponentStyle-selectedRowBackGround) td.BattleTabStatisticComponentStyle-nicknameCell > div > div > div:hover,
 .BattleTabStatisticComponentStyle-tablesContainer table tbody tr:not(.BattleTabStatisticComponentStyle-selectedRowBackGround) td.BattleTabStatisticComponentStyle-nicknameCell span:hover {
@@ -297,13 +308,12 @@
 	cursor: pointer;
 }
 
-/* Keep local player's nickname crisp white on hover (never inherit black from td
-   and never flash stock neon yellow) */
+/* Local player's nickname: subtle accent hover feedback (never inherit black or stock neon yellow) */
 
 .BattleTabStatisticComponentStyle-tablesContainer table tbody tr.BattleTabStatisticComponentStyle-selectedRowBackGround td.BattleTabStatisticComponentStyle-nicknameCell > div > div:hover,
 .BattleTabStatisticComponentStyle-tablesContainer table tbody tr.BattleTabStatisticComponentStyle-selectedRowBackGround td.BattleTabStatisticComponentStyle-nicknameCell > div > div > div:hover,
 .BattleTabStatisticComponentStyle-tablesContainer table tbody tr.BattleTabStatisticComponentStyle-selectedRowBackGround td.BattleTabStatisticComponentStyle-nicknameCell span:hover {
-	color: var(--severitium-white-text-color);
+	color: var(--severitium-main-color);
 	cursor: default;
 }
 

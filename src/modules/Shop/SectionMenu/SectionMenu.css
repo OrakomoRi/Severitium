@@ -18,11 +18,10 @@
 	        backdrop-filter: blur(.5em);
 }
 
-/* Main menu container scrollbar options */
+/* Main menu container scrollbar options (scroll inside child wrapper so card corner ornaments stay unclipped) */
 
 .NewShopCommonComponentStyle-commonBlockMenuShop.-scrollBarMenu {
-	scrollbar-color: var(--severitium-light-transparent-background2) transparent;
-	scrollbar-width: thin;
+	overflow: visible;
 }
 
 /* Inner menu container */
@@ -30,6 +29,11 @@
 .NewShopCommonComponentStyle-commonBlockMenuShop > div {
 	position: relative;
 	width: 100%;
+	flex: 1 1 auto;
+	min-height: 0;
+	overflow-y: auto;
+	scrollbar-color: var(--severitium-light-transparent-background2) transparent;
+	scrollbar-width: thin;
 }
 
 /* Menu item */

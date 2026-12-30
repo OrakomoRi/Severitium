@@ -181,28 +181,27 @@
 }
 
 /* --------------------------------------------------------------------------
-   3. FPS / Ping Telemetry Pill
+   3. FPS / Ping Telemetry Readout (clean, borderless like stock Tanki)
    NEVER override color on -value: JS writes threshold colors inline.
    -------------------------------------------------------------------------- */
 
 .BattleHudFpsComponentStyle-container {
 	box-sizing: border-box;
 	align-self: flex-end;
-	margin: .2em 0 0;
-	padding: .38em .65em;
+	margin: .25em 0 0;
+	padding: 0 .15em;
 	gap: .15em;
-	background-color: var(--severitium-hud-surface);
-	border: .08em solid var(--severitium-hud-border);
-	border-radius: var(--severitium-border-radius);
-	box-shadow: 0 .12em .35em rgba(0, 0, 0, .4);
+	background: none;
+	border: none;
+	box-shadow: none;
 }
 
 .BattleHudFpsComponentStyle-mobileContainer {
 	box-sizing: border-box;
-	padding: .35em .6em;
-	background-color: var(--severitium-hud-surface);
-	border: .08em solid var(--severitium-hud-border);
-	border-radius: var(--severitium-border-radius);
+	padding: 0 .15em;
+	background: none;
+	border: none;
+	box-shadow: none;
 }
 
 .BattleHudFpsComponentStyle-container .BattleHudFpsComponentStyle-row,
@@ -217,8 +216,8 @@
 .BattleHudFpsComponentStyle-mobileContainer .BattleHudFpsComponentStyle-label {
 	margin-right: 0;
 	font-size: .82em;
-	color: var(--severitium-extra-light-gray-text-color);
-	text-shadow: none;
+	color: var(--severitium-white-text-color);
+	text-shadow: 0 .06em .22em rgba(0, 0, 0, .95);
 }
 
 .BattleHudFpsComponentStyle-container .BattleHudFpsComponentStyle-value,
@@ -228,7 +227,7 @@
 	font-size: .85em;
 	text-align: right;
 	font-variant-numeric: tabular-nums;
-	text-shadow: 0 .06em .18em rgba(0, 0, 0, .85);
+	text-shadow: 0 .06em .22em rgba(0, 0, 0, .95);
 }
 
 /* --------------------------------------------------------------------------

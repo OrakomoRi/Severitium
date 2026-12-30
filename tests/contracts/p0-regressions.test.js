@@ -236,13 +236,19 @@ describe('P0 regressions & Battle HUD contracts', () => {
 
 		const tabCss = fs.readFileSync(path.join(REPO_ROOT, 'src/modules/Battle/BattleTab/TabContainer/TabContainer.css'), 'utf8');
 		assert.doesNotMatch(tabCss, /selectedRowBackGround[\s\S]{0,300}color:\s*inherit/i);
-		assert.match(tabCss, /\.BattleTabStatisticComponentStyle-colorIconBattleOptions[\s\S]{0,200}cursor:\s*default/);
+		assert.match(tabCss, /\.BattleTabStatisticComponentStyle-commonContainerIconOptions > div[\s\S]{0,160}cursor:\s*default/);
+
+		const battleListCss = fs.readFileSync(path.join(REPO_ROOT, 'src/modules/ProBattles/BattleList/BattleList.css'), 'utf8');
+		assert.doesNotMatch(battleListCss, /ourBattle'i\][\s\S]{0,220}background-color:\s*var\(--sv-battle-name\)/);
 
 		const mainMenuCss = fs.readFileSync(path.join(REPO_ROOT, 'src/modules/Lobby/MainMenu/MainMenu.css'), 'utf8');
 		assert.match(mainMenuCss, /\.MainScreenComponentStyle-gradientBlockRight[\s\S]{0,250}linear-gradient\(90deg/);
 
 		const holidaysJs = fs.readFileSync(path.join(REPO_ROOT, 'src/modules/_easter-eggs/Holidays/Holidays.js'), 'utf8');
 		assert.match(holidaysJs, /--severitium-holidays-\$\{next\.attr\}-corner-top-\$\{garageAsset\}-icon/);
+
+		const loadingJs = fs.readFileSync(path.join(REPO_ROOT, 'src/modules/General/LoadingScreen/LoadingScreen.js'), 'utf8');
+		assert.doesNotMatch(loadingJs, /\.replaceWith\(/);
 	});
 
 	it('Holidays preset selectors are all valid CSS4 in real Chromium (no nested :has SyntaxError)', async t => {
@@ -391,6 +397,42 @@ describe('P0 regressions & Battle HUD contracts', () => {
 			assert.deepEqual(res.mountedSize, [640, 360]);
 			assert.equal(res.widthReadsDuringDraw, 0);
 			assert.deepEqual(res.unmountedSize, [0, 0]);
+		});
+	});
+
+	it('General/LoadingScreen replaces progress visuals without detaching React-owned nodes', async t => {
+		const moduleUrl = suite.requireModule(t, 'src/modules/General/LoadingScreen/LoadingScreen.js');
+		if (!moduleUrl) return;
+
+		await suite.withSandbox(async sandbox => {
+			const res = await sandbox.evaluate(async (mUrl, dUrl) => {
+				const { settleFrames } = await import(dUrl);
+				await import(mUrl);
+
+				const host = document.createElement('div');
+				const img = document.createElement('img');
+				img.className = 'ApplicationLoaderComponentStyle-loader';
+				host.appendChild(img);
+				document.body.appendChild(host);
+				await settleFrames(2);
+
+				const stillConnected = img.isConnected && img.parentElement === host;
+				const hasHiddenClass = img.classList.contains('severitium-hidden-progress');
+				const hasCustomBar = Boolean(host.querySelector(':scope > .severitium-progress'));
+
+				// React removing its own <img> must not throw and must clean up our sibling bar
+				host.removeChild(img);
+				await settleFrames(2);
+				const barCleanedUp = !host.querySelector(':scope > .severitium-progress');
+
+				host.remove();
+				return { stillConnected, hasHiddenClass, hasCustomBar, barCleanedUp };
+			}, moduleUrl, sandbox.runtimeUrl('dom.js'));
+
+			assert.equal(res.stillConnected, true);
+			assert.equal(res.hasHiddenClass, true);
+			assert.equal(res.hasCustomBar, true);
+			assert.equal(res.barCleanedUp, true);
 		});
 	});
 });

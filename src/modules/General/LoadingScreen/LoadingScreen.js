@@ -144,17 +144,29 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 		backgroundElement.querySelector('.severitium-star-canvas-container')?.remove();
 	}
 
-	/** Replace the game's progress bar with Severitium's, at the same height. */
+	/** Replace the game's progress bar with Severitium's without detaching React-owned nodes. */
 	function replaceOriginalProgress(element) {
+		if (!element?.parentElement || element.dataset.severitiumProgress === '1') return;
+		element.dataset.severitiumProgress = '1';
+		element.classList.add('severitium-hidden-progress');
+
+		const parent = element.parentElement;
+		if (parent.querySelector(':scope > .severitium-progress')) return;
+
 		const newProgress = document.createElement('div');
 		newProgress.className = 'severitium-progress';
-		newProgress.style.bottom = element.style.bottom;
+		if (element.style.bottom) newProgress.style.bottom = element.style.bottom;
 		newProgress.append(document.createElement('div'));
-		element.replaceWith(newProgress);
+		parent.append(newProgress);
+	}
+
+	/** Remove our custom progress bar when the game removes its original progress node. */
+	function removeProgress(parent) {
+		parent?.querySelector?.(':scope > .severitium-progress')?.remove();
 	}
 
 	onMutation(mutations => {
-		for (const { addedNodes, removedNodes } of mutations) {
+		for (const { target, addedNodes, removedNodes } of mutations) {
 			for (const node of addedNodes) {
 				if (node.nodeType !== Node.ELEMENT_NODE) continue;
 				if (node.matches(LOADER_SELECTOR)) animatedBackground(node);
@@ -168,6 +180,10 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 				if (node.nodeType !== Node.ELEMENT_NODE) continue;
 				if (node.matches(LOADER_SELECTOR)) animatedBackgroundDelete(node);
 				node.querySelectorAll(LOADER_SELECTOR).forEach(animatedBackgroundDelete);
+
+				if (node.matches(PROGRESS_SELECTOR) || node.querySelector(PROGRESS_SELECTOR)) {
+					removeProgress(target);
+				}
 			}
 		}
 	});

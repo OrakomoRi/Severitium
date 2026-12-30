@@ -202,6 +202,9 @@ export class LoadingScreen {
 		}
 		for (const id of this._timers) clearTimeout(id);
 		this._timers.clear();
+	}
+
+	_releaseCanvas() {
 		if (this.canvas) {
 			this.canvas.width = 0;
 			this.canvas.height = 0;
@@ -213,11 +216,17 @@ export class LoadingScreen {
 		this._screenRemoved = true;
 		this._cleanup();
 		const screen = document.querySelector(`.${this.name}--loading-screen`);
-		if (!screen) return;
+		if (!screen) {
+			this._releaseCanvas();
+			return;
+		}
 		screen.style.pointerEvents = 'none';
 		screen.style.transition = `opacity ${1 / this.fadeSpeed}s ease-in-out`;
 		screen.style.opacity = '0';
-		setTimeout(() => screen.remove(), 1000 / this.fadeSpeed);
+		setTimeout(() => {
+			this._releaseCanvas();
+			screen.remove();
+		}, 1000 / this.fadeSpeed);
 	}
 
 	fadeOut() {

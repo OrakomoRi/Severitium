@@ -1351,7 +1351,7 @@
 
 /* Purchase button */
 
-.ChallengePurchaseComponentStyle-blockPurchase .ChallengePurchaseComponentStyle-buttonBattlePass {
+.QuestsChallengesComponentStyle-containerParametrsChallenge .ChallengePurchaseComponentStyle-blockPurchase .ChallengePurchaseComponentStyle-buttonBattlePass {
 	margin: 0;
 	outline: none;
 	box-shadow: none;
@@ -1363,7 +1363,7 @@
 
 /* Button on hover */
 
-.ChallengePurchaseComponentStyle-blockPurchase .ChallengePurchaseComponentStyle-buttonBattlePass:hover {
+.QuestsChallengesComponentStyle-containerParametrsChallenge .ChallengePurchaseComponentStyle-blockPurchase .ChallengePurchaseComponentStyle-buttonBattlePass:hover {
 	outline: none;
 	box-shadow: none;
 	background: var(--severitium-gold-button-background);
@@ -1373,13 +1373,13 @@
 
 /* Button text */
 
-.ChallengePurchaseComponentStyle-blockPurchase .ChallengePurchaseComponentStyle-buttonBattlePass > span {
+.QuestsChallengesComponentStyle-containerParametrsChallenge .ChallengePurchaseComponentStyle-blockPurchase .ChallengePurchaseComponentStyle-buttonBattlePass > span {
 	color: var(--severitium-gold-button-color);
 }
 
 /* Button hotkey */
 
-.ChallengePurchaseComponentStyle-blockPurchase .ChallengePurchaseComponentStyle-buttonBattlePass h3[class*='hotkey'i] {
+.QuestsChallengesComponentStyle-containerParametrsChallenge .ChallengePurchaseComponentStyle-blockPurchase .ChallengePurchaseComponentStyle-buttonBattlePass h3[class*='hotkey'i] {
 	background: transparent;
 	border: var(--severitium-gray-color) dashed .1em;
 	border-radius: var(--severitium-border-radius);
@@ -1388,8 +1388,8 @@
 
 /* Helper text block */
 
-.ChallengePurchaseComponentStyle-blockPurchase .ChallengePurchaseComponentStyle-infoPurchase,
-.ChallengePurchaseComponentStyle-blockPurchase .ChallengePurchaseComponentStyle-allLevel {
+.QuestsChallengesComponentStyle-containerParametrsChallenge .ChallengePurchaseComponentStyle-blockPurchase .ChallengePurchaseComponentStyle-infoPurchase,
+.QuestsChallengesComponentStyle-containerParametrsChallenge .ChallengePurchaseComponentStyle-blockPurchase .ChallengePurchaseComponentStyle-allLevel {
 	width: auto;
 	display: flex;
 	align-items: center;
@@ -1405,8 +1405,8 @@
 
 /* Helper text */
 
-.ChallengePurchaseComponentStyle-blockPurchase .ChallengePurchaseComponentStyle-infoPurchase > span,
-.ChallengePurchaseComponentStyle-blockPurchase .ChallengePurchaseComponentStyle-allLevel > span {
+.QuestsChallengesComponentStyle-containerParametrsChallenge .ChallengePurchaseComponentStyle-blockPurchase .ChallengePurchaseComponentStyle-infoPurchase > span,
+.QuestsChallengesComponentStyle-containerParametrsChallenge .ChallengePurchaseComponentStyle-blockPurchase .ChallengePurchaseComponentStyle-allLevel > span {
 	color: var(--severitium-light-gray-text-color);
 	font-size: .9em;
 	margin: 0;

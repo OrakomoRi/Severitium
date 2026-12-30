@@ -91,7 +91,13 @@ body {
 	background-color: rgb(0, 0, 0);
 }
 
-/* Custom progress element to replace the defauld gif */
+/* Hide original React-owned progress nodes in place without detaching them */
+
+.severitium-hidden-progress {
+	display: none !important;
+}
+
+/* Custom progress element to replace the default gif */
 
 .severitium-progress {
 	position: absolute;

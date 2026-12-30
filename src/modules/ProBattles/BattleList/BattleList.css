@@ -140,7 +140,7 @@
 	width: .55em;
 	height: .55em;
 	margin-right: .35em;
-	background-color: var(--sv-battle-name);
+	background-color: var(--severitium-gold-text-color);
 	-webkit-mask-image: var(--severitium-general-decorative-filled-circle-icon);
 			mask-image: var(--severitium-general-decorative-filled-circle-icon);
 	-webkit-mask-size: contain;
@@ -405,7 +405,7 @@
 	flex-shrink: 0;
 	width: .55em;
 	height: .55em;
-	background-color: var(--sv-battle-name);
+	background-color: var(--severitium-gold-text-color);
 	-webkit-mask-image: var(--severitium-general-decorative-filled-circle-icon);
 			mask-image: var(--severitium-general-decorative-filled-circle-icon);
 	-webkit-mask-size: contain;
