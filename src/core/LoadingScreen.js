@@ -15,6 +15,7 @@ export class LoadingScreen {
 		this.loadedModules = 0;
 		this._onResize = () => this.resizeCanvas();
 		this._disposed = false;
+		this._screenRemoved = false;
 	}
 
 	detectLanguage() {
@@ -74,7 +75,7 @@ export class LoadingScreen {
 					position: fixed; top: 0; left: 0; width: 100%;
 					min-height: 100vh; height: 100vh;
 					background: linear-gradient(180deg, rgb(10, 15, 30), rgb(10, 25, 50));
-					display: flex; justify-content: center; align-items: center; z-index: 2147483646;
+					display: flex; justify-content: center; align-items: center; z-index: 8000;
 				}
 				.${this.name}--loading-banner {
 					position: absolute; display: flex; flex-direction: column;
@@ -82,7 +83,7 @@ export class LoadingScreen {
 					text-align: center; padding: .5rem 1rem;
 					background-color: rgba(0,0,0,.25); color: rgb(255,255,255);
 					border: .1rem solid rgb(75,75,75); border-radius: .25rem;
-					backdrop-filter: blur(.5rem); z-index: 2147483647; overflow: hidden;
+					backdrop-filter: blur(.5rem); z-index: 1; overflow: hidden;
 					animation: ${this.name}--banner-appear ${1 / this.fadeSpeed}s ease-in-out;
 				}
 				.${this.name}--loading-header { font-size: 2.5rem; font-weight: bold; }
@@ -178,17 +179,42 @@ export class LoadingScreen {
 		}
 	}
 
+	_removeScreen() {
+		if (this._screenRemoved) return;
+		this._screenRemoved = true;
+		this._cleanup();
+		const screen = document.querySelector(`.${this.name}--loading-screen`);
+		if (!screen) return;
+		screen.style.pointerEvents = 'none';
+		screen.style.transition = `opacity ${1 / this.fadeSpeed}s ease-in-out`;
+		screen.style.opacity = '0';
+		setTimeout(() => screen.remove(), 1000 / this.fadeSpeed);
+	}
+
 	fadeOut() {
 		window.removeEventListener('resize', this._onResize);
+		const screen = document.querySelector(`.${this.name}--loading-screen`);
+		if (screen) screen.style.pointerEvents = 'none';
+
+		const startFade = () => {
+			this.isFading = true;
+			if (this._disposed || !this.canvas || !this.ctx) {
+				this._removeScreen();
+				return;
+			}
+			// Fallback ensures removal even when rAF is throttled/paused in a background tab
+			setTimeout(() => this._removeScreen(), 1500 / this.fadeSpeed);
+		};
+
 		const banner = document.querySelector(`.${this.name}--loading-banner`);
 		if (!banner) {
-			this.isFading = true;
+			startFade();
 			return;
 		}
 		banner.style.animation = `${this.name}--banner-disappear ${1 / this.fadeSpeed}s ease-in-out`;
 		setTimeout(() => {
 			banner.remove();
-			this.isFading = true;
+			startFade();
 		}, 1000 / this.fadeSpeed);
 	}
 
@@ -222,13 +248,7 @@ export class LoadingScreen {
 		});
 
 		if (this.isFading && this.stars.every(s => s.opacity === 0)) {
-			this._cleanup();
-			const screen = document.querySelector(`.${this.name}--loading-screen`);
-			if (screen) {
-				screen.style.transition = `opacity ${1 / this.fadeSpeed}s ease-in-out`;
-				screen.style.opacity = '0';
-				setTimeout(() => screen.remove(), 1000 / this.fadeSpeed);
-			}
+			this._removeScreen();
 			return;
 		}
 

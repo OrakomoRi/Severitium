@@ -1,7 +1,7 @@
 (function () {
 	'use strict';
 
-	const CLIENT_VERSION = '1.10.0+build58';
+	const CLIENT_VERSION = '1.10.0+build59';
 
 	const isLogging = false;
 	const BOOT_CURTAIN_ID = 'severitium-boot-curtain';
@@ -256,6 +256,9 @@
 		const loaderRequestUrl = `${LOADER_URL}?t=${Date.now()}`;
 
 		try {
+			if (!bootCurtainDismissed) {
+				bootCurtainTimer = setTimeout(removeBootCurtain, 10000);
+			}
 			response = await modAPI.fetch(loaderRequestUrl);
 
 			if (!response.ok && response.status !== 304) {
@@ -269,7 +272,11 @@
 
 			const mount = () => {
 				document.body.appendChild(script);
+				if (isLogging) {
+					document.dispatchEvent(new Event('severitium:log'));
+				}
 				if (!bootCurtainDismissed) {
+					if (bootCurtainTimer) clearTimeout(bootCurtainTimer);
 					bootCurtainTimer = setTimeout(removeBootCurtain, 3500);
 				}
 			};
@@ -278,10 +285,6 @@
 				mount();
 			} else {
 				document.addEventListener('DOMContentLoaded', mount, { once: true });
-			}
-
-			if (isLogging) {
-				document.dispatchEvent(new Event('severitium:log'));
 			}
 
 			console.log('[Severitium] Loader script loaded successfully');

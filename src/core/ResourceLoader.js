@@ -3,7 +3,7 @@ import { LoadingScreen } from './LoadingScreen.js';
 import { CONFIG } from '../config/config.js';
 import { _detectLanguage } from '../utils/_detectLanguage.js';
 
-const TEST_SERVER_RE = /(^|\.)test[^.]*\.(tankionline\.com|3dtank\.com)$/i;
+const TEST_SERVER_RE = /(^|\.)[^.]*test[^.]*\.(?:[^.]+\.)?(tankionline\.com|3dtank\.com)$/i;
 const NICK_SYNC_KEY = 'SeveritiumNickSync';
 const TELEMETRY_KEY = 'SeveritiumTelemetryEnabled';
 const NICK_SYNC_TTL_MS = 30 * 24 * 60 * 60 * 1000;
@@ -19,9 +19,11 @@ export class ResourceLoader {
 		this.criticalError = false;
 		this.telemetryEnabled = true;
 		this._clientId = null;
+		this._clientIdPromise = null;
 		this._nickSyncCache = null;
 		this._nickSyncInFlight = new Set();
 		this._nicknameListenerAttached = false;
+		this._telemetryListenerAttached = false;
 		this.translations = this.getTranslations();
 	}
 
@@ -80,13 +82,32 @@ export class ResourceLoader {
 
 	async getClientId() {
 		if (this._clientId) return this._clientId;
-		let clientId = await Bridge.getValue('SeveritiumClientId', '');
-		if (!clientId) {
-			clientId = crypto.randomUUID();
-			await Bridge.setValue('SeveritiumClientId', clientId);
+		if (this._clientIdPromise) return this._clientIdPromise;
+
+		this._clientIdPromise = (async () => {
+			let clientId = '';
+			try {
+				clientId = await Bridge.getValue('SeveritiumClientId', '');
+			} catch (e) {
+				this.logger.log(`Failed to read client ID: ${e}`, 'warn');
+			}
+			if (!clientId) {
+				clientId = crypto.randomUUID();
+				try {
+					await Bridge.setValue('SeveritiumClientId', clientId);
+				} catch (e) {
+					this.logger.log(`Failed to save client ID: ${e}`, 'warn');
+				}
+			}
+			this._clientId = clientId;
+			return clientId;
+		})();
+
+		try {
+			return await this._clientIdPromise;
+		} finally {
+			this._clientIdPromise = null;
 		}
-		this._clientId = clientId;
-		return clientId;
 	}
 
 	async _presence(clientId) {
@@ -108,10 +129,9 @@ export class ResourceLoader {
 				l: _detectLanguage(),
 			});
 			await Bridge.fetch(`${CONFIG.TRACK_URL}?${params}`, 'text');
+			this.logger.log('Tracking request sent', 'info');
 		} catch (e) {
 			this.logger.log(`Tracking failed: ${e}`, 'warn');
-		} finally {
-			this.logger.log('Tracking request sent', 'info');
 		}
 	}
 
@@ -152,10 +172,11 @@ export class ResourceLoader {
 					}
 				}
 
-				if (typeof cache.nicks[nick] === 'number' && now - cache.nicks[nick] < NICK_SYNC_TTL_MS) {
+				if (Object.hasOwn(cache.nicks, nick) && typeof cache.nicks[nick] === 'number' && now - cache.nicks[nick] < NICK_SYNC_TTL_MS) {
 					return;
 				}
 
+				if (!this._canSendTelemetry()) return;
 				this.logger.log(`Nickname changed: ${nick}`, 'info');
 
 				const params = new URLSearchParams({ cid: clientId, nick });
@@ -182,9 +203,17 @@ export class ResourceLoader {
 		this.loadingScreen = LoadingScreen.add(CONFIG.SCRIPT_NAME);
 		let severitium;
 
-		window.addEventListener('severitium:telemetry-change', (e) => {
-			this.telemetryEnabled = e.detail?.enabled !== false;
-		});
+		if (!this._telemetryListenerAttached) {
+			this._telemetryListenerAttached = true;
+			window.addEventListener('severitium:telemetry-change', (e) => {
+				this.telemetryEnabled = e.detail?.enabled !== false;
+			});
+			window.addEventListener('storage', (e) => {
+				if (e.key === TELEMETRY_KEY) {
+					this.telemetryEnabled = e.newValue !== 'false';
+				}
+			});
+		}
 
 		try {
 			await this._loadTelemetryPreference();
@@ -192,8 +221,12 @@ export class ResourceLoader {
 			if (!devSource && !this._isTestServer()) {
 				this._initNicknameTracking();
 				if (this._canSendTelemetry()) {
-					const clientId = await this.getClientId();
-					this._presence(clientId);
+					try {
+						const clientId = await this.getClientId();
+						this._presence(clientId);
+					} catch (e) {
+						this.logger.log(`Presence init failed: ${e}`, 'warn');
+					}
 				}
 			}
 			severitium = {
@@ -388,7 +421,11 @@ export class ResourceLoader {
 		severitium.images = await Bridge.getValue('SeveritiumImages', {});
 
 		if (this._mergeDefaultVars(severitium)) {
-			Bridge.setValue('SeveritiumThemes', severitium.theme);
+			try {
+				await Bridge.setValue('SeveritiumThemes', severitium.theme);
+			} catch (error) {
+				this.logger.log(`Failed to save merged themes: ${error}`, 'warn');
+			}
 		}
 
 		const expectedKeys = this.getImageLinks().map(el => el.url);
@@ -457,8 +494,12 @@ export class ResourceLoader {
 		}
 		
 		if (this._canSendTelemetry()) {
-			const clientId = await this.getClientId();
-			this._track(clientId);
+			try {
+				const clientId = await this.getClientId();
+				this._track(clientId);
+			} catch (e) {
+				this.logger.log(`Tracking init failed: ${e}`, 'warn');
+			}
 		}
 
 		this._mergeDefaultVars(severitium);

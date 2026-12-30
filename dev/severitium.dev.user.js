@@ -152,9 +152,10 @@
 		GM_xmlhttpRequest({
 			method: 'GET',
 			url: url,
+			timeout: 15000,
 			responseType: format === 'base64' ? 'blob' : 'text',
 			onload: (response) => {
-				if (response.status >= 400) {
+				if (response.status < 200 || response.status >= 400) {
 					respond({ id, error: `HTTP ${response.status}: ${url}` });
 					return;
 				}
@@ -208,11 +209,16 @@
 			return;
 		}
 
-		const value = GM_getValue(key, defaultValue);
-
-		window.dispatchEvent(new CustomEvent('severitium:store:response', {
-			detail: { id, value }
-		}));
+		try {
+			const value = GM_getValue(key, defaultValue);
+			window.dispatchEvent(new CustomEvent('severitium:store:response', {
+				detail: { id, value }
+			}));
+		} catch (error) {
+			window.dispatchEvent(new CustomEvent('severitium:store:response', {
+				detail: { id, error: error?.message || String(error) }
+			}));
+		}
 	});
 
 	window.addEventListener('severitium:store:set', (event) => {
@@ -292,6 +298,7 @@
 				script.textContent = response.responseText;
 				const mount = () => {
 					document.body.appendChild(script);
+					document.dispatchEvent(new Event('severitium:log'));
 					if (!bootCurtainDismissed) {
 						bootCurtainTimer = setTimeout(removeBootCurtain, 3500);
 					}
@@ -302,7 +309,6 @@
 					document.addEventListener('DOMContentLoaded', mount, { once: true });
 				}
 
-				document.dispatchEvent(new Event('severitium:log'));
 				console.log(`[Severitium] Development loader loaded from ${source}`);
 			} else {
 				console.error(`[Severitium] Failed to load the development loader! Status: ${response.status}\nLoader URL: ${LOADER_URL}`);
