@@ -88,10 +88,9 @@ import { CONFIG } from './config/config.js';
 		if (!data) return;
 		try {
 			await Bridge.setValue('SeveritiumThemes', JSON.parse(data));
+			logger.log('Themes saved', 'info');
 		} catch (error) {
 			logger.log(`Failed to save themes: ${error}`, 'error');
-		} finally {
-			logger.log('Themes saved', 'info');
 		}
 	});
 })();

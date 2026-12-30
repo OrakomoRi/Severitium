@@ -5,6 +5,7 @@
  */
 export const Bridge = {
 	_pending: new Map(),
+	_initialized: false,
 
 	/**
 	 * Fetch a resource via external service (bypasses CORS)
@@ -17,17 +18,17 @@ export const Bridge = {
 	fetch(url, format = 'text', timeout = 30000) {
 		return new Promise((resolve, reject) => {
 			const id = this._uniqueUuid();
-			this._pending.set(id, { resolve, reject });
-
-			window.dispatchEvent(new CustomEvent('severitium:fetch', {
-				detail: { id, url, format }
-			}));
-
-			setTimeout(() => {
+			const timer = setTimeout(() => {
 				if (!this._pending.has(id)) return;
 				this._pending.delete(id);
 				reject(new Error(`Fetch timeout: ${url}`));
 			}, timeout);
+
+			this._pending.set(id, { resolve, reject, timer });
+
+			window.dispatchEvent(new CustomEvent('severitium:fetch', {
+				detail: { id, url, format }
+			}));
 		});
 	},
 
@@ -36,12 +37,19 @@ export const Bridge = {
 	 *
 	 * @param {string} key
 	 * @param {*} [defaultVal='']
+	 * @param {number} [timeout=10000]
 	 * @returns {Promise<*>}
 	 */
-	getValue(key, defaultVal = '') {
-		return new Promise((resolve) => {
+	getValue(key, defaultVal = '', timeout = 10000) {
+		return new Promise((resolve, reject) => {
 			const id = this._uniqueUuid();
-			this._pending.set(id, { resolve, reject: resolve });
+			const timer = setTimeout(() => {
+				if (!this._pending.has(id)) return;
+				this._pending.delete(id);
+				reject(new Error(`Store getValue timeout: ${key}`));
+			}, timeout);
+
+			this._pending.set(id, { resolve, reject, timer });
 
 			window.dispatchEvent(new CustomEvent('severitium:store:get', {
 				detail: { id, key, default: defaultVal }
@@ -54,13 +62,32 @@ export const Bridge = {
 	 *
 	 * @param {string} key
 	 * @param {*} value
+	 * @param {number} [timeout=5000]
 	 * @returns {Promise<void>}
 	 */
-	setValue(key, value) {
-		window.dispatchEvent(new CustomEvent('severitium:store:set', {
-			detail: { key, value }
-		}));
-		return Promise.resolve();
+	setValue(key, value, timeout = 5000) {
+		// Older 1.10.0 hosts do not emit severitium:store:set:response; only wait when bridgeAck is advertised
+		if (window.__SEVERITIUM__?.bridgeAck !== true) {
+			window.dispatchEvent(new CustomEvent('severitium:store:set', {
+				detail: { key, value }
+			}));
+			return Promise.resolve();
+		}
+
+		return new Promise((resolve, reject) => {
+			const id = this._uniqueUuid();
+			const timer = setTimeout(() => {
+				if (!this._pending.has(id)) return;
+				this._pending.delete(id);
+				reject(new Error(`Store setValue timeout: ${key}`));
+			}, timeout);
+
+			this._pending.set(id, { resolve, reject, timer });
+
+			window.dispatchEvent(new CustomEvent('severitium:store:set', {
+				detail: { id, key, value }
+			}));
+		});
 	},
 
 	/**
@@ -86,24 +113,48 @@ export const Bridge = {
 	},
 
 	/**
+	 * Settle and clean up a pending request by id.
+	 *
+	 * @param {string} id
+	 * @returns {{ resolve: Function, reject: Function, timer: number } | null}
+	 * @private
+	 */
+	_takePending(id) {
+		if (!id) return null;
+		const pending = this._pending.get(id);
+		if (!pending) return null;
+		this._pending.delete(id);
+		clearTimeout(pending.timer);
+		return pending;
+	},
+
+	/**
 	 * Initialize response listeners.
 	 * Must be called once before any fetch/getValue calls.
 	 */
 	init() {
+		if (this._initialized) return;
+		this._initialized = true;
+
 		window.addEventListener('severitium:fetch:response', (e) => {
-			const { id, data, error } = e.detail;
-			const pending = this._pending.get(id);
+			const { id, data, error } = e.detail || {};
+			const pending = this._takePending(id);
 			if (!pending) return;
-			this._pending.delete(id);
 			error ? pending.reject(new Error(error)) : pending.resolve(data);
 		});
 
 		window.addEventListener('severitium:store:response', (e) => {
-			const { id, value } = e.detail;
-			const pending = this._pending.get(id);
+			const { id, value, error } = e.detail || {};
+			const pending = this._takePending(id);
 			if (!pending) return;
-			this._pending.delete(id);
-			pending.resolve(value);
+			error ? pending.reject(new Error(error)) : pending.resolve(value);
+		});
+
+		window.addEventListener('severitium:store:set:response', (e) => {
+			const { id, error } = e.detail || {};
+			const pending = this._takePending(id);
+			if (!pending) return;
+			error ? pending.reject(new Error(error)) : pending.resolve();
 		});
 	},
 

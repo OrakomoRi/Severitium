@@ -20,12 +20,14 @@ export const CONFIG = {
 	},
 
 	getStableBase(version) {
+		if (typeof version !== 'string' || !version) return '';
 		return version.match(/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)/)?.[0] ?? version;
 	},
 
 	getBaseCDN(version) {
-		const base = this.getStableBase(version);
-		return `https://severitium-builds.vercel.app/versions/${base}/${version}`;
+		const safeVersion = typeof version === 'string' ? version : '';
+		const base = this.getStableBase(safeVersion);
+		return `https://severitium-builds.vercel.app/versions/${base}/${safeVersion}`;
 	},
 
 	UPDATE_CHECK_ENABLED: true,

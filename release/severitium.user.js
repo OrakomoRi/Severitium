@@ -2,7 +2,7 @@
 
 // @name			Severitium
 // @namespace		TankiOnline
-// @version			1.10.0+build45
+// @version			1.10.0+build46
 // @description		Custom theme for Tanki Online
 // @author			OrakomoRi
 
@@ -67,6 +67,38 @@
 		document.addEventListener('DOMContentLoaded', addBlackScreen, { once: true });
 	}
 
+	const ALLOWED_FETCH_HOSTS = new Set([
+		'severitium-builds.vercel.app',
+		'orakomori.github.io',
+		'severitium-builds-server.onrender.com',
+		'cdn.statically.io',
+		'raw.githubusercontent.com',
+		'github.com',
+		'cdn.jsdelivr.net'
+	]);
+	const ALLOWED_TAB_HOSTS = new Set([
+		'github.com',
+		'orakomori.github.io',
+		'cdn.statically.io',
+		'severitium-builds.vercel.app',
+		'discord.gg',
+		'discord.com'
+	]);
+	const COMMIT_HASH_RE = /^[0-9a-f]{7,40}$/i;
+
+	function isAllowedUrl(rawUrl, allowedHosts) {
+		try {
+			const parsed = new URL(rawUrl);
+			return parsed.protocol === 'https:' && allowedHosts.has(parsed.hostname.toLowerCase());
+		} catch {
+			return false;
+		}
+	}
+
+	function isAllowedStoreKey(key) {
+		return typeof key === 'string' && (key.startsWith('Severitium') || key === 'skippedVersion');
+	}
+
 	window.addEventListener('severitium:fetch', (event) => {
 		const { id, url, format } = event.detail || {};
 		if (!id || typeof url !== 'string') return;
@@ -74,6 +106,11 @@
 		const respond = (detail) => {
 			window.dispatchEvent(new CustomEvent('severitium:fetch:response', { detail }));
 		};
+
+		if (!isAllowedUrl(url, ALLOWED_FETCH_HOSTS)) {
+			respond({ id, error: `Blocked fetch URL: ${url}` });
+			return;
+		}
 
 		GM_xmlhttpRequest({
 			method: 'GET',
@@ -126,6 +163,14 @@
 	window.addEventListener('severitium:store:get', (event) => {
 		const { id, key, default: defaultValue } = event.detail || {};
 		if (!id || typeof key !== 'string') return;
+
+		if (!isAllowedStoreKey(key)) {
+			window.dispatchEvent(new CustomEvent('severitium:store:response', {
+				detail: { id, error: `Blocked storage key: ${key}` }
+			}));
+			return;
+		}
+
 		const value = GM_getValue(key, defaultValue);
 
 		window.dispatchEvent(new CustomEvent('severitium:store:response', {
@@ -134,19 +179,39 @@
 	});
 
 	window.addEventListener('severitium:store:set', (event) => {
-		const { key, value } = event.detail || {};
+		const { id, key, value } = event.detail || {};
 		if (typeof key !== 'string') return;
-		GM_setValue(key, value);
+
+		const ack = (error) => {
+			if (!id) return;
+			window.dispatchEvent(new CustomEvent('severitium:store:set:response', {
+				detail: error ? { id, error } : { id }
+			}));
+		};
+
+		if (!isAllowedStoreKey(key)) {
+			ack(`Blocked storage key: ${key}`);
+			return;
+		}
+
+		try {
+			GM_setValue(key, value);
+			ack();
+		} catch (error) {
+			ack(error?.message || String(error));
+		}
 	});
 
 	window.addEventListener('severitium:open-tab', (event) => {
 		const { url } = event.detail || {};
-		if (typeof url === 'string') GM_openInTab(url, { active: true });
+		if (typeof url === 'string' && isAllowedUrl(url, ALLOWED_TAB_HOSTS)) {
+			GM_openInTab(url, { active: true });
+		}
 	});
 
 	window.addEventListener('severitium:update', (event) => {
 		const { hash } = event.detail || {};
-		if (typeof hash !== 'string' || !hash) return;
+		if (typeof hash !== 'string' || !COMMIT_HASH_RE.test(hash)) return;
 		const updateUrl = `https://cdn.statically.io/gh/OrakomoRi/Severitium@${hash}/release/severitium.user.js`;
 		GM_openInTab(updateUrl, { active: true });
 	});
@@ -155,7 +220,8 @@
 
 	Object.defineProperty(unsafeWindow, '__SEVERITIUM__', {
 		value: Object.freeze({
-			version: GM_info?.script?.version || null
+			version: GM_info?.script?.version || null,
+			bridgeAck: true
 		}),
 		writable: false,
 		configurable: false

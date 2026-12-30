@@ -13,6 +13,8 @@ export class LoadingScreen {
 		this.translations = this.getTranslations();
 		this.totalModules = 0;
 		this.loadedModules = 0;
+		this._onResize = () => this.resizeCanvas();
+		this._disposed = false;
 	}
 
 	detectLanguage() {
@@ -119,16 +121,19 @@ export class LoadingScreen {
 		document.body.appendChild(el);
 
 		this.canvas = document.querySelector(`.${this.name}--night-sky`);
-		this.ctx = this.canvas.getContext('2d');
-		this.canvas.width = window.innerWidth;
-		this.canvas.height = window.innerHeight;
+		this.ctx = this.canvas ? this.canvas.getContext('2d') : null;
+		if (this.canvas) {
+			this.canvas.width = window.innerWidth;
+			this.canvas.height = window.innerHeight;
+		}
 
-		window.addEventListener('resize', () => this.resizeCanvas());
+		window.addEventListener('resize', this._onResize);
 		this.initStars();
-		requestAnimationFrame(this.animate.bind(this));
+		this.animationFrameId = requestAnimationFrame(this.animate.bind(this));
 	}
 
 	initStars() {
+		if (!this.canvas) return;
 		for (let i = 0; i < this.starCount; i++) {
 			const size = Math.random() * 2 + 0.5;
 			const baseTwinkleSpeed = (1 / size) * (Math.random() * 0.5 + 0.5) / 20;
@@ -144,6 +149,7 @@ export class LoadingScreen {
 	}
 
 	resizeCanvas() {
+		if (!this.canvas) return;
 		this.canvas.width = window.innerWidth;
 		this.canvas.height = window.innerHeight;
 		this.stars = [];
@@ -151,6 +157,7 @@ export class LoadingScreen {
 	}
 
 	updateGradient() {
+		if (!this.canvas || !this.ctx) return;
 		const gradient = this.ctx.createLinearGradient(0, 0, 0, this.canvas.height);
 		gradient.addColorStop(0, 'rgb(10, 15, 30)');
 		gradient.addColorStop(1, 'rgb(10, 25, 50)');
@@ -158,7 +165,18 @@ export class LoadingScreen {
 		this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
 	}
 
+	_cleanup() {
+		if (this._disposed) return;
+		this._disposed = true;
+		window.removeEventListener('resize', this._onResize);
+		if (this.animationFrameId !== null) {
+			cancelAnimationFrame(this.animationFrameId);
+			this.animationFrameId = null;
+		}
+	}
+
 	fadeOut() {
+		window.removeEventListener('resize', this._onResize);
 		const banner = document.querySelector(`.${this.name}--loading-banner`);
 		if (!banner) {
 			this.isFading = true;
@@ -172,6 +190,7 @@ export class LoadingScreen {
 	}
 
 	animate(timestamp) {
+		if (this._disposed || !this.canvas || !this.ctx) return;
 		const deltaTime = (timestamp - this.lastFrameTime) / 1000;
 		this.lastFrameTime = timestamp;
 		const fadeStep = this.fadeSpeed * deltaTime * 60;
@@ -200,7 +219,7 @@ export class LoadingScreen {
 		});
 
 		if (this.isFading && this.stars.every(s => s.opacity === 0)) {
-			cancelAnimationFrame(this.animationFrameId);
+			this._cleanup();
 			const screen = document.querySelector(`.${this.name}--loading-screen`);
 			if (screen) {
 				screen.style.transition = `opacity ${1 / this.fadeSpeed}s ease-in-out`;
@@ -214,7 +233,8 @@ export class LoadingScreen {
 	}
 
 	setTotalModules(totalModules) {
-		this.totalModules = totalModules;
+		this.totalModules = Math.max(0, Number(totalModules) || 0);
+		if (this.totalModules === 0) return;
 		const banner = document.querySelector(`.${this.name}--loading-banner`);
 		if (!banner) return;
 
@@ -235,7 +255,10 @@ export class LoadingScreen {
 		const bar = document.querySelector(`.${this.name}--loading-progress-bar-value`);
 		const text = document.querySelector(`.${this.name}--loading-progress-text`);
 		if (bar && text) {
-			bar.style.width = `${(this.loadedModules / this.totalModules) * 100}%`;
+			const percentage = this.totalModules > 0
+				? Math.min(100, (this.loadedModules / this.totalModules) * 100)
+				: 100;
+			bar.style.width = `${percentage}%`;
 			text.textContent = `${this.loadedModules}/${this.totalModules}`;
 		}
 	}

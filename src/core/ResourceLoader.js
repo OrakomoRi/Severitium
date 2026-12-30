@@ -376,11 +376,11 @@ export class ResourceLoader {
 
 			if (!severitium.theme.themes) severitium.theme.themes = {};
 
-			if (json.variables && json.timestamp) {
+			if (json?.variables && typeof json.variables === 'object') {
 				severitium.theme.themes.default = {
 					id: 'default',
 					name: 'Default',
-					timestamp: json.timestamp,
+					...(json.timestamp ? { timestamp: json.timestamp } : {}),
 					variables: json.variables,
 				};
 			}

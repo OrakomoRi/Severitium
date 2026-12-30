@@ -1,7 +1,7 @@
 (function () {
 	'use strict';
 
-	const CLIENT_VERSION = '1.10.0+build45';
+	const CLIENT_VERSION = '1.10.0+build46';
 
 	const isLogging = false;
 	let blackScreenDismissed = false;
@@ -66,9 +66,48 @@
 		return;
 	}
 
+	const ALLOWED_FETCH_HOSTS = new Set([
+		'severitium-builds.vercel.app',
+		'orakomori.github.io',
+		'severitium-builds-server.onrender.com',
+		'cdn.statically.io',
+		'raw.githubusercontent.com',
+		'github.com',
+		'cdn.jsdelivr.net'
+	]);
+	const ALLOWED_TAB_HOSTS = new Set([
+		'github.com',
+		'orakomori.github.io',
+		'cdn.statically.io',
+		'severitium-builds.vercel.app',
+		'discord.gg',
+		'discord.com'
+	]);
+	const COMMIT_HASH_RE = /^[0-9a-f]{7,40}$/i;
+
+	function isAllowedUrl(rawUrl, allowedHosts) {
+		try {
+			const parsed = new URL(rawUrl);
+			return parsed.protocol === 'https:' && allowedHosts.has(parsed.hostname.toLowerCase());
+		} catch {
+			return false;
+		}
+	}
+
+	function isAllowedStoreKey(key) {
+		return typeof key === 'string' && (key.startsWith('Severitium') || key === 'skippedVersion');
+	}
+
 	window.addEventListener('severitium:fetch', async (event) => {
 		const { id, url, format } = event.detail || {};
 		if (!id || typeof url !== 'string') return;
+
+		if (!isAllowedUrl(url, ALLOWED_FETCH_HOSTS)) {
+			window.dispatchEvent(new CustomEvent('severitium:fetch:response', {
+				detail: { id, error: `Blocked fetch URL: ${url}` }
+			}));
+			return;
+		}
 
 		try {
 			const response = await modAPI.fetch(url);
@@ -102,6 +141,13 @@
 		const { id, key, default: defaultValue } = event.detail || {};
 		if (!id || typeof key !== 'string') return;
 
+		if (!isAllowedStoreKey(key)) {
+			window.dispatchEvent(new CustomEvent('severitium:store:response', {
+				detail: { id, error: `Blocked storage key: ${key}` }
+			}));
+			return;
+		}
+
 		try {
 			const value = await modAPI.getValue(key, defaultValue);
 
@@ -116,13 +162,26 @@
 	});
 
 	window.addEventListener('severitium:store:set', async (event) => {
-		const { key, value } = event.detail || {};
+		const { id, key, value } = event.detail || {};
 		if (typeof key !== 'string') return;
+
+		const ack = (error) => {
+			if (!id) return;
+			window.dispatchEvent(new CustomEvent('severitium:store:set:response', {
+				detail: error ? { id, error } : { id }
+			}));
+		};
+
+		if (!isAllowedStoreKey(key)) {
+			ack(`Blocked storage key: ${key}`);
+			return;
+		}
 
 		try {
 			await modAPI.setValue(key, value);
 		} catch (error) {
 			console.error('[Severitium] Failed to save value:', key, error);
+			ack(error?.message || String(error));
 			return;
 		}
 
@@ -136,16 +195,20 @@
 				console.warn('[Severitium] Failed to mirror themes in localStorage:', error);
 			}
 		}
+
+		ack();
 	});
 
 	window.addEventListener('severitium:open-tab', (event) => {
 		const { url } = event.detail || {};
-		if (typeof url === 'string') modAPI.openExternal(url);
+		if (typeof url === 'string' && isAllowedUrl(url, ALLOWED_TAB_HOSTS)) {
+			modAPI.openExternal(url);
+		}
 	});
 
 	window.addEventListener('severitium:update', async (event) => {
 		const { hash } = event.detail || {};
-		if (typeof hash !== 'string' || !hash) return;
+		if (typeof hash !== 'string' || !COMMIT_HASH_RE.test(hash)) return;
 		const downloadUrl = `https://cdn.statically.io/gh/OrakomoRi/Severitium@${hash}/release/severitium.client.js`;
 		try {
 			const result = await modAPI.updateSelf(downloadUrl);
@@ -165,7 +228,8 @@
 
 	Object.defineProperty(window, '__SEVERITIUM__', {
 		value: Object.freeze({
-			version: CLIENT_VERSION
+			version: CLIENT_VERSION,
+			bridgeAck: true
 		}),
 		writable: false,
 		configurable: false
