@@ -148,6 +148,6 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 		}
 	});
 
-	const progress = document.querySelector(PROGRESS_SELECTOR);
-	if (progress) replaceOriginalProgress(progress);
+	document.querySelectorAll(LOADER_SELECTOR).forEach(animatedBackground);
+	document.querySelectorAll(PROGRESS_SELECTOR).forEach(replaceOriginalProgress);
 })();

@@ -30,9 +30,9 @@ import { CONFIG } from './config/config.js';
 
 	const currentSeason = _getPeriod();
 	let hotReload = null;
+	const resourceLoader = new ResourceLoader(CONFIG.SCRIPT_VERSION, currentSeason, logger);
 
 	try {
-		const resourceLoader = new ResourceLoader(CONFIG.SCRIPT_VERSION, currentSeason, logger);
 		const severitium = await resourceLoader.load();
 
 		const injector = new SeveritiumInjector(severitium, currentSeason);
@@ -63,6 +63,7 @@ import { CONFIG } from './config/config.js';
 	} catch (error) {
 		logger.log(`Fatal error: ${error}`, 'error');
 	} finally {
+		resourceLoader.hideLoadingScreen();
 		document.dispatchEvent(new Event('severitium:ready'));
 	}
 

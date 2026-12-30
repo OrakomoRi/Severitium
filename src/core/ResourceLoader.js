@@ -238,15 +238,12 @@ export class ResourceLoader {
 			}
 		} catch (error) {
 			this.logger.log(`Resource loading failed: ${error}`, 'error');
+			this.hideLoadingScreen();
 			throw error;
-		} finally {
-			if (this.loadingScreen) {
-				LoadingScreen.remove(this.loadingScreen);
-				this.loadingScreen = null;
-			}
 		}
 
 		if (this.criticalError) {
+			this.hideLoadingScreen();
 			await window.Nuntaria.error(
 				this.translations.errorTitle,
 				this.translations.errorMessage,
@@ -261,6 +258,13 @@ export class ResourceLoader {
 		}
 
 		return severitium;
+	}
+
+	hideLoadingScreen() {
+		if (this.loadingScreen) {
+			LoadingScreen.remove(this.loadingScreen);
+			this.loadingScreen = null;
+		}
 	}
 
 	getImageLinks() {

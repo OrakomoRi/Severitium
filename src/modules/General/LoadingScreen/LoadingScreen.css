@@ -7,9 +7,10 @@ body {
 
 /* Preloader styles */
 
+#preloader,
 .preloader {
-	background: none;
-	background-color: rgb(0, 0, 0);
+	background: none !important;
+	background-color: rgb(0, 0, 0) !important;
 }
 
 /* Wrapper for loading screen */
@@ -111,56 +112,36 @@ body {
 
 .severitium-progress > div {
 	position: absolute;
-	width: 100%;
+	top: 0;
+	left: 0;
+	width: 45%;
 	height: 100%;
 	background-color: var(--severitium-main-color);
-	-webkit-animation: progress-animation 1.5s cubic-bezier(0, 0, 0.03, 0.9) infinite;
-			animation: progress-animation 1.5s cubic-bezier(0, 0, 0.03, 0.9) infinite;
+	-webkit-animation: progress-animation 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+			animation: progress-animation 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
 /* Animation for custom progress */
 
 @-webkit-keyframes progress-animation {
-	0%, 44%, 88.1%, 100% {
-		-webkit-transform-origin: left;
-				transform-origin: left;
+	0% {
+		-webkit-transform: translate3d(-100%, 0, 0);
+				transform: translate3d(-100%, 0, 0);
 	}
-	
-	0%, 100%, 88% {
-		-webkit-transform: scaleX(0);
-				transform: scaleX(0);
-	}
-	
-	44.1%, 88% {
-		-webkit-transform-origin: right;
-				transform-origin: right;
-	}
-	
-	33%, 44% {
-		-webkit-transform: scaleX(1);
-				transform: scaleX(1);
+	100% {
+		-webkit-transform: translate3d(240%, 0, 0);
+				transform: translate3d(240%, 0, 0);
 	}
 }
 
 @keyframes progress-animation {
-	0%, 44%, 88.1%, 100% {
-		-webkit-transform-origin: left;
-				transform-origin: left;
+	0% {
+		-webkit-transform: translate3d(-100%, 0, 0);
+				transform: translate3d(-100%, 0, 0);
 	}
-	
-	0%, 100%, 88% {
-		-webkit-transform: scaleX(0);
-				transform: scaleX(0);
-	}
-	
-	44.1%, 88% {
-		-webkit-transform-origin: right;
-				transform-origin: right;
-	}
-	
-	33%, 44% {
-		-webkit-transform: scaleX(1);
-				transform: scaleX(1);
+	100% {
+		-webkit-transform: translate3d(240%, 0, 0);
+				transform: translate3d(240%, 0, 0);
 	}
 }
 

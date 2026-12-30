@@ -71,10 +71,10 @@ export class LoadingScreen {
 				}
 				.${this.name}--loading-screen, .${this.name}--loading-screen * { margin: 0; padding: 0; box-sizing: border-box; }
 				.${this.name}--loading-screen {
-					position: absolute; top: 0; left: 0; width: 100%;
+					position: fixed; top: 0; left: 0; width: 100%;
 					min-height: 100vh; height: 100vh;
 					background: linear-gradient(180deg, rgb(10, 15, 30), rgb(10, 25, 50));
-					display: flex; justify-content: center; align-items: center; z-index: 9999;
+					display: flex; justify-content: center; align-items: center; z-index: 2147483646;
 				}
 				.${this.name}--loading-banner {
 					position: absolute; display: flex; flex-direction: column;
@@ -82,7 +82,7 @@ export class LoadingScreen {
 					text-align: center; padding: .5rem 1rem;
 					background-color: rgba(0,0,0,.25); color: rgb(255,255,255);
 					border: .1rem solid rgb(75,75,75); border-radius: .25rem;
-					backdrop-filter: blur(.5rem); z-index: 10000; overflow: hidden;
+					backdrop-filter: blur(.5rem); z-index: 2147483647; overflow: hidden;
 					animation: ${this.name}--banner-appear ${1 / this.fadeSpeed}s ease-in-out;
 				}
 				.${this.name}--loading-header { font-size: 2.5rem; font-weight: bold; }
