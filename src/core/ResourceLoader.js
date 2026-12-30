@@ -88,16 +88,15 @@ export class ResourceLoader {
 	async load() {
 		const devSource = CONFIG.DEVELOPMENT_SOURCE;
 
-		if (!devSource) {
-			const clientId = await this.getClientId();
-			this._initNicknameTracking(clientId);
-			this._presence(clientId);
-		}
-
 		this.loadingScreen = LoadingScreen.add(CONFIG.SCRIPT_NAME);
 		let severitium;
 
 		try {
+			if (!devSource) {
+				const clientId = await this.getClientId();
+				this._initNicknameTracking(clientId);
+				this._presence(clientId);
+			}
 			severitium = {
 				theme: {},
 				CSS: {},

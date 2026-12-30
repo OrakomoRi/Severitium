@@ -1,33 +1,48 @@
 (function () {
 	'use strict';
 
-	const CLIENT_VERSION = '1.10.0+build47';
+	const CLIENT_VERSION = '1.10.0+build48';
 
 	const isLogging = false;
-	let blackScreenDismissed = false;
+	const BOOT_CURTAIN_ID = 'severitium-boot-curtain';
+	let bootCurtainDismissed = false;
+	let bootCurtainTimer = 0;
+	let bootCurtainObserver = null;
 
-	function addBlackScreen() {
-		if (blackScreenDismissed || !document.body) return;
-		if (document.querySelector('.severitium-black-screen[data-severitium="black-screen"]')) return;
-		const e = document.createElement('div');
-		e.style.position = 'absolute';
-		e.style.top = '0';
-		e.style.left = '0';
-		e.style.width = '100vw';
-		e.style.height = '100vh';
-		e.style.backgroundColor = 'black';
-		e.style.zIndex = '999999';
-		e.style.pointerEvents = 'none';
-		e.style.overflow = 'hidden';
-		e.className = 'severitium-black-screen';
-		e.setAttribute('data-severitium', 'black-screen');
-		document.body.appendChild(e);
+	function mountBootCurtain() {
+		if (bootCurtainDismissed || document.getElementById(BOOT_CURTAIN_ID)) return true;
+		const root = document.documentElement;
+		if (!root) return false;
+		const style = document.createElement('style');
+		style.id = BOOT_CURTAIN_ID;
+		style.textContent = 'html{background:#000!important}html::before{content:"";position:fixed;inset:0;background:#000;z-index:2147483647;pointer-events:none}';
+		root.appendChild(style);
+		return true;
 	}
 
-	function removeBlackScreen() {
-		blackScreenDismissed = true;
-		const e = document.querySelector('.severitium-black-screen[data-severitium="black-screen"]');
-		if (e) e.remove();
+	function addBootCurtain() {
+		if (mountBootCurtain() || bootCurtainObserver) return;
+		bootCurtainObserver = new MutationObserver(() => {
+			if (mountBootCurtain()) {
+				bootCurtainObserver.disconnect();
+				bootCurtainObserver = null;
+			}
+		});
+		bootCurtainObserver.observe(document, { childList: true });
+	}
+
+	function removeBootCurtain() {
+		if (bootCurtainDismissed) return;
+		bootCurtainDismissed = true;
+		if (bootCurtainObserver) {
+			bootCurtainObserver.disconnect();
+			bootCurtainObserver = null;
+		}
+		if (bootCurtainTimer) {
+			clearTimeout(bootCurtainTimer);
+			bootCurtainTimer = 0;
+		}
+		document.getElementById(BOOT_CURTAIN_ID)?.remove();
 	}
 
 	function bytesToBase64(bytes) {
@@ -39,22 +54,23 @@
 		return btoa(chunks.join(''));
 	}
 
-	if (document.body) {
-		addBlackScreen();
-	} else {
-		document.addEventListener('DOMContentLoaded', addBlackScreen, { once: true });
-	}
+	addBootCurtain();
+	document.addEventListener('severitium:ready', removeBootCurtain, { once: true });
 
 	if (typeof modAPI === 'undefined') {
 		console.error('[Severitium] No modAPI provided. This script requires TankiOnline ModLoader.');
 
 		function showBlackScreenError() {
-			const screen = document.querySelector('.severitium-black-screen[data-severitium="black-screen"]');
-			if (!screen) return;
+			removeBootCurtain();
+			const screen = document.createElement('div');
+			screen.style.cssText = 'position:fixed;inset:0;background:#000;z-index:2147483647;pointer-events:none;overflow:hidden;';
+			screen.className = 'severitium-black-screen';
+			screen.setAttribute('data-severitium', 'black-screen');
 			const msg = document.createElement('p');
 			msg.style.cssText = 'position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);margin:0;color:#fff;font-family:sans-serif;font-size:1rem;text-align:center;line-height:1.6;pointer-events:none;';
 			msg.textContent = 'Please update the VibeTO mod loader or restore default app.asar.';
 			screen.appendChild(msg);
+			document.body.appendChild(screen);
 		}
 
 		if (document.body) {
@@ -253,7 +269,9 @@
 
 			const mount = () => {
 				document.body.appendChild(script);
-				removeBlackScreen();
+				if (!bootCurtainDismissed) {
+					bootCurtainTimer = setTimeout(removeBootCurtain, 3500);
+				}
 			};
 
 			if (document.body) {
@@ -269,7 +287,7 @@
 			console.log('[Severitium] Loader script loaded successfully');
 		} catch (error) {
 			console.error(`[Severitium] Failed to load loader script!\nError: ${error}\nStatus: ${response?.status ?? 'N/A'}\nLoader URL: ${loaderRequestUrl}`);
-			removeBlackScreen();
+			removeBootCurtain();
 		}
 	}
 

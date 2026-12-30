@@ -73,6 +73,7 @@ export class LoadingScreen {
 				.${this.name}--loading-screen {
 					position: absolute; top: 0; left: 0; width: 100%;
 					min-height: 100vh; height: 100vh;
+					background: linear-gradient(180deg, rgb(10, 15, 30), rgb(10, 25, 50));
 					display: flex; justify-content: center; align-items: center; z-index: 9999;
 				}
 				.${this.name}--loading-banner {
@@ -129,6 +130,8 @@ export class LoadingScreen {
 
 		window.addEventListener('resize', this._onResize);
 		this.initStars();
+		this.updateGradient();
+		document.dispatchEvent(new Event('severitium:ready'));
 		this.animationFrameId = requestAnimationFrame(this.animate.bind(this));
 	}
 

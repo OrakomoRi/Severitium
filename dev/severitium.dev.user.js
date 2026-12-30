@@ -39,37 +39,49 @@
 
 	const LOCAL_SOURCE = 'http://localhost:4174/';
 	const CHANNELS = 'https://severitium-builds.vercel.app/channels/';
-	let blackScreenDismissed = false;
+	const BOOT_CURTAIN_ID = 'severitium-boot-curtain';
+	let bootCurtainDismissed = false;
+	let bootCurtainTimer = 0;
+	let bootCurtainObserver = null;
 
-	function addBlackScreen() {
-		if (blackScreenDismissed || !document.body) return;
-		if (document.querySelector('.severitium-black-screen[data-severitium="black-screen"]')) return;
-		const e = document.createElement('div');
-		e.style.position = 'absolute';
-		e.style.top = '0';
-		e.style.left = '0';
-		e.style.width = '100vw';
-		e.style.height = '100vh';
-		e.style.backgroundColor = 'black';
-		e.style.zIndex = '999999';
-		e.style.pointerEvents = 'none';
-		e.style.overflow = 'hidden';
-		e.className = 'severitium-black-screen';
-		e.setAttribute('data-severitium', 'black-screen');
-		document.body.appendChild(e);
+	function mountBootCurtain() {
+		if (bootCurtainDismissed || document.getElementById(BOOT_CURTAIN_ID)) return true;
+		const root = document.documentElement;
+		if (!root) return false;
+		const style = document.createElement('style');
+		style.id = BOOT_CURTAIN_ID;
+		style.textContent = 'html{background:#000!important}html::before{content:"";position:fixed;inset:0;background:#000;z-index:2147483647;pointer-events:none}';
+		root.appendChild(style);
+		return true;
 	}
 
-	function removeBlackScreen() {
-		blackScreenDismissed = true;
-		const e = document.querySelector('.severitium-black-screen[data-severitium="black-screen"]');
-		if (e) e.remove();
+	function addBootCurtain() {
+		if (mountBootCurtain() || bootCurtainObserver) return;
+		bootCurtainObserver = new MutationObserver(() => {
+			if (mountBootCurtain()) {
+				bootCurtainObserver.disconnect();
+				bootCurtainObserver = null;
+			}
+		});
+		bootCurtainObserver.observe(document, { childList: true });
 	}
 
-	if (document.body) {
-		addBlackScreen();
-	} else {
-		document.addEventListener('DOMContentLoaded', addBlackScreen, { once: true });
+	function removeBootCurtain() {
+		if (bootCurtainDismissed) return;
+		bootCurtainDismissed = true;
+		if (bootCurtainObserver) {
+			bootCurtainObserver.disconnect();
+			bootCurtainObserver = null;
+		}
+		if (bootCurtainTimer) {
+			clearTimeout(bootCurtainTimer);
+			bootCurtainTimer = 0;
+		}
+		document.getElementById(BOOT_CURTAIN_ID)?.remove();
 	}
+
+	addBootCurtain();
+	document.addEventListener('severitium:ready', removeBootCurtain, { once: true });
 
 	const ALLOWED_FETCH_HOSTS = new Set([
 		'localhost',
@@ -281,13 +293,16 @@
 		method: 'GET',
 		url: LOADER_URL,
 		nocache: true,
+		timeout: 10000,
 		onload: (response) => {
 			if (response.status === 200 || response.status === 304) {
 				const script = document.createElement('script');
 				script.textContent = response.responseText;
 				const mount = () => {
 					document.body.appendChild(script);
-					removeBlackScreen();
+					if (!bootCurtainDismissed) {
+						bootCurtainTimer = setTimeout(removeBootCurtain, 3500);
+					}
 				};
 				if (document.body) {
 					mount();
@@ -299,20 +314,20 @@
 				console.log(`[Severitium] Development loader loaded from ${source}`);
 			} else {
 				console.error(`[Severitium] Failed to load the development loader! Status: ${response.status}\nLoader URL: ${LOADER_URL}`);
-				removeBlackScreen();
+				removeBootCurtain();
 			}
 		},
 		onerror: (error) => {
 			console.error('[Severitium] Failed to load the development loader!', error);
-			removeBlackScreen();
+			removeBootCurtain();
 		},
 		ontimeout: () => {
 			console.error('[Severitium] Development loader request timed out!', LOADER_URL);
-			removeBlackScreen();
+			removeBootCurtain();
 		},
 		onabort: () => {
 			console.error('[Severitium] Development loader request aborted!', LOADER_URL);
-			removeBlackScreen();
+			removeBootCurtain();
 		}
 	});
 })();

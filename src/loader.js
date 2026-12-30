@@ -62,6 +62,8 @@ import { CONFIG } from './config/config.js';
 		logger.log('Severitium initialized successfully', 'success');
 	} catch (error) {
 		logger.log(`Fatal error: ${error}`, 'error');
+	} finally {
+		document.dispatchEvent(new Event('severitium:ready'));
 	}
 
 	if (CONFIG.UPDATE_CHECK_ENABLED && !CONFIG.DEVELOPMENT_SOURCE) {
