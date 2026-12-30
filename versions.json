@@ -4535,6 +4535,12 @@
       "date": "2026-12-30",
       "comment": "1.10.0+build67 fix: prevent boot curtain from obscuring LoadingScreen, serve versioned prerelease loader, and harden CSS/website security",
       "hash": "03ea60ea4c1831e2c11b8363b6658ea40b6d1924"
+    },
+    {
+      "version": "1.11.0",
+      "date": "2026-12-30",
+      "comment": "1.11.0 release: publish Severitium 1.11.0",
+      "hash": "02c0e5bd5c95b9d59b2e96e4ce58958821ca3f35"
     }
   ]
 }
