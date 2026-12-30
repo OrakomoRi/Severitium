@@ -21,6 +21,7 @@ import { createRuleWatcher } from '../../../libs/modules/StyleRuleInterceptor/St
 
 	const existingMirrorStyle = document.querySelector('style[data-severitium="group-slots"]');
 	const mirrorStyle = existingMirrorStyle || document.createElement('style');
+	mirrorStyle.dataset.severitiumMirror = '1';
 	if (!existingMirrorStyle) {
 		mirrorStyle.setAttribute('data-severitium', 'group-slots');
 		document.head.appendChild(mirrorStyle);

@@ -22,11 +22,13 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 
 	/** Keep a copy of a just-opened menu, linked to the original through `data-mid`. */
 	function cloneModal(modal) {
+		const realContextMenu = findMenu(modal);
+		if (!realContextMenu) return;
+
 		const clonedModal = modal.cloneNode(true);
 		clonedModal.classList.add('cloned');
 
-		const contextMenu = clonedModal.querySelector(MENU_SELECTOR);
-		const realContextMenu = modal.querySelector(MENU_SELECTOR);
+		const contextMenu = findMenu(clonedModal);
 		const modalId = crypto.randomUUID();
 
 		if (contextMenu) {
@@ -34,24 +36,35 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 			contextMenu.dataset.mid = modalId;
 			clonedModals.set(modalId, clonedModal);
 		}
-		if (realContextMenu) realContextMenu.dataset.mid = modalId;
+		realContextMenu.dataset.mid = modalId;
 	}
 
 	/** Put the copy of a closed menu back and remove it when its fade-out animation ends. */
 	function applyFadeOutAnimation(modalId) {
-		const modalRoot = document.getElementById('modal-root');
 		const clonedModal = clonedModals.get(modalId);
-		if (!clonedModal || !modalRoot) return;
+		if (!clonedModal) return;
+
+		const modalRoot = document.getElementById('modal-root');
+		if (!modalRoot) {
+			clonedModals.delete(modalId);
+			return;
+		}
 
 		modalRoot.appendChild(clonedModal);
 
-		const contextMenu = clonedModal.querySelector(`${MENU_SELECTOR}[data-clone='true'][data-mid='${modalId}']`);
-		if (contextMenu) {
+		const cleanup = () => {
+			if (!clonedModals.has(modalId)) return;
+			clonedModals.delete(modalId);
+			clonedModal.remove();
+		};
+
+		const contextMenu = findMenu(clonedModal);
+		if (contextMenu && contextMenu.dataset.clone === 'true' && contextMenu.dataset.mid === modalId) {
 			contextMenu.classList.add('fadeOutDown');
-			contextMenu.addEventListener('animationend', () => {
-				clonedModal.remove();
-				clonedModals.delete(modalId);
-			});
+			contextMenu.addEventListener('animationend', cleanup, { once: true });
+			setTimeout(cleanup, 600);
+		} else {
+			cleanup();
 		}
 	}
 
@@ -66,8 +79,8 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 				if (node.nodeType !== Node.ELEMENT_NODE || node.classList.contains('cloned')) continue;
 				const contextMenu = findMenu(node);
 				if (contextMenu) {
-					cloneModal(node);
 					configureElementHover(contextMenu);
+					cloneModal(node);
 				}
 			}
 

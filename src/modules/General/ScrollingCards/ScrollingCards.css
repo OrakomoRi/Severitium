@@ -79,19 +79,13 @@
 	display: flex;
 	justify-content: center;
 	align-items: center;
+	background-color: var(--severitium-main-color);
 	border-radius: 50%;
 }
 
-/* All count elements that are NOT equal to zero */
+/* Empty count badge (0 battles/items, tagged by ScrollingCards.js) */
 
-.ScrollingCardsComponentStyle-cardCount:not([class*='ksc' i]),
-.ScrollingCardsComponentStyle-cardName[class*='ksc' i] .ScrollingCardsComponentStyle-cardCount {
-	background-color: var(--severitium-main-color);
-}
-
-/* All count elements that are equal to zero */
-
-.ScrollingCardsComponentStyle-cardCount[class*='ksc' i] {
+.ScrollingCardsComponentStyle-cardCount[data-empty='true'] {
 	background-color: var(--severitium-gray-color);
 }
 

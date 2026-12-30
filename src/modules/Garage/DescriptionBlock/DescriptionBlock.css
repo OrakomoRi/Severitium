@@ -850,16 +850,14 @@
 	padding: 0;
 }
 
-/* Button price custom icon */
+/* Button price custom icon (transparent until currency resolves so '?' never flashes) */
 
 .GarageSuppliesComponentStyle-containerButtons .GarageCommonStyle-bigActionButton .GarageCommonStyle-iconCoinSmall::before {
 	content: '';
 	width: 1em;
 	aspect-ratio: 1 / 1;
 	display: block;
-	background-color: var(--severitium-gray-color);
-	-webkit-mask-image: var(--severitium-general-status-question-mark-icon);
-	        mask-image: var(--severitium-general-status-question-mark-icon);
+	background-color: transparent;
 	-webkit-mask-size: cover;
 	        mask-size: cover;
 	-webkit-mask-position: center;

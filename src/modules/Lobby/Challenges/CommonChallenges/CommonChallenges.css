@@ -157,7 +157,7 @@
 /* Level text (not locked) */
 
 .BattlePassLobbyComponentStyle-blockBattlePass .BattlePassLobbyComponentStyle-commonDescription.BattlePassLobbyComponentStyle-premiumPass:not(.BattlePassLobbyComponentStyle-lockedBlock) > p {
-	color: var(--severitium-red-text-color);
+	color: var(--severitium-light-gray-text-color);
 }
 
 /* Image of closed revard */

@@ -111,9 +111,9 @@
 	width: auto;
 }
 
-/* Last (event) card gradient */
+/* Last (event) card gradient (prod BattlePickComponent: empty overlay div after cardImgEvent) */
 
-.BattlePickComponentStyle-commonStyleBlock:last-of-type > div:first-child + div[class*='ksc'i] {
+.BattlePickComponentStyle-commonStyleBlock > .BattlePickComponentStyle-cardImgEvent + div:empty {
 	display: none;
 }
 

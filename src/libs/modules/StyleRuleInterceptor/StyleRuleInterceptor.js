@@ -53,7 +53,7 @@ function _installProxy() {
 	// `rule` only keeps the native `length` of 1; `arguments` passes the call through exactly as made
 	proto.insertRule = function insertRule(rule) {
 		const insertedIndex = _insert.apply(this, arguments);
-		if (_watchers.size > 0) {
+		if (_watchers.size > 0 && this.ownerNode?.dataset?.severitiumMirror !== '1') {
 			try {
 				const cssRule = this.cssRules[insertedIndex];
 				if (cssRule?.selectorText && cssRule.style) _forEachWatcher('_process', cssRule);

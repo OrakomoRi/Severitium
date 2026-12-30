@@ -609,9 +609,9 @@ div:has(> .KeyboardSettingsComponentStyle-buttonResetAllKeys) {
 
 /* CHANGE EMAIL AND PASSWORD SECTION */
 
-/* No email section header */
+/* No email section header (prod AccountSettingsComponent: directly precedes blockProtectAccount) */
 
-p.AccountSettingsComponentStyle-textHeadlineOptions:not(:root)[class*='ksc'i] {
+p.AccountSettingsComponentStyle-textHeadlineOptions:has(+ .AccountSettingsComponentStyle-blockProtectAccount) {
 	color: var(--severitium-red-text-color);
 }
 

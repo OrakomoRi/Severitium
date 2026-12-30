@@ -32,6 +32,9 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 
 	/** A click sorts by the clicked column: reset the previous one and flip this one's direction. */
 	function handleSortClick(sortElement) {
+		if (activeSortElement && !activeSortElement.isConnected) {
+			activeSortElement = null;
+		}
 		if (activeSortElement && activeSortElement !== sortElement) {
 			activeSortElement.setAttribute(STATE_ATTRIBUTE, SortState.neutral);
 		}
@@ -42,6 +45,9 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 	}
 
 	onMutation(mutations => {
+		if (activeSortElement && !activeSortElement.isConnected) {
+			activeSortElement = null;
+		}
 		for (const { addedNodes } of mutations) {
 			for (const node of addedNodes) {
 				if (node.nodeType !== Node.ELEMENT_NODE) continue;

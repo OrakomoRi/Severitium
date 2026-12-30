@@ -14,6 +14,9 @@ export class LoadingScreen {
 		this.totalModules = 0;
 		this.loadedModules = 0;
 		this._onResize = () => this.resizeCanvas();
+		this._animate = this.animate.bind(this);
+		this._gradient = null;
+		this._timers = new Set();
 		this._disposed = false;
 		this._screenRemoved = false;
 	}
@@ -131,9 +134,10 @@ export class LoadingScreen {
 
 		window.addEventListener('resize', this._onResize);
 		this.initStars();
+		this._buildGradient();
 		this.updateGradient();
 		document.dispatchEvent(new Event('severitium:ready'));
-		this.animationFrameId = requestAnimationFrame(this.animate.bind(this));
+		this.animationFrameId = requestAnimationFrame(this._animate);
 	}
 
 	initStars() {
@@ -156,17 +160,36 @@ export class LoadingScreen {
 		if (!this.canvas) return;
 		this.canvas.width = window.innerWidth;
 		this.canvas.height = window.innerHeight;
+		this._buildGradient();
 		this.stars = [];
 		this.initStars();
 	}
 
-	updateGradient() {
-		if (!this.canvas || !this.ctx) return;
+	_buildGradient() {
+		if (!this.canvas || !this.ctx) {
+			this._gradient = null;
+			return;
+		}
 		const gradient = this.ctx.createLinearGradient(0, 0, 0, this.canvas.height);
 		gradient.addColorStop(0, 'rgb(10, 15, 30)');
 		gradient.addColorStop(1, 'rgb(10, 25, 50)');
-		this.ctx.fillStyle = gradient;
+		this._gradient = gradient;
+	}
+
+	updateGradient() {
+		if (!this.canvas || !this.ctx) return;
+		if (!this._gradient) this._buildGradient();
+		this.ctx.fillStyle = this._gradient;
 		this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+	}
+
+	_schedule(fn, delay) {
+		const id = setTimeout(() => {
+			this._timers.delete(id);
+			fn();
+		}, delay);
+		this._timers.add(id);
+		return id;
 	}
 
 	_cleanup() {
@@ -176,6 +199,12 @@ export class LoadingScreen {
 		if (this.animationFrameId !== null) {
 			cancelAnimationFrame(this.animationFrameId);
 			this.animationFrameId = null;
+		}
+		for (const id of this._timers) clearTimeout(id);
+		this._timers.clear();
+		if (this.canvas) {
+			this.canvas.width = 0;
+			this.canvas.height = 0;
 		}
 	}
 
@@ -203,7 +232,7 @@ export class LoadingScreen {
 				return;
 			}
 			// Fallback ensures removal even when rAF is throttled/paused in a background tab
-			setTimeout(() => this._removeScreen(), 1500 / this.fadeSpeed);
+			this._schedule(() => this._removeScreen(), 1500 / this.fadeSpeed);
 		};
 
 		const banner = document.querySelector(`.${this.name}--loading-banner`);
@@ -212,7 +241,7 @@ export class LoadingScreen {
 			return;
 		}
 		banner.style.animation = `${this.name}--banner-disappear ${1 / this.fadeSpeed}s ease-in-out`;
-		setTimeout(() => {
+		this._schedule(() => {
 			banner.remove();
 			startFade();
 		}, 1000 / this.fadeSpeed);
@@ -252,7 +281,7 @@ export class LoadingScreen {
 			return;
 		}
 
-		this.animationFrameId = requestAnimationFrame(this.animate.bind(this));
+		this.animationFrameId = requestAnimationFrame(this._animate);
 	}
 
 	setTotalModules(totalModules) {

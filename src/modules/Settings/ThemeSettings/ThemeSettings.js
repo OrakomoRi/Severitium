@@ -532,7 +532,11 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 		 * @param {(() => void)|null} [onCancel]
 		 */
 		showConfirmModal(title, message, onConfirm, onCancel = null) {
-			// Remove existing modal if present
+			// Remove existing modal and detach any previous keydown handler
+			if (this._confirmKeydown) {
+				document.removeEventListener('keydown', this._confirmKeydown, true);
+				this._confirmKeydown = null;
+			}
 			const existingModal = document.querySelector('.ThemeModalComponentStyle-RootHover');
 			if (existingModal) {
 				existingModal.remove();
@@ -574,6 +578,7 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 			// Handlers
 			const handleAction = (action) => {
 				document.removeEventListener('keydown', handleKeydown, true);
+				if (this._confirmKeydown === handleKeydown) this._confirmKeydown = null;
 				modal.classList.remove('show');
 				setTimeout(() => {
 					modal.remove();
@@ -596,6 +601,7 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 				}
 			});
 
+			this._confirmKeydown = handleKeydown;
 			document.addEventListener('keydown', handleKeydown, true);
 		},
 
@@ -1297,9 +1303,16 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 					if (node.nodeType === 1 &&
 						(node.matches?.(SELECTORS.container) || node.querySelector?.(SELECTORS.container))) {
 						state.themeMenuItem = null;
+						state.isThemeTabActive = false;
 						window.Coloris?.close?.();
 						UI.selectInstance?.destroy?.();
 						UI.selectInstance = null;
+						UI.inputsByKey.clear();
+						UI.eventHandlers.clear();
+						if (UI._confirmKeydown) {
+							document.removeEventListener('keydown', UI._confirmKeydown, true);
+							UI._confirmKeydown = null;
+						}
 					}
 				});
 			});

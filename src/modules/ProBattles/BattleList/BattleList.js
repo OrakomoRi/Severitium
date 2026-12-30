@@ -127,9 +127,16 @@ import { bindInsert, createRuleWatcher } from '../../../libs/modules/StyleRuleIn
 			if (pendingRows.size) scheduleCleanup();
 		}, { passive: true });
 
-		table.addEventListener('scroll', () => {
+		const scrollHost = table.closest('.ScrollBarStyle-itemsWrapper, .ProBattlesComponentStyle-scrollBattlePick') || table;
+		const onScroll = () => {
+			if (!table.isConnected) {
+				scrollHost.removeEventListener('scroll', onScroll, { capture: true });
+				pendingRows.clear();
+				return;
+			}
 			if (pendingRows.size) scheduleCleanup();
-		}, { capture: true, passive: true });
+		};
+		scrollHost.addEventListener('scroll', onScroll, { capture: true, passive: true });
 	}
 
 	watchElement(CARD_SELECTOR, tagCard);

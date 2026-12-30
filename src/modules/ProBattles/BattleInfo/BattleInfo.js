@@ -27,6 +27,11 @@ import { bindInsert, createRuleWatcher } from '../../../libs/modules/StyleRuleIn
 		setAttrIfChanged(block, 'data-state', copied ? 'copied' : '');
 	}
 
+	function tagCopyFromText(text) {
+		const block = text.closest(COPY_BLOCK_SELECTOR);
+		if (block?.querySelector('p') === text) tagCopyBlock(block);
+	}
+
 	function tagReportLink(link) {
 		const disabled = disabledReportWatcher.resolveElement(link);
 		setAttrIfChanged(link, 'data-state', disabled ? 'disabled' : '');
@@ -34,12 +39,10 @@ import { bindInsert, createRuleWatcher } from '../../../libs/modules/StyleRuleIn
 		if (row) setAttrIfChanged(row, 'data-state', disabled ? 'disabled' : '');
 	}
 
-	bindInsert(copiedWatcher, `${COPY_BLOCK_SELECTOR} p`, text => {
-		const block = text.closest(COPY_BLOCK_SELECTOR);
-		if (block?.querySelector('p') === text) tagCopyBlock(block);
-	});
+	bindInsert(copiedWatcher, `${COPY_BLOCK_SELECTOR} p`, tagCopyFromText);
 	bindInsert(disabledReportWatcher, REPORT_LINK_SELECTOR, tagReportLink);
 
 	watchElement(COPY_BLOCK_SELECTOR, tagCopyBlock);
+	watchElement(`${COPY_BLOCK_SELECTOR} p`, tagCopyFromText);
 	watchElement(REPORT_LINK_SELECTOR, tagReportLink);
 })();

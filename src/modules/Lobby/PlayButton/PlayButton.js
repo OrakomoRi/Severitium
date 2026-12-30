@@ -10,7 +10,7 @@ import { watchElement } from '../../../libs/modules/MutationHandler/MutationHand
 	let prevX = 10;
 	let prevY = 25;
 
-	/** Buttons whose background is drifting, with the timer of the next step. */
+	/** Buttons whose background is drifting, with the pending timer/rAF of the next step. */
 	const running = new Map();
 
 	/** Random integer in [min, max] no further than `maxDifference` from `prev`. */
@@ -24,7 +24,12 @@ import { watchElement } from '../../../libs/modules/MutationHandler/MutationHand
 	function startAnimation(button) {
 		if (running.has(button)) return;
 
+		const state = { timeoutId: 0, rafId: 0 };
+		running.set(button, state);
+
 		function step() {
+			state.rafId = 0;
+			if (running.get(button) !== state) return;
 			if (!button.isConnected) {
 				running.delete(button);
 				return;
@@ -37,17 +42,25 @@ import { watchElement } from '../../../libs/modules/MutationHandler/MutationHand
 			button.style.transition = 'background-position 0.75s ease';
 			button.style.backgroundPosition = `${prevX}% ${prevY}%`;
 
-			running.set(button, setTimeout(() => requestAnimationFrame(step), STEP_DELAY));
+			state.timeoutId = setTimeout(() => {
+				state.timeoutId = 0;
+				if (running.get(button) !== state) return;
+				state.rafId = requestAnimationFrame(step);
+			}, STEP_DELAY);
 		}
 
-		running.set(button, 0);
-		requestAnimationFrame(step);
+		state.rafId = requestAnimationFrame(step);
 	}
 
 	/** Stop the drift and keep the background where it ended. */
 	function stopAnimation(button) {
-		clearTimeout(running.get(button));
-		running.delete(button);
+		const state = running.get(button);
+		if (state) {
+			clearTimeout(state.timeoutId);
+			cancelAnimationFrame(state.rafId);
+			running.delete(button);
+		}
+		button.style.transition = '';
 		button.style.backgroundPosition = `${prevX}% ${prevY}%`;
 	}
 

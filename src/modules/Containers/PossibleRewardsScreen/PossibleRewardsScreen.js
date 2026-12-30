@@ -1,5 +1,4 @@
 import { onMutation, watchElement } from '../../../libs/modules/MutationHandler/MutationHandler.js';
-import { findElementsByStyleRule } from '../../../libs/modules/StyleRuleInspector/StyleRuleInspector.js';
 import { bindInsert, createRuleWatcher } from '../../../libs/modules/StyleRuleInterceptor/StyleRuleInterceptor.js';
 import { RARITY_COLORS } from '../../../libs/modules/constants/RarityColors.js';
 
@@ -26,6 +25,10 @@ import { RARITY_COLORS } from '../../../libs/modules/constants/RarityColors.js';
 	);
 
 	const ruleWatcher = createRuleWatcher({ values: [...colorToRarity.keys()] });
+	const activeWatcher = createRuleWatcher({
+		values: [activeColor],
+		properties: ['background', 'background-color'],
+	});
 
 	/** Tag `card` with the rarity of its color block and return it, or `''` while the color is unknown. */
 	function resolveRarity(card) {
@@ -43,6 +46,21 @@ import { RARITY_COLORS } from '../../../libs/modules/constants/RarityColors.js';
 		label.setAttribute('data-rarity', card ? resolveRarity(card) : '');
 	}
 
+	/** Mark `card` as active (or clear its active flag) based on the game's stylesheet rules. */
+	function syncCardActive(card) {
+		if (activeWatcher.resolveElement(card)) {
+			if (currentActive && currentActive !== card) {
+				currentActive.removeAttribute('data-state');
+			}
+			card.setAttribute('data-state', 'active');
+			currentActive = card;
+			syncRarityLabel(card);
+		} else if (card === currentActive) {
+			card.removeAttribute('data-state');
+			currentActive = null;
+		}
+	}
+
 	/** Re-tag the card of a color block, and the label when that card is the active one. */
 	function tagRarityBlock(rarityBlock) {
 		const card = rarityBlock.parentElement;
@@ -52,13 +70,14 @@ import { RARITY_COLORS } from '../../../libs/modules/constants/RarityColors.js';
 	}
 
 	bindInsert(ruleWatcher, rarityBlockScope, tagRarityBlock);
+	bindInsert(activeWatcher, cardSelector, syncCardActive);
 
 	/** Menu buttons and hotkeys switch the category; a click on a card makes it the active one. */
 	function handleClick(event) {
 		if (event.target.closest(menuButtonSelector) ||
 			event.target.closest(menuFirstHotkeySelector) ||
 			event.target.closest(menuLastHotkeySelector)) {
-			updateToZeroState();
+			queueMicrotask(updateToZeroState);
 			return;
 		}
 
@@ -81,20 +100,8 @@ import { RARITY_COLORS } from '../../../libs/modules/constants/RarityColors.js';
 	function handleKeydown(event) {
 		if (event.ctrlKey || event.altKey || event.metaKey || isEditableTarget(event.target)) return;
 		if (event.code === 'KeyE' || event.code === 'KeyQ') {
-			updateToZeroState();
+			queueMicrotask(updateToZeroState);
 		}
-	}
-
-	/** The card the game highlights as active, found through its stylesheet rules. */
-	function findActiveCard() {
-		let result = null;
-		findElementsByStyleRule({
-			scope: cardSelector,
-			properties: ['background', 'background-color'],
-			value: activeColor,
-			callback: el => { if (!result) result = el; }
-		});
-		return result;
 	}
 
 	/**
@@ -102,12 +109,16 @@ import { RARITY_COLORS } from '../../../libs/modules/constants/RarityColors.js';
 	 * switch can reuse card elements for other rewards.
 	 */
 	function updateToZeroState() {
-		for (const card of document.querySelectorAll(cardSelector)) resolveRarity(card);
+		let activeCard = null;
+		for (const card of document.querySelectorAll(cardSelector)) {
+			resolveRarity(card);
+			if (!activeCard && activeWatcher.resolveElement(card)) activeCard = card;
+		}
 
-		const activeCard = findActiveCard();
-		if (!activeCard || activeCard === currentActive) return;
-
-		currentActive?.removeAttribute('data-state');
+		if (!activeCard) return;
+		if (currentActive && currentActive !== activeCard) {
+			currentActive.removeAttribute('data-state');
+		}
 		activeCard.setAttribute('data-state', 'active');
 		currentActive = activeCard;
 		syncRarityLabel(activeCard);
@@ -117,7 +128,7 @@ import { RARITY_COLORS } from '../../../libs/modules/constants/RarityColors.js';
 	function addEventListeners() {
 		if (eventListenersActive) return;
 		document.body.addEventListener('click', handleClick);
-		document.body.addEventListener('keyup', handleKeydown);
+		document.body.addEventListener('keydown', handleKeydown);
 		eventListenersActive = true;
 	}
 
@@ -125,11 +136,16 @@ import { RARITY_COLORS } from '../../../libs/modules/constants/RarityColors.js';
 	function removeEventListeners() {
 		if (!eventListenersActive) return;
 		document.body.removeEventListener('click', handleClick);
-		document.body.removeEventListener('keyup', handleKeydown);
+		document.body.removeEventListener('keydown', handleKeydown);
 		eventListenersActive = false;
 		currentActive = null;
 		syncRarityLabel(null);
 	}
+
+	watchElement(cardSelector, card => {
+		resolveRarity(card);
+		syncCardActive(card);
+	});
 
 	watchElement(rarityBlockScope, rarityBlock => {
 		if (!rarityBlock.classList.contains('RewardCardComponentStyle-rarityBlock')) {
@@ -149,7 +165,7 @@ import { RARITY_COLORS } from '../../../libs/modules/constants/RarityColors.js';
 				if (node.nodeType !== Node.ELEMENT_NODE) return;
 				if (node.matches(containerSelector) || node.querySelector(containerSelector)) {
 					addEventListeners();
-					requestAnimationFrame(updateToZeroState);
+					updateToZeroState();
 				}
 			});
 			removedNodes.forEach(node => {

@@ -377,6 +377,13 @@
 	transition: opacity .2s ease;
 }
 
+/* Keep native green scroll arrows crisp white */
+
+.ContainerInfoComponentStyle-possibleRewardsContainer .ScrollBarStyle-arrowsWrapper > div > img {
+	-webkit-filter: brightness(0) invert(1);
+			filter: brightness(0) invert(1);
+}
+
 /* Left arrow container */
 
 .ContainerInfoComponentStyle-possibleRewardsContainer .ScrollBarStyle-arrowsWrapper .ScrollBarStyle-leftScrollArrow {

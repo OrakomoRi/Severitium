@@ -10,7 +10,8 @@
 	opacity: .75;
 }
 
-/* Right overlay block inside lobby */
+/* Right overlay block inside lobby (stock Tanki applies transform: rotate(-180deg),
+   so 90deg fades cleanly from the right screen edge inward) */
 
 .MainScreenComponentStyle-gradientBlockRight {
 	position: absolute;

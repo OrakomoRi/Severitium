@@ -94,31 +94,22 @@
 
 /* Notification description text */
 
-.NotificationViewStyle-commonBlockNotification .NotificationViewStyle-descriptionNotification > span > span {
+.NotificationViewStyle-commonBlockNotification .NotificationViewStyle-descriptionNotification > span > span,
+.NotificationViewStyle-commonBlockNotification .NotificationViewStyle-descriptionNotification > div > span {
 	font-family: BaseFontRegular, FallbackFontRegular;
 	font-size: 1em;
 	font-weight: 400;
 	color: var(--severitium-extra-light-gray-text-color);
 }
 
-/* Notification description nickname */
+/* Notification description nickname (prod NotificationViewComponent: middle span of 3 in > div, or direct leaf > span) */
 
-.NotificationViewStyle-commonBlockNotification .NotificationViewStyle-descriptionNotification > div > span[class*='ksc'i],
-.NotificationViewStyle-commonBlockNotification .NotificationViewStyle-descriptionNotification > span[class*='ksc'i] {
+.NotificationViewStyle-commonBlockNotification .NotificationViewStyle-descriptionNotification > div > span:nth-child(2):not(:last-child),
+.NotificationViewStyle-commonBlockNotification .NotificationViewStyle-descriptionNotification > span:not(:has(> span)) {
 	font-family: BaseFontRegular, FallbackFontRegular;
 	font-size: 1em;
 	font-weight: 400;
 	color: var(--severitium-main-color);
-}
-
-/* Notification description text (again) */
-
-.NotificationViewStyle-commonBlockNotification .NotificationViewStyle-descriptionNotification > div > span:not([class*='ksc'i]),
-.NotificationViewStyle-commonBlockNotification .NotificationViewStyle-descriptionNotification > span:not([class*='ksc'i]) {
-	font-family: BaseFontRegular, FallbackFontRegular;
-	font-size: 1em;
-	font-weight: 400;
-	color: var(--severitium-extra-light-gray-text-color);
 }
 
 /* Notification progressbar block */

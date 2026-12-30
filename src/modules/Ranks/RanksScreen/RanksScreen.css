@@ -68,6 +68,7 @@
 /* Uncompleted ranks container */
 
 .UserProgressComponentStyle-progressItemUncompleted {
+	position: relative;
 	background: linear-gradient(transparent 0%, var(--severitium-dark-gray-color) 100%);
 	box-shadow: var(--severitium-dark-gray-color) 0 0 0 .1em;
 	transition: box-shadow .2s ease;

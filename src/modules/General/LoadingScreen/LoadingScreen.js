@@ -10,8 +10,8 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 	const SMOOTHNESS_FACTOR = 50;
 	const BASE_ACCELERATION = 0.5;
 
-	/** Animation frame of each animated loader. */
-	const animationFrames = new WeakMap();
+	/** Active starfield state of each animated loader (`{ rafId, resizeObserver, canvas, container }`). */
+	const activeLoaders = new WeakMap();
 
 	/** Random number in [min, max) rounded to `precision` decimals. */
 	function randomNum(min, max, precision) {
@@ -53,19 +53,15 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 				this.stars.delete(this);
 			}
 
-			ctx.save();
+			ctx.setTransform(this.scale, 0, 0, this.scale, this.X, this.Y);
 			ctx.fillStyle = this.C;
-			ctx.translate(this.X, this.Y);
-			ctx.scale(this.scale, this.scale);
-			ctx.stroke(STAR_PATH);
 			ctx.fill(STAR_PATH);
-			ctx.restore();
 		}
 	}
 
 	/** Fill a loader with a starfield canvas that keeps its size and density while it is shown. */
 	function animatedBackground(backgroundElement) {
-		if (animationFrames.has(backgroundElement)) return;
+		if (activeLoaders.has(backgroundElement)) return;
 		const stars = new Set();
 
 		const canvas = document.createElement('canvas');
@@ -77,14 +73,37 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 		backgroundElement.append(canvasContainer);
 		canvasContainer.append(canvas);
 
-		canvas.width = backgroundElement.clientWidth;
-		canvas.height = backgroundElement.clientHeight;
+		let width = backgroundElement.clientWidth || window.innerWidth;
+		let height = backgroundElement.clientHeight || window.innerHeight;
+		canvas.width = width;
+		canvas.height = height;
 
-		const ctx = canvas.getContext('2d');
+		const ctx = canvas.getContext('2d', { alpha: false });
 		if (!ctx) {
 			canvasContainer.remove();
 			return;
 		}
+
+		let resizeObserver = null;
+		if (typeof ResizeObserver === 'function') {
+			resizeObserver = new ResizeObserver(entries => {
+				const rect = entries[0]?.contentRect;
+				if (!rect) return;
+				const nextW = Math.round(rect.width);
+				const nextH = Math.round(rect.height);
+				if (nextW > 0 && nextH > 0 && (nextW !== width || nextH !== height)) {
+					width = nextW;
+					height = nextH;
+					canvas.width = width;
+					canvas.height = height;
+				}
+			});
+			resizeObserver.observe(backgroundElement);
+		}
+
+		const state = { rafId: 0, resizeObserver, canvas, container: canvasContainer };
+		activeLoaders.set(backgroundElement, state);
+
 		let lastTime = performance.now();
 
 		function draw(currentTime) {
@@ -93,31 +112,35 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 				return;
 			}
 
-			if (canvas.width !== backgroundElement.clientWidth || canvas.height !== backgroundElement.clientHeight) {
-				canvas.width = backgroundElement.clientWidth;
-				canvas.height = backgroundElement.clientHeight;
-			}
-
-			const starsToDraw = (canvas.width * canvas.height) / STAR_DENSITY;
+			const starsToDraw = (width * height) / STAR_DENSITY;
 			const delta = Math.min(Math.max((currentTime - lastTime) / 1000, 0), 0.1);
 			lastTime = currentTime;
 
-			ctx.fillStyle = 'rgba(0, 0, 0, 1)';
-			ctx.fillRect(0, 0, canvas.width, canvas.height);
+			ctx.setTransform(1, 0, 0, 1, 0, 0);
+			ctx.fillStyle = '#000000';
+			ctx.fillRect(0, 0, width, height);
 
 			while (stars.size < starsToDraw) new Star(canvas, stars);
 			for (const star of stars) star.draw(delta, ctx);
 
-			animationFrames.set(backgroundElement, requestAnimationFrame(draw));
+			state.rafId = requestAnimationFrame(draw);
 		}
 
-		animationFrames.set(backgroundElement, requestAnimationFrame(draw));
+		state.rafId = requestAnimationFrame(draw);
 	}
 
-	/** Stop the starfield of a loader and remove its canvas. */
+	/** Stop the starfield of a loader and release its canvas backing store. */
 	function animatedBackgroundDelete(backgroundElement) {
-		cancelAnimationFrame(animationFrames.get(backgroundElement));
-		animationFrames.delete(backgroundElement);
+		const state = activeLoaders.get(backgroundElement);
+		if (state) {
+			cancelAnimationFrame(state.rafId);
+			state.resizeObserver?.disconnect();
+			state.canvas.width = 0;
+			state.canvas.height = 0;
+			state.container.remove();
+			activeLoaders.delete(backgroundElement);
+			return;
+		}
 		backgroundElement.querySelector('.severitium-star-canvas-container')?.remove();
 	}
 

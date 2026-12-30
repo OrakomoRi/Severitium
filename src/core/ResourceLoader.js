@@ -1,6 +1,7 @@
 import { Bridge } from './Bridge.js';
 import { LoadingScreen } from './LoadingScreen.js';
 import { CONFIG } from '../config/config.js';
+import { compareVersions } from '../libs/loader/CompareVersions/compareversions.min.js';
 import { _detectLanguage } from '../utils/_detectLanguage.js';
 
 const TEST_SERVER_RE = /(^|\.)[^.]*test[^.]*\.(?:[^.]+\.)?(tankionline\.com|3dtank\.com)$/i;
@@ -395,7 +396,7 @@ export class ResourceLoader {
 		const results = await Promise.allSettled(allPromises);
 		this._logFailedPromises(results);
 
-		const hasCriticalFailure = results.slice(0, 3).some(r => r.status === 'rejected');
+		const hasCriticalFailure = results.slice(0, 4).some(r => r.status === 'rejected');
 		if (hasCriticalFailure) {
 			this.logger.log('Critical dev resources failed to load', 'error');
 			this.criticalError = true;
@@ -462,6 +463,16 @@ export class ResourceLoader {
 		await Bridge.setValue('SeveritiumSeason', this.season);
 	}
 
+	_requiresIcons() {
+		if (CONFIG.DEVELOPMENT_SOURCE) return true;
+		if (!this.version) return false;
+		try {
+			return compareVersions(this.version, '1.10.0') >= 0;
+		} catch {
+			return false;
+		}
+	}
+
 	async _loadEverything(severitium) {		
 		this.logger.log('Loading all resources (new version)', 'info');
 
@@ -485,7 +496,8 @@ export class ResourceLoader {
 		const results = await Promise.allSettled(promises);
 		this._logFailedPromises(results);
 
-		const hasCriticalFailure = results.slice(0, 3).some(r => r.status === 'rejected');
+		const criticalCount = this._requiresIcons() ? 4 : 3;
+		const hasCriticalFailure = results.slice(0, criticalCount).some(r => r.status === 'rejected');
 
 		if (hasCriticalFailure) {
 			this.logger.log('Critical resources failed to load, aborting cache update', 'error');
@@ -575,7 +587,12 @@ export class ResourceLoader {
 			severitium.icons['main'] = css;
 			this.loadingScreen?.updateProgress();
 		} catch (error) {
-			this.logger.log(`Failed to load icons: ${error}`, 'warn');
+			if (this._requiresIcons()) {
+				this.logger.log(`Failed to load icons: ${error}`, 'error');
+				throw error;
+			}
+			this.logger.log(`Optional icons unavailable for ${this.version}: ${error}`, 'warn');
+			this.loadingScreen?.updateProgress();
 		}
 	}
 

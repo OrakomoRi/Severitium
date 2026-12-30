@@ -353,9 +353,9 @@
 	background: none;
 }
 
-/* Button custom icon mask */
+/* Button custom icon mask (hidden until data-state arrives so no solid gray square flashes) */
 
-.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton:not([data-state='rank']) > div > [class*='backgroundimage'i]::before {
+.GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton[data-state]:not([data-state='rank']) > div > [class*='backgroundimage'i]::before {
 	content: '';
 	width: 2.5em;
 	aspect-ratio: 1 / 1;
@@ -539,16 +539,14 @@
 	padding: 0;
 }
 
-/* Price custom currency icon inside button */
+/* Price custom currency icon inside button (transparent until currency resolves so '?' never flashes) */
 
 .GarageCommonStyle-positionContentAlteration .SquarePriceButtonComponentStyle-commonBlockButton .GarageCommonStyle-iconCoinSmall::before {
 	content: '';
 	width: 1em;
 	aspect-ratio: 1 / 1;
 	display: block;
-	background-color: var(--severitium-gray-button-color);
-	-webkit-mask-image: var(--severitium-general-status-question-mark-icon);
-	        mask-image: var(--severitium-general-status-question-mark-icon);
+	background-color: transparent;
 	-webkit-mask-size: contain;
 	        mask-size: contain;
 	-webkit-mask-position: center;

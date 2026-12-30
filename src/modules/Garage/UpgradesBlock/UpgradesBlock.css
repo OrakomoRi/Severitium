@@ -5,8 +5,9 @@
 	box-sizing: border-box;
 }
 
-/* Outer right upgrades container */
+/* Outer right upgrades container (qualified to beat late-inserted native ksc box rules on Supplies) */
 
+.TanksPartBaseComponentStyle-tankPartContainer .TanksPartComponentStyle-tankPartUpgrades,
 .TanksPartComponentStyle-tankPartUpgrades {
 	display: flex;
 	flex-direction: column;
@@ -152,7 +153,7 @@
 
 /* Stats list container */
 
-.TanksPartComponentStyle-tankPartUpgrades > div:first-child:not(.TanksPartBaseComponentStyle-buttonsContainer):not(.-buttonsContainer):not(.SquarePriceButtonComponentStyle-commonBlockButton):not(:has(> .SquarePriceButtonComponentStyle-commonBlockButton)):not(.GarageSuppliesComponentStyle-blockStats) > div:last-child {
+.TanksPartComponentStyle-tankPartUpgrades > div:first-child:not(.TanksPartBaseComponentStyle-buttonsContainer):not(.-buttonsContainer):not(.SquarePriceButtonComponentStyle-commonBlockButton):not(:has(> .SquarePriceButtonComponentStyle-commonBlockButton)):not(.GarageSuppliesComponentStyle-blockStats) > div:last-of-type {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) auto;
 	row-gap: .35em;
@@ -165,13 +166,13 @@
 
 /* Stats list container with upgrade delta column */
 
-.TanksPartComponentStyle-tankPartUpgrades > div:first-child:not(.TanksPartBaseComponentStyle-buttonsContainer):not(.-buttonsContainer):not(.SquarePriceButtonComponentStyle-commonBlockButton):not(:has(> .SquarePriceButtonComponentStyle-commonBlockButton)):not(.GarageSuppliesComponentStyle-blockStats) > div:last-child:has(> div > span:nth-of-type(2)) {
+.TanksPartComponentStyle-tankPartUpgrades > div:first-child:not(.TanksPartBaseComponentStyle-buttonsContainer):not(.-buttonsContainer):not(.SquarePriceButtonComponentStyle-commonBlockButton):not(:has(> .SquarePriceButtonComponentStyle-commonBlockButton)):not(.GarageSuppliesComponentStyle-blockStats) > div:last-of-type:has(> div > span:nth-of-type(2)) {
 	grid-template-columns: minmax(0, 1fr) auto auto;
 }
 
 /* Single upgradeable stat row */
 
-.TanksPartComponentStyle-tankPartUpgrades > div:first-child:not(.TanksPartBaseComponentStyle-buttonsContainer):not(.-buttonsContainer):not(.SquarePriceButtonComponentStyle-commonBlockButton):not(:has(> .SquarePriceButtonComponentStyle-commonBlockButton)):not(.GarageSuppliesComponentStyle-blockStats) > div:last-child > div {
+.TanksPartComponentStyle-tankPartUpgrades > div:first-child:not(.TanksPartBaseComponentStyle-buttonsContainer):not(.-buttonsContainer):not(.SquarePriceButtonComponentStyle-commonBlockButton):not(:has(> .SquarePriceButtonComponentStyle-commonBlockButton)):not(.GarageSuppliesComponentStyle-blockStats) > div:last-of-type > div {
 	width: 100%;
 	height: auto;
 	min-height: auto;
@@ -200,7 +201,7 @@
 
 /* Upgradeable stat parameter name column */
 
-.TanksPartComponentStyle-tankPartUpgrades > div:first-child:not(.TanksPartBaseComponentStyle-buttonsContainer):not(.-buttonsContainer):not(.SquarePriceButtonComponentStyle-commonBlockButton):not(:has(> .SquarePriceButtonComponentStyle-commonBlockButton)):not(.GarageSuppliesComponentStyle-blockStats) > div:last-child > div > div:first-child {
+.TanksPartComponentStyle-tankPartUpgrades > div:first-child:not(.TanksPartBaseComponentStyle-buttonsContainer):not(.-buttonsContainer):not(.SquarePriceButtonComponentStyle-commonBlockButton):not(:has(> .SquarePriceButtonComponentStyle-commonBlockButton)):not(.GarageSuppliesComponentStyle-blockStats) > div:last-of-type > div > div:first-child {
 	grid-column: 1;
 	width: 100%;
 	min-width: 0;
@@ -229,7 +230,7 @@
 
 /* Stat parameter name text */
 
-.TanksPartComponentStyle-tankPartUpgrades > div:first-child:not(.TanksPartBaseComponentStyle-buttonsContainer):not(.-buttonsContainer):not(.SquarePriceButtonComponentStyle-commonBlockButton):not(:has(> .SquarePriceButtonComponentStyle-commonBlockButton)):not(.GarageSuppliesComponentStyle-blockStats) > div:last-child > div > div:first-child span,
+.TanksPartComponentStyle-tankPartUpgrades > div:first-child:not(.TanksPartBaseComponentStyle-buttonsContainer):not(.-buttonsContainer):not(.SquarePriceButtonComponentStyle-commonBlockButton):not(:has(> .SquarePriceButtonComponentStyle-commonBlockButton)):not(.GarageSuppliesComponentStyle-blockStats) > div:last-of-type > div > div:first-child span,
 .TanksPartComponentStyle-tankPartUpgrades .GarageSuppliesComponentStyle-blockStats .GarageSuppliesComponentStyle-parameters > div:first-child span {
 	width: 100%;
 	min-width: 0;
@@ -249,7 +250,7 @@
 
 /* Stat parameter current value */
 
-.TanksPartComponentStyle-tankPartUpgrades > div:first-child:not(.TanksPartBaseComponentStyle-buttonsContainer):not(.-buttonsContainer):not(.SquarePriceButtonComponentStyle-commonBlockButton):not(:has(> .SquarePriceButtonComponentStyle-commonBlockButton)):not(.GarageSuppliesComponentStyle-blockStats) > div:last-child > div > span:first-of-type {
+.TanksPartComponentStyle-tankPartUpgrades > div:first-child:not(.TanksPartBaseComponentStyle-buttonsContainer):not(.-buttonsContainer):not(.SquarePriceButtonComponentStyle-commonBlockButton):not(:has(> .SquarePriceButtonComponentStyle-commonBlockButton)):not(.GarageSuppliesComponentStyle-blockStats) > div:last-of-type > div > span:first-of-type {
 	grid-column: 2;
 	justify-self: end;
 	text-align: right;
@@ -279,7 +280,7 @@
 
 /* Stat parameter upgrade delta */
 
-.TanksPartComponentStyle-tankPartUpgrades > div:first-child:not(.TanksPartBaseComponentStyle-buttonsContainer):not(.-buttonsContainer):not(.SquarePriceButtonComponentStyle-commonBlockButton):not(:has(> .SquarePriceButtonComponentStyle-commonBlockButton)):not(.GarageSuppliesComponentStyle-blockStats) > div:last-child > div > span:nth-of-type(2) {
+.TanksPartComponentStyle-tankPartUpgrades > div:first-child:not(.TanksPartBaseComponentStyle-buttonsContainer):not(.-buttonsContainer):not(.SquarePriceButtonComponentStyle-commonBlockButton):not(:has(> .SquarePriceButtonComponentStyle-commonBlockButton)):not(.GarageSuppliesComponentStyle-blockStats) > div:last-of-type > div > span:nth-of-type(2) {
 	grid-column: 3;
 	justify-self: end;
 	text-align: right;
@@ -492,9 +493,9 @@
 	background: none;
 }
 
-/* Button custom icon mask */
+/* Button custom icon mask (hidden until data-state arrives so no solid gray square flashes) */
 
-.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton:not([data-state='rank']) > div > [class*='backgroundimage'i]::before {
+.TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton[data-state]:not([data-state='rank']) > div > [class*='backgroundimage'i]::before {
 	content: '';
 	width: 2.5em;
 	aspect-ratio: 1 / 1;
@@ -700,16 +701,14 @@
 	padding: 0;
 }
 
-/* Price custom currency icon */
+/* Price custom currency icon (hidden until data-state resolves currency so '?' never flashes) */
 
 .TanksPartComponentStyle-tankPartUpgrades .SquarePriceButtonComponentStyle-commonBlockButton .GarageCommonStyle-iconCoinSmall::before {
 	content: '';
 	width: 1em;
 	aspect-ratio: 1 / 1;
 	display: block;
-	background-color: var(--severitium-gray-button-color);
-	-webkit-mask-image: var(--severitium-general-status-question-mark-icon);
-	        mask-image: var(--severitium-general-status-question-mark-icon);
+	background-color: transparent;
 	-webkit-mask-size: cover;
 	        mask-size: cover;
 	-webkit-mask-position: center;

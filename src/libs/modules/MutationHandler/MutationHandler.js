@@ -44,7 +44,7 @@ const _childListObserver = new MutationObserver(mutations => {
 	if (_childListFlushScheduled) return;
 
 	_childListFlushScheduled = true;
-	requestAnimationFrame(() => {
+	queueMicrotask(() => {
 		_childListFlushScheduled = false;
 		const batch = _pendingMutations.splice(0);
 		for (const handler of _mutationHandlers) _invoke(handler, batch);
@@ -70,7 +70,7 @@ function _ensureClassObserver() {
 		if (_pendingClassTargets.size === 0 || _classFlushScheduled) return;
 
 		_classFlushScheduled = true;
-		requestAnimationFrame(() => {
+		queueMicrotask(() => {
 			_classFlushScheduled = false;
 			const batch = [..._pendingClassTargets];
 			_pendingClassTargets.clear();
@@ -123,7 +123,7 @@ function _attachEntry(entry, el) {
 		const obs = new MutationObserver(() => {
 			if (flushScheduled) return;
 			flushScheduled = true;
-			requestAnimationFrame(() => {
+			queueMicrotask(() => {
 				flushScheduled = false;
 				if (!el.isConnected || !entry.extraObservers.has(el)) return;
 				_invoke(entry.callback, el);
