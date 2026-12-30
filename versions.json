@@ -4523,6 +4523,12 @@
       "date": "2026-12-29",
       "comment": "1.10.0+build44 feat: add modular holiday decorations and New Year preset",
       "hash": "b751270b4728cfb4071831cc1e5ed9b22f52fe4d"
+    },
+    {
+      "version": "1.10.0+build66",
+      "date": "2026-12-30",
+      "comment": "1.10.0+build66 ci: harden release workflows, add branch preview channels, lock dependencies, and update Supabase keep-alive",
+      "hash": "b676a358e11d898ba6da57b309ac1ea6debbfc01"
     }
   ]
 }
