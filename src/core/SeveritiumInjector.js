@@ -18,10 +18,15 @@ export class SeveritiumInjector {
 		const active = this.Severitium.theme.active || 'default';
 		const themeData = this.Severitium.theme.themes[active] ?? this.Severitium.theme.themes['default'];
 		const theme = themeData?.variables ?? {};
+		const SAFE_VAR_NAME_RE = /^--[a-z0-9-]+$/i;
+		const UNSAFE_CSS_VALUE_RE = /[;{}\r\n\0]|\/\*|\*\/|url\s*\(|@import|expression\s*\(/i;
 
 		let css = ':root {\n';
-		for (const [key, value] of Object.entries(theme)) {
+		for (const [key, rawValue] of Object.entries(theme)) {
 			const name = key.startsWith('--') ? key : `--${key}`;
+			if (!SAFE_VAR_NAME_RE.test(name)) continue;
+			const value = String(rawValue ?? '').trim();
+			if (!value || value.length > 256 || UNSAFE_CSS_VALUE_RE.test(value)) continue;
 			css += `\t${name}: ${value};\n`;
 		}
 		css += '}';

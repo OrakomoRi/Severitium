@@ -435,4 +435,119 @@ describe('P0 regressions & Battle HUD contracts', () => {
 			assert.equal(res.barCleanedUp, true);
 		});
 	});
+
+	it('SeveritiumInjector.injectTheme preserves valid CSS variables and blocks CSS breakout / exfil payloads', async t => {
+		const moduleUrl = suite.requireModule(t, 'src/core/SeveritiumInjector.js');
+		if (!moduleUrl) return;
+
+		await suite.withSandbox(async sandbox => {
+			const res = await sandbox.evaluate(async (mUrl) => {
+				const { SeveritiumInjector } = await import(mUrl);
+				const injector = new SeveritiumInjector({
+					theme: {
+						active: 'custom',
+						themes: {
+							custom: {
+								variables: {
+									'--severitium-main-color': 'rgb(233, 67, 67)',
+									'--severitium-hud-blur': 'blur(.25em)',
+									'severitium-border-radius': '.25rem',
+									'--breakout': 'red; } body { background: url(https://evil.test) } :root { --x: 1',
+									'--exfil-url': 'url(https://evil.test/leak.svg)',
+									'--import-attack': '@import "https://evil.test/a.css"',
+									'--comment-break': 'red /* comment */',
+									'--bad; } body { display: none': 'red',
+								},
+							},
+						},
+					},
+				});
+
+				injector.applyTheme();
+				const style = document.querySelector('style[data-resource="SeveritiumTheme"]');
+				return { css: style ? style.textContent : '' };
+			}, moduleUrl);
+
+			assert.match(res.css, /--severitium-main-color:\s*rgb\(233, 67, 67\);/);
+			assert.match(res.css, /--severitium-hud-blur:\s*blur\(\.25em\);/);
+			assert.match(res.css, /--severitium-border-radius:\s*\.25rem;/);
+			assert.doesNotMatch(res.css, /evil\.test/i);
+			assert.doesNotMatch(res.css, /url\s*\(/i);
+			assert.doesNotMatch(res.css, /@import/i);
+			assert.doesNotMatch(res.css, /--breakout|--exfil-url|--import-attack|--comment-break|--bad/);
+		});
+	});
+
+	it('ChangelogService.parse escapes raw HTML and attribute breakout payloads in Markdown', async () => {
+		const { default: ChangelogService } = await import('../../site/js/services/ChangelogService.js');
+		const svc = new ChangelogService();
+		const md = [
+			'## [1.11.0<script>alert(1)</script>] - 2026-12-30<img src=x onerror=alert(2)>',
+			'### Added" onclick="alert(3)',
+			'- Safe item with <img src=x onerror=alert(4)> & "quotes"',
+		].join('\n');
+
+		const html = svc.parse(md);
+		assert.doesNotMatch(html, /<script/i);
+		assert.doesNotMatch(html, /<img/i);
+		assert.doesNotMatch(html, /onclick="/i);
+		assert.match(html, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
+		assert.match(html, /&lt;img src=x onerror=alert\(4\)&gt;/);
+	});
+
+	it('Host boot curtain stays below .Severitium--loading-screen (z-index < 8000) and dismisses on loading-screen mount even without severitium:ready', async () => {
+		const hostFiles = [
+			'release/severitium.user.js',
+			'release/severitium.client.js',
+			'dev/severitium.dev.user.js',
+		];
+
+		for (const rel of hostFiles) {
+			const src = fs.readFileSync(path.join(REPO_ROOT, rel), 'utf8');
+			const match = src.match(/html::before\{[^}]*z-index:\s*(\d+)/);
+			assert.ok(match, `${rel} must define html::before z-index in boot curtain`);
+			const zIndex = Number(match[1]);
+			assert.ok(zIndex > 0 && zIndex < 8000, `${rel} boot curtain z-index (${zIndex}) must be < 8000 so .Severitium--loading-screen is never obscured`);
+			assert.match(src, /Severitium--loading-screen/, `${rel} must dismiss boot curtain when .Severitium--loading-screen mounts (backward compatible with older loaders)`);
+		}
+
+		// Verify prerelease loader isolation in release hosts + CI + prune allowlist
+		const userSrc = fs.readFileSync(path.join(REPO_ROOT, 'release/severitium.user.js'), 'utf8');
+		const clientSrc = fs.readFileSync(path.join(REPO_ROOT, 'release/severitium.client.js'), 'utf8');
+		assert.match(userSrc, /\/versions\/\$\{STABLE_BASE\}\/\$\{SCRIPT_VERSION\}\/loader\.min\.js/);
+		assert.match(clientSrc, /\/versions\/\$\{STABLE_BASE\}\/\$\{CLIENT_VERSION\}\/loader\.min\.js/);
+
+		const workflow = fs.readFileSync(path.join(REPO_ROOT, '.github/workflows/auto-build-and-release.yml'), 'utf8');
+		assert.match(workflow, /\$\{TARGET_DIR\}\/loader\.min\.js/);
+
+		const pruneSrc = fs.readFileSync(path.join(REPO_ROOT, 'scripts/ci/prune-builds.mjs'), 'utf8');
+		assert.match(pruneSrc, /'loader\.min\.js'/);
+
+		// Behavioral verification in real Chromium: boot curtain clears as soon as .Severitium--loading-screen mounts even without severitium:ready
+		await suite.withSandbox(async sandbox => {
+			const res = await sandbox.evaluate(async (userScriptSrc) => {
+				const fnStart = userScriptSrc.indexOf('const BOOT_CURTAIN_ID');
+				const fnEnd = userScriptSrc.indexOf('const ALLOWED_FETCH_HOSTS');
+				const curtainSnippet = userScriptSrc.slice(fnStart, fnEnd);
+				new Function(curtainSnippet)();
+
+				const beforeMounted = Boolean(document.getElementById('severitium-boot-curtain'));
+				const beforeZ = getComputedStyle(document.documentElement, '::before').zIndex;
+
+				const screen = document.createElement('div');
+				screen.className = 'Severitium--loading-screen';
+				document.body.appendChild(screen);
+
+				await Promise.resolve();
+				await Promise.resolve();
+
+				const afterMounted = Boolean(document.getElementById('severitium-boot-curtain'));
+				return { beforeMounted, beforeZ, afterMounted };
+			}, userSrc);
+
+			assert.equal(res.beforeMounted, true);
+			assert.equal(res.beforeZ, '7999');
+			assert.equal(res.afterMounted, false);
+		});
+	});
 });

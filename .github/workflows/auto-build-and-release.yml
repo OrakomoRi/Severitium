@@ -348,9 +348,11 @@ jobs:
               fi
             fi
 
-            # Copy only the 4 runtime files (never bloat builds with unused .css / variables.css / variables.min.css)
+            # Copy only the runtime files (never bloat builds with unused .css / variables.css / variables.min.css)
             cp "${VERSION_DIR}/script.release.min.js" "${TARGET_DIR}/script.release.min.js"
             cp "${VERSION_DIR}/style.release.min.css" "${TARGET_DIR}/style.release.min.css"
+            [ -f "${VERSION_DIR}/loader.min.js" ]         && cp "${VERSION_DIR}/loader.min.js"         "${TARGET_DIR}/loader.min.js"
+            [ -f "${VERSION_DIR}/loader-v2.min.js" ]      && cp "${VERSION_DIR}/loader-v2.min.js"      "${TARGET_DIR}/loader-v2.min.js"
             [ -f "${VERSION_DIR}/variables.json" ]        && cp "${VERSION_DIR}/variables.json"        "${TARGET_DIR}/variables.json"
             [ -f "${VERSION_DIR}/icons.release.min.css" ] && cp "${VERSION_DIR}/icons.release.min.css" "${TARGET_DIR}/icons.release.min.css"
 

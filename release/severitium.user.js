@@ -2,7 +2,7 @@
 
 // @name			Severitium
 // @namespace		TankiOnline
-// @version			1.10.0+build66
+// @version			1.10.0+build67
 // @description		Custom theme for Tanki Online
 // @author			OrakomoRi
 
@@ -40,26 +40,37 @@
 	let bootCurtainTimer = 0;
 	let bootCurtainObserver = null;
 
+	function hasLoadingScreen() {
+		return Boolean(document.querySelector('.Severitium--loading-screen'));
+	}
+
 	function mountBootCurtain() {
-		if (bootCurtainDismissed || document.getElementById(BOOT_CURTAIN_ID)) return true;
+		if (bootCurtainDismissed) return true;
+		if (hasLoadingScreen()) {
+			removeBootCurtain();
+			return true;
+		}
+		if (document.getElementById(BOOT_CURTAIN_ID)) return true;
 		const root = document.documentElement;
 		if (!root) return false;
 		const style = document.createElement('style');
 		style.id = BOOT_CURTAIN_ID;
-		style.textContent = 'html{background:#000!important}html::before{content:"";position:fixed;inset:0;background:#000;z-index:2147483647;pointer-events:none}';
+		style.textContent = 'html{background:#000!important}html::before{content:"";position:fixed;inset:0;background:#000;z-index:7999;pointer-events:none}';
 		root.appendChild(style);
 		return true;
 	}
 
 	function addBootCurtain() {
-		if (mountBootCurtain() || bootCurtainObserver) return;
+		mountBootCurtain();
+		if (bootCurtainDismissed || bootCurtainObserver) return;
 		bootCurtainObserver = new MutationObserver(() => {
-			if (mountBootCurtain()) {
-				bootCurtainObserver.disconnect();
-				bootCurtainObserver = null;
+			if (hasLoadingScreen()) {
+				removeBootCurtain();
+				return;
 			}
+			mountBootCurtain();
 		});
-		bootCurtainObserver.observe(document, { childList: true });
+		bootCurtainObserver.observe(document, { childList: true, subtree: true });
 	}
 
 	function removeBootCurtain() {
@@ -234,58 +245,91 @@
 		GM_openInTab(updateUrl, { active: true });
 	});
 
-	const LOADER_URL = `https://severitium-builds.vercel.app/loader.min.js?v=${encodeURIComponent(GM_info?.script?.version || '')}&t=${Date.now()}`;
+	const SCRIPT_VERSION = GM_info?.script?.version || '';
+	const STABLE_SEMVER_RE = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
+	const STABLE_BASE = SCRIPT_VERSION.match(/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)/)?.[0] || '';
+	const IS_PRERELEASE = Boolean(SCRIPT_VERSION && STABLE_BASE && !STABLE_SEMVER_RE.test(SCRIPT_VERSION));
+	const LOADER_STAMP = Date.now();
+	const ROOT_LOADER_URL = `https://severitium-builds.vercel.app/loader.min.js?v=${encodeURIComponent(SCRIPT_VERSION)}&t=${LOADER_STAMP}`;
+	const LOADER_URLS = IS_PRERELEASE
+		? [
+			`https://severitium-builds.vercel.app/versions/${STABLE_BASE}/${SCRIPT_VERSION}/loader.min.js?t=${LOADER_STAMP}`,
+			ROOT_LOADER_URL
+		]
+		: [ROOT_LOADER_URL];
 
 	Object.defineProperty(unsafeWindow, '__SEVERITIUM__', {
 		value: Object.freeze({
-			version: GM_info?.script?.version || null,
+			version: SCRIPT_VERSION || null,
 			bridgeAck: true
 		}),
 		writable: false,
 		configurable: false
 	});
 
-	GM_xmlhttpRequest({
-		method: 'GET',
-		url: LOADER_URL,
-		nocache: !0,
-		timeout: 10000,
-		onload: (response) => {
-			if (response.status === 200 || response.status === 304) {
-				const script = document.createElement('script');
-				script.textContent = response.responseText;
-				const mount = () => {
-					document.body.appendChild(script);
-					if (isLogging) {
-						document.dispatchEvent(new Event('severitium:log'));
-					}
-					if (!bootCurtainDismissed) {
-						bootCurtainTimer = setTimeout(removeBootCurtain, 3500);
-					}
-				};
-				if (document.body) {
-					mount();
-				} else {
-					document.addEventListener('DOMContentLoaded', mount, { once: true });
-				}
+	function isValidScriptResponse(status, text) {
+		if (status !== 200 && status !== 304) return false;
+		if (typeof text !== 'string') return false;
+		const trimmed = text.trimStart();
+		return trimmed.length > 0 && !trimmed.startsWith('<');
+	}
 
-				console.log('[Severitium] Loader script loaded successfully!');
-			} else {
-				console.error(`[Severitium] Failed to load loader script! Status: ${response.status}\nLoader URL: ${LOADER_URL}`);
-				removeBootCurtain();
-			}
-		},
-		onerror: (error) => {
-			console.error('[Severitium] Failed to check loader script!', 'Error:', error);
+	function loadLoader(index = 0) {
+		const url = LOADER_URLS[index];
+		if (!url) {
 			removeBootCurtain();
-		},
-		ontimeout: () => {
-			console.error('[Severitium] Loader script request timed out!', LOADER_URL);
-			removeBootCurtain();
-		},
-		onabort: () => {
-			console.error('[Severitium] Loader script request aborted!', LOADER_URL);
-			removeBootCurtain();
+			return;
 		}
-	});
+
+		const tryNext = (reason) => {
+			if (index + 1 < LOADER_URLS.length) {
+				loadLoader(index + 1);
+				return;
+			}
+			console.error(reason);
+			removeBootCurtain();
+		};
+
+		GM_xmlhttpRequest({
+			method: 'GET',
+			url,
+			nocache: !0,
+			timeout: 10000,
+			onload: (response) => {
+				if (isValidScriptResponse(response.status, response.responseText)) {
+					const script = document.createElement('script');
+					script.textContent = response.responseText;
+					const mount = () => {
+						document.body.appendChild(script);
+						if (isLogging) {
+							document.dispatchEvent(new Event('severitium:log'));
+						}
+						if (!bootCurtainDismissed) {
+							bootCurtainTimer = setTimeout(removeBootCurtain, 3500);
+						}
+					};
+					if (document.body) {
+						mount();
+					} else {
+						document.addEventListener('DOMContentLoaded', mount, { once: true });
+					}
+
+					console.log('[Severitium] Loader script loaded successfully!');
+				} else {
+					tryNext(`[Severitium] Failed to load loader script! Status: ${response.status}\nLoader URL: ${url}`);
+				}
+			},
+			onerror: (error) => {
+				tryNext(`[Severitium] Failed to check loader script! Error: ${error?.message || error}\nLoader URL: ${url}`);
+			},
+			ontimeout: () => {
+				tryNext(`[Severitium] Loader script request timed out! ${url}`);
+			},
+			onabort: () => {
+				tryNext(`[Severitium] Loader script request aborted! ${url}`);
+			}
+		});
+	}
+
+	loadLoader();
 })();

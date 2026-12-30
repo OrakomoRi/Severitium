@@ -1,3 +1,12 @@
+function escapeHtml(str) {
+	return String(str)
+		.replace(/&/g, '&amp;')
+		.replace(/</g, '&lt;')
+		.replace(/>/g, '&gt;')
+		.replace(/"/g, '&quot;')
+		.replace(/'/g, '&#39;');
+}
+
 export default class ChangelogService {
 	constructor(url = 'https://raw.githubusercontent.com/OrakomoRi/Severitium/main/CHANGELOG.md') {
 		this._url = url;
@@ -32,7 +41,7 @@ export default class ChangelogService {
 				if (inVersion) { html += '</div>'; }
 				const m = t.match(/^## \[?([^\]]+)\]? - (.+)$/);
 				if (m) {
-					html += `<div class="cl-version"><div class="cl-version-header"><span class="cl-version-num">Version ${m[1].trim()}</span><span class="cl-version-date">${m[2].trim()}</span></div>`;
+					html += `<div class="cl-version"><div class="cl-version-header"><span class="cl-version-num">Version ${escapeHtml(m[1].trim())}</span><span class="cl-version-date">${escapeHtml(m[2].trim())}</span></div>`;
 					inVersion = true;
 				}
 				continue;
@@ -41,12 +50,13 @@ export default class ChangelogService {
 			if (t.startsWith('### ')) {
 				closeLists();
 				if (inSection) html += '</div>';
-				const name = t.replace('### ', '').toLowerCase();
+				const rawTitle = t.replace('### ', '');
+				const name = rawTitle.toLowerCase().replace(/[^a-z0-9-]/g, '');
 				const icon = name === 'added' ? 'add-circle-outline'
 					: name === 'changed' ? 'swap-horizontal-outline'
 					: name === 'fixed' ? 'checkmark-circle-outline'
 					: 'remove-circle-outline';
-				html += `<div class="cl-section"><div class="cl-section-title ${name}"><ion-icon name="${icon}"></ion-icon>${t.replace('### ', '')}</div>`;
+				html += `<div class="cl-section"><div class="cl-section-title ${name}"><ion-icon name="${icon}"></ion-icon>${escapeHtml(rawTitle)}</div>`;
 				inSection = true;
 				continue;
 			}
@@ -54,7 +64,7 @@ export default class ChangelogService {
 			const listMatch = line.match(/^(\s*)([-*]) (.+)$/);
 			if (listMatch) {
 				const depth = Math.floor(listMatch[1].length / 2);
-				const content = listMatch[3];
+				const content = escapeHtml(listMatch[3]);
 				const targetDepth = depth + 1;
 
 				if (targetDepth > listDepth) {

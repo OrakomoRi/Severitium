@@ -44,26 +44,37 @@
 	let bootCurtainTimer = 0;
 	let bootCurtainObserver = null;
 
+	function hasLoadingScreen() {
+		return Boolean(document.querySelector('.Severitium--loading-screen'));
+	}
+
 	function mountBootCurtain() {
-		if (bootCurtainDismissed || document.getElementById(BOOT_CURTAIN_ID)) return true;
+		if (bootCurtainDismissed) return true;
+		if (hasLoadingScreen()) {
+			removeBootCurtain();
+			return true;
+		}
+		if (document.getElementById(BOOT_CURTAIN_ID)) return true;
 		const root = document.documentElement;
 		if (!root) return false;
 		const style = document.createElement('style');
 		style.id = BOOT_CURTAIN_ID;
-		style.textContent = 'html{background:#000!important}html::before{content:"";position:fixed;inset:0;background:#000;z-index:2147483647;pointer-events:none}';
+		style.textContent = 'html{background:#000!important}html::before{content:"";position:fixed;inset:0;background:#000;z-index:7999;pointer-events:none}';
 		root.appendChild(style);
 		return true;
 	}
 
 	function addBootCurtain() {
-		if (mountBootCurtain() || bootCurtainObserver) return;
+		mountBootCurtain();
+		if (bootCurtainDismissed || bootCurtainObserver) return;
 		bootCurtainObserver = new MutationObserver(() => {
-			if (mountBootCurtain()) {
-				bootCurtainObserver.disconnect();
-				bootCurtainObserver = null;
+			if (hasLoadingScreen()) {
+				removeBootCurtain();
+				return;
 			}
+			mountBootCurtain();
 		});
-		bootCurtainObserver.observe(document, { childList: true });
+		bootCurtainObserver.observe(document, { childList: true, subtree: true });
 	}
 
 	function removeBootCurtain() {

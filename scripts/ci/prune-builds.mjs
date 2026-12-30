@@ -4,6 +4,8 @@ import path from 'node:path';
 
 const STABLE_RE = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 const KEEP_FILES = new Set([
+	'loader.min.js',
+	'loader-v2.min.js',
 	'script.release.min.js',
 	'style.release.min.css',
 	'icons.release.min.css',

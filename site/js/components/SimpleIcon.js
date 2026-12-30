@@ -1,9 +1,10 @@
 const cache = new Map();
+const SAFE_ICON_NAME_RE = /^[a-z0-9-]+$/i;
 
 export default class SimpleIcon extends HTMLElement {
 	async connectedCallback() {
 		const name = this.getAttribute('name');
-		if (!name) return;
+		if (!name || !SAFE_ICON_NAME_RE.test(name)) return;
 
 		const shadow = this.attachShadow({ mode: 'open' });
 
@@ -28,6 +29,7 @@ export default class SimpleIcon extends HTMLElement {
 			svg = cache.get(name);
 		} else {
 			const r = await fetch(`site/images/icons/${name}.svg`);
+			if (!r.ok) return;
 			svg = await r.text();
 			cache.set(name, svg);
 		}

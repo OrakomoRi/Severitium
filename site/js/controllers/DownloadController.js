@@ -23,13 +23,13 @@ export default class DownloadController {
 				el.addEventListener('click', async e => {
 					e.preventDefault();
 					await this._fetchStable();
-					window.open(this._clientUrl(file), '_blank');
+					window.open(this._clientUrl(file), '_blank', 'noopener,noreferrer');
 				});
 			} else {
 				el.addEventListener('click', async e => {
 					e.preventDefault();
 					await this._fetchStable();
-					window.open(this._stableUrl(file), '_blank');
+					window.open(this._stableUrl(file), '_blank', 'noopener,noreferrer');
 				});
 			}
 		}
@@ -43,7 +43,7 @@ export default class DownloadController {
 			});
 			el.addEventListener('click', e => {
 				e.preventDefault();
-				window.open(`${WEBSITE_BASE}/${file}?t=${Date.now()}`, '_blank');
+				window.open(`${WEBSITE_BASE}/${file}?t=${Date.now()}`, '_blank', 'noopener,noreferrer');
 			});
 		}
 
@@ -54,7 +54,7 @@ export default class DownloadController {
 			el.addEventListener('click', async e => {
 				e.preventDefault();
 				await this._fetchVibeTO();
-				window.open(this._vibeTOUrl(file), '_blank');
+				window.open(this._vibeTOUrl(file), '_blank', 'noopener,noreferrer');
 			});
 		}
 	}

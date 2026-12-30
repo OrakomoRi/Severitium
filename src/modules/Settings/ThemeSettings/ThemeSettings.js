@@ -373,10 +373,20 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 			
 			// Merge with new variables
 			Object.assign(existingVars, vars || {});
-			
+
+			const SAFE_VAR_NAME_RE = /^--[a-z0-9-]+$/i;
+			const UNSAFE_CSS_VALUE_RE = /[;{}\r\n\0]|\/\*|\*\/|url\s*\(|@import|expression\s*\(/i;
+
 			// Build new CSS
 			const varsCSS = Object.entries(existingVars)
-				.map(([key, value]) => `  ${key}: ${value};`)
+				.map(([key, rawValue]) => {
+					const name = key.startsWith('--') ? key : `--${key}`;
+					if (!SAFE_VAR_NAME_RE.test(name)) return null;
+					const value = String(rawValue ?? '').trim();
+					if (!value || value.length > 256 || UNSAFE_CSS_VALUE_RE.test(value)) return null;
+					return `  ${name}: ${value};`;
+				})
+				.filter(Boolean)
 				.join('\n');
 			
 			const newCSS = `:root {\n${varsCSS}\n}`;

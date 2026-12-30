@@ -1,7 +1,7 @@
 (function () {
 	'use strict';
 
-	const CLIENT_VERSION = '1.10.0+build66';
+	const CLIENT_VERSION = '1.10.0+build67';
 
 	const isLogging = false;
 	const BOOT_CURTAIN_ID = 'severitium-boot-curtain';
@@ -9,26 +9,37 @@
 	let bootCurtainTimer = 0;
 	let bootCurtainObserver = null;
 
+	function hasLoadingScreen() {
+		return Boolean(document.querySelector('.Severitium--loading-screen'));
+	}
+
 	function mountBootCurtain() {
-		if (bootCurtainDismissed || document.getElementById(BOOT_CURTAIN_ID)) return true;
+		if (bootCurtainDismissed) return true;
+		if (hasLoadingScreen()) {
+			removeBootCurtain();
+			return true;
+		}
+		if (document.getElementById(BOOT_CURTAIN_ID)) return true;
 		const root = document.documentElement;
 		if (!root) return false;
 		const style = document.createElement('style');
 		style.id = BOOT_CURTAIN_ID;
-		style.textContent = 'html{background:#000!important}html::before{content:"";position:fixed;inset:0;background:#000;z-index:2147483647;pointer-events:none}';
+		style.textContent = 'html{background:#000!important}html::before{content:"";position:fixed;inset:0;background:#000;z-index:7999;pointer-events:none}';
 		root.appendChild(style);
 		return true;
 	}
 
 	function addBootCurtain() {
-		if (mountBootCurtain() || bootCurtainObserver) return;
+		mountBootCurtain();
+		if (bootCurtainDismissed || bootCurtainObserver) return;
 		bootCurtainObserver = new MutationObserver(() => {
-			if (mountBootCurtain()) {
-				bootCurtainObserver.disconnect();
-				bootCurtainObserver = null;
+			if (hasLoadingScreen()) {
+				removeBootCurtain();
+				return;
 			}
+			mountBootCurtain();
 		});
-		bootCurtainObserver.observe(document, { childList: true });
+		bootCurtainObserver.observe(document, { childList: true, subtree: true });
 	}
 
 	function removeBootCurtain() {
@@ -240,7 +251,17 @@
 		}
 	});
 
-	const LOADER_URL = 'https://severitium-builds.vercel.app/loader.min.js';
+	const STABLE_SEMVER_RE = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
+	const STABLE_BASE = CLIENT_VERSION.match(/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)/)?.[0] || '';
+	const IS_PRERELEASE = Boolean(CLIENT_VERSION && STABLE_BASE && !STABLE_SEMVER_RE.test(CLIENT_VERSION));
+	const LOADER_STAMP = Date.now();
+	const ROOT_LOADER_URL = `https://severitium-builds.vercel.app/loader.min.js?v=${encodeURIComponent(CLIENT_VERSION)}&t=${LOADER_STAMP}`;
+	const LOADER_URLS = IS_PRERELEASE
+		? [
+			`https://severitium-builds.vercel.app/versions/${STABLE_BASE}/${CLIENT_VERSION}/loader.min.js?t=${LOADER_STAMP}`,
+			ROOT_LOADER_URL
+		]
+		: [ROOT_LOADER_URL];
 
 	Object.defineProperty(window, '__SEVERITIUM__', {
 		value: Object.freeze({
@@ -252,20 +273,41 @@
 	});
 
 	async function loadLoader() {
-		let response;
-		const loaderRequestUrl = `${LOADER_URL}?t=${Date.now()}`;
+		let lastError = null;
+		let lastStatus = 'N/A';
+		let lastUrl = LOADER_URLS[0];
 
 		try {
 			if (!bootCurtainDismissed) {
 				bootCurtainTimer = setTimeout(removeBootCurtain, 10000);
 			}
-			response = await modAPI.fetch(loaderRequestUrl);
 
-			if (!response.ok && response.status !== 304) {
-				throw new Error(`HTTP ${response.status}`);
+			let data = null;
+			for (const url of LOADER_URLS) {
+				lastUrl = url;
+				try {
+					const response = await modAPI.fetch(url);
+					lastStatus = response?.status ?? 'N/A';
+					if (!response.ok && response.status !== 304) {
+						lastError = new Error(`HTTP ${response.status}`);
+						continue;
+					}
+					const text = await response.text();
+					const trimmed = text.trimStart();
+					if (!trimmed || trimmed.startsWith('<')) {
+						lastError = new Error('Received non-JS response');
+						continue;
+					}
+					data = text;
+					break;
+				} catch (err) {
+					lastError = err;
+				}
 			}
 
-			const data = await response.text();
+			if (!data) {
+				throw lastError || new Error('Empty loader script');
+			}
 
 			const script = document.createElement('script');
 			script.textContent = data;
@@ -289,7 +331,7 @@
 
 			console.log('[Severitium] Loader script loaded successfully');
 		} catch (error) {
-			console.error(`[Severitium] Failed to load loader script!\nError: ${error}\nStatus: ${response?.status ?? 'N/A'}\nLoader URL: ${loaderRequestUrl}`);
+			console.error(`[Severitium] Failed to load loader script!\nError: ${error}\nStatus: ${lastStatus}\nLoader URL: ${lastUrl}`);
 			removeBootCurtain();
 		}
 	}
