@@ -1,0 +1,166 @@
+name: Channel Builds
+
+on:
+  push:
+    branches-ignore:
+      - main
+      - builds
+      - builds-slim
+    paths-ignore:
+      - "site/**"
+      - "images/**"
+      - "index.html"
+      - "**/*.md"
+  delete:
+
+permissions: {}
+
+concurrency:
+  group: builds-branch
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Typecheck (if TypeScript enabled)
+        if: hashFiles('tsconfig.json') != ''
+        run: npx tsc --noEmit
+
+      - name: Build channel artifacts
+        run: |
+          set -euo pipefail
+          COMMIT_ISO=$(git log -1 --format=%cI HEAD)
+          VERSION=$(jq -r .version package.json)
+          npm run build
+          OUTPUT_DIR=dist BUILD_TIMESTAMP="$COMMIT_ISO" npm run build:css
+          OUTPUT_DIR=dist VERSION="$VERSION" BUILD_TIMESTAMP="$COMMIT_ISO" npm run build:vars
+          OUTPUT_DIR=dist npm run build:icons
+
+      - name: Test
+        if: hashFiles('tests/run.js') != ''
+        env:
+          CI: "true"
+        run: npm test
+
+      - name: Publish channel to builds branch
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          CHANNEL=$(printf '%s' "$BRANCH" | tr -c 'A-Za-z0-9._-' '-' | sed 's/^-*//;s/-*$//')
+          if [ -z "$CHANNEL" ]; then
+            echo "::error::Invalid branch channel name for ${BRANCH}"
+            exit 1
+          fi
+
+          VERSION=$(jq -r .version package.json)
+          BUILDS="$RUNNER_TEMP/builds"
+          rm -rf "$BUILDS"
+
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git fetch --no-tags --depth=50 origin +refs/heads/builds:refs/remotes/origin/builds
+          git worktree add --detach "$BUILDS" origin/builds
+
+          cleanup() { git worktree remove --force "$BUILDS" 2>/dev/null || true; }
+          trap cleanup EXIT
+
+          DEST="$BUILDS/channels/$CHANNEL"
+          rm -rf "$DEST"
+          mkdir -p "$DEST"
+
+          [ -f dist/loader.min.js ]          && cp dist/loader.min.js          "$DEST/loader.min.js"
+          [ -f dist/loader-v2.min.js ]       && cp dist/loader-v2.min.js       "$DEST/loader-v2.min.js"
+          [ -f dist/update-toast.min.js ]    && cp dist/update-toast.min.js    "$DEST/update-toast.min.js"
+          cp dist/script.release.min.js "$DEST/script.release.min.js"
+          cp dist/style.release.min.css "$DEST/style.release.min.css"
+          [ -f dist/icons.release.min.css ]  && cp dist/icons.release.min.css  "$DEST/icons.release.min.css"
+          [ -f dist/variables.json ]         && cp dist/variables.json         "$DEST/variables.json"
+          [ -f src/assets/preload/ImageModules.json ] && cp src/assets/preload/ImageModules.json "$DEST/ImageModules.json"
+
+          jq -n \
+            --arg branch "$BRANCH" \
+            --arg channel "$CHANNEL" \
+            --arg commit "$GITHUB_SHA" \
+            --arg version "$VERSION" \
+            --arg date "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            '{branch: $branch, channel: $channel, commit: $commit, version: $version, date: $date}' \
+            > "$DEST/build.json"
+
+          git -C "$BUILDS" add --force "channels/$CHANNEL"
+          if git -C "$BUILDS" diff --cached --quiet; then
+            echo "No channel changes for ${CHANNEL}"
+            exit 0
+          fi
+
+          git -C "$BUILDS" commit -m "channel $CHANNEL: ${GITHUB_SHA::7}"
+
+          for attempt in 1 2 3; do
+            if git -C "$BUILDS" push origin HEAD:builds; then
+              exit 0
+            fi
+            git -C "$BUILDS" fetch --no-tags --depth=50 origin +refs/heads/builds:refs/remotes/origin/builds
+            git -C "$BUILDS" rebase origin/builds
+          done
+          exit 1
+
+  remove:
+    if: github.event_name == 'delete' && github.event.ref_type == 'branch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Remove deleted branch channel
+        env:
+          BRANCH: ${{ github.event.ref }}
+        run: |
+          set -euo pipefail
+          CHANNEL=$(printf '%s' "$BRANCH" | tr -c 'A-Za-z0-9._-' '-' | sed 's/^-*//;s/-*$//')
+          BUILDS="$RUNNER_TEMP/builds"
+          rm -rf "$BUILDS"
+
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git fetch --no-tags --depth=50 origin +refs/heads/builds:refs/remotes/origin/builds
+          git worktree add --detach "$BUILDS" origin/builds
+
+          cleanup() { git worktree remove --force "$BUILDS" 2>/dev/null || true; }
+          trap cleanup EXIT
+
+          if [ -z "$CHANNEL" ] || [ ! -d "$BUILDS/channels/$CHANNEL" ]; then
+            echo "No channel to remove for $BRANCH"
+            exit 0
+          fi
+
+          git -C "$BUILDS" rm -r --quiet "channels/$CHANNEL"
+          git -C "$BUILDS" commit -m "remove channel $CHANNEL"
+
+          for attempt in 1 2 3; do
+            if git -C "$BUILDS" push origin HEAD:builds; then
+              exit 0
+            fi
+            git -C "$BUILDS" fetch --no-tags --depth=50 origin +refs/heads/builds:refs/remotes/origin/builds
+            git -C "$BUILDS" rebase origin/builds
+          done
+          exit 1

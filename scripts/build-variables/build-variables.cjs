@@ -17,8 +17,11 @@ function parseVariables(css) {
 		const varMatches = rootMatch[1].match(/--[^:;]+:[^;]+;/g);
 		if (varMatches) {
 			for (const match of varMatches) {
-				const [prop, val] = match.split(':').map(s => s.trim());
-				if (prop && val) variables[prop] = val.replace(';', '').trim();
+				const colonIdx = match.indexOf(':');
+				if (colonIdx === -1) continue;
+				const prop = match.slice(0, colonIdx).trim();
+				const val = match.slice(colonIdx + 1).replace(/;$/, '').trim();
+				if (prop && val) variables[prop] = val;
 			}
 		}
 	}
@@ -48,9 +51,10 @@ function main() {
 	console.log(`Written: ${path.relative(ROOT, outMin)}`);
 
 	const variables = parseVariables(css);
+	const timestamp = process.env.BUILD_TIMESTAMP || new Date().toISOString();
 	fs.writeFileSync(outJSON, JSON.stringify({
 		version: VERSION,
-		timestamp: new Date().toISOString(),
+		timestamp,
 		variables,
 	}, null, 2), 'utf8');
 	console.log(`Written: ${path.relative(ROOT, outJSON)}`);

@@ -15,10 +15,6 @@ logs/
 # Node modules
 node_modules/
 
-# Dependency lock files
-package-lock.json
-*/package-lock.json
-
 # OS files
 .DS_Store
 Thumbs.db

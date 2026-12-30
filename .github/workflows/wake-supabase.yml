@@ -2,17 +2,28 @@ name: Wake up Supabase
 
 on:
   schedule:
-    - cron: '0 0 * * *'  # Run every day at 00:00 UTC
+    - cron: '0 0 */3 * *'  # Run every 3 days at 00:00 UTC (Supabase pauses after 7 days of inactivity)
+  workflow_dispatch:
 
-  workflow_dispatch:  # Ability to run manually
+permissions: {}
 
 jobs:
   ping_supabase:
     runs-on: ubuntu-latest
-
+    timeout-minutes: 2
     steps:
-      - name: Wake up Supabase
+      - name: Wake up Supabase via read-only RPC ping
+        env:
+          SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
+          SUPABASE_PUBLIC_KEY: ${{ secrets.SUPABASE_PUBLIC_KEY }}
         run: |
-          curl 'https://${{ secrets.SUPABASE_PROJECT_ID }}.supabase.co/rest/v1/users?limit=1' \
-          -H "apikey: ${{ secrets.SUPABASE_PUBLIC_KEY }}" \
-          -H "Authorization: Bearer ${{ secrets.SUPABASE_PUBLIC_KEY }}"
+          set -euo pipefail
+          BODY=$(curl --fail-with-body --show-error --silent \
+            --connect-timeout 10 --max-time 20 \
+            -X POST "https://${SUPABASE_PROJECT_ID}.supabase.co/rest/v1/rpc/ping" \
+            -H "apikey: ${SUPABASE_PUBLIC_KEY}" \
+            -H "Authorization: Bearer ${SUPABASE_PUBLIC_KEY}" \
+            -H "Content-Type: application/json" \
+            -d '{}')
+          echo "Ping response: ${BODY}"
+          [ "$BODY" = "true" ]

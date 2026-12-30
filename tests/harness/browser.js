@@ -120,6 +120,9 @@ export async function launchBrowser({
 		'--window-size=1280,800',
 		'about:blank',
 	];
+	if (process.platform === 'linux' && (process.env.CI === 'true' || process.env.SEVERITIUM_TEST_NO_SANDBOX === '1')) {
+		args.splice(1, 0, '--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage');
+	}
 
 	const child = spawn(browserBin, args, {
 		stdio: ['ignore', 'ignore', 'pipe'],

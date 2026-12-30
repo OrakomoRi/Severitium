@@ -8,6 +8,11 @@ on:
       - "package.json"
   workflow_dispatch:
     inputs:
+      keep_prerelease:
+        description: "How many latest prerelease (+build/-alpha) folders to keep on builds"
+        required: false
+        default: "5"
+        type: string
       keep_ready:
         description: "How many latest READY deployments to keep"
         required: false
@@ -29,16 +34,18 @@ on:
         default: false
         type: boolean
 
-permissions:
-  contents: write
+permissions: {}
 
 concurrency:
-  group: auto-build-and-release
+  group: builds-branch
   cancel-in-progress: false
 
 jobs:
   build-and-release:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
     outputs:
       builds_sha: ${{ steps.publish.outputs.builds_sha }}
       pushed: ${{ steps.publish.outputs.pushed }}
@@ -52,6 +59,7 @@ jobs:
         uses: actions/setup-node@v6
         with:
           node-version: "24"
+          cache: npm
 
       - name: Find commits to build
         id: find
@@ -63,6 +71,8 @@ jobs:
             git show "${rev}:package.json" 2>/dev/null | jq -r '.version // empty' || true
           }
 
+          semver_regex='^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
+
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             CANDIDATES=$(git rev-parse HEAD)
           else
@@ -71,7 +81,14 @@ jobs:
             if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then
               CANDIDATES="$AFTER"
             else
-              CANDIDATES=$(git log --reverse --format="%H" "${BEFORE}..${AFTER}" -- package.json)
+              # Build any stable X.Y.Z commits in the push range plus HEAD (never waste CI on intermediate +buildN history)
+              CANDIDATES=""
+              for rev in $(git log --reverse --format="%H" "${BEFORE}..${AFTER}" -- package.json); do
+                v=$(version_of "$rev")
+                if [ "$rev" = "$AFTER" ] || [[ "$v" =~ $semver_regex ]]; then
+                  CANDIDATES="${CANDIDATES}${rev}"$'\n'
+                fi
+              done
               if [ -z "$CANDIDATES" ]; then
                 CANDIDATES="$AFTER"
               fi
@@ -124,6 +141,7 @@ jobs:
         if: steps.find.outputs.count != '0'
         env:
           COMMITS_JSON: ${{ steps.find.outputs.commits }}
+          KEEP_PRERELEASE: ${{ inputs.keep_prerelease || '5' }}
         run: |
           set -euo pipefail
 
@@ -134,8 +152,13 @@ jobs:
           rm -rf "$WORKTREE" "$ARTIFACTS_ROOT" "$RELEASES_LIST"
           mkdir -p "$ARTIFACTS_ROOT"
           : > "$RELEASES_LIST"
+          PRUNE_SCRIPT=""
+          if [ -f "${GITHUB_WORKSPACE}/scripts/ci/prune-builds.mjs" ]; then
+            cp "${GITHUB_WORKSPACE}/scripts/ci/prune-builds.mjs" /tmp/prune-builds.mjs
+            PRUNE_SCRIPT="/tmp/prune-builds.mjs"
+          fi
 
-          git fetch origin builds 2>/dev/null || true
+          git fetch --no-tags origin +refs/heads/builds:refs/remotes/origin/builds 2>/dev/null || true
           if git show-ref --verify --quiet refs/remotes/origin/builds; then
             git worktree add --force -B builds "$WORKTREE" origin/builds
           else
@@ -161,59 +184,81 @@ jobs:
                   source: "/api/(.*)",
                   headers: [
                     { key: "Cache-Control", value: "public, max-age=0, must-revalidate" },
-                    { key: "Access-Control-Allow-Origin", value: "*" }
+                    { key: "Access-Control-Allow-Origin", value: "*" },
+                    { key: "X-Content-Type-Options", value: "nosniff" }
                   ]
                 },
                 {
                   source: "/loader.min.js",
                   headers: [
                     { key: "Cache-Control", value: "no-store" },
-                    { key: "Access-Control-Allow-Origin", value: "*" }
+                    { key: "Access-Control-Allow-Origin", value: "*" },
+                    { key: "X-Content-Type-Options", value: "nosniff" }
+                  ]
+                },
+                {
+                  source: "/loader-v2.min.js",
+                  headers: [
+                    { key: "Cache-Control", value: "no-store" },
+                    { key: "Access-Control-Allow-Origin", value: "*" },
+                    { key: "X-Content-Type-Options", value: "nosniff" }
+                  ]
+                },
+                {
+                  source: "/channels/(.*)",
+                  headers: [
+                    { key: "Cache-Control", value: "no-store" },
+                    { key: "Access-Control-Allow-Origin", value: "*" },
+                    { key: "X-Content-Type-Options", value: "nosniff" }
                   ]
                 },
                 {
                   source: "/stable.json",
                   headers: [
                     { key: "Cache-Control", value: "public, max-age=0, must-revalidate" },
-                    { key: "Access-Control-Allow-Origin", value: "*" }
+                    { key: "Access-Control-Allow-Origin", value: "*" },
+                    { key: "X-Content-Type-Options", value: "nosniff" }
                   ]
                 },
                 {
                   source: "/versions.json",
                   headers: [
                     { key: "Cache-Control", value: "public, max-age=0, must-revalidate" },
-                    { key: "Access-Control-Allow-Origin", value: "*" }
+                    { key: "Access-Control-Allow-Origin", value: "*" },
+                    { key: "X-Content-Type-Options", value: "nosniff" }
                   ]
                 },
                 {
                   source: "/versions/(.*)",
                   headers: [
                     { key: "Cache-Control", value: "public, max-age=300, must-revalidate" },
-                    { key: "Access-Control-Allow-Origin", value: "*" }
+                    { key: "Access-Control-Allow-Origin", value: "*" },
+                    { key: "X-Content-Type-Options", value: "nosniff" }
                   ]
-                }
-              ],
-              rewrites: [
-                {
-                  source: "/versions/(.*)",
-                  destination: "/versions/$1"
                 }
               ]
             }' > "${WORKTREE}/vercel.json"
           fi
 
-          PREV_DEPS_HASH=""
+          PREV_LOCK_HASH=""
           ANY_COMMITTED=false
           semver_regex='^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
 
           for COMMIT in $(echo "$COMMITS_JSON" | jq -r '.[]'); do
             echo "=== Building commit ${COMMIT} ==="
             git checkout --force "$COMMIT"
-            rm -rf dist
+            git clean -fd -e node_modules
 
             VERSION=$(jq -r '.version // empty' package.json)
             if [ -z "$VERSION" ]; then
               echo "Version not found in package.json for ${COMMIT}"
+              exit 1
+            fi
+
+            USER_VER=$(grep -oE '^// @version[[:space:]]+\S+' release/severitium.user.js | awk '{print $3}')
+            CLIENT_VER=$(grep -oE "const CLIENT_VERSION = '[^']+';" release/severitium.client.js | sed -E "s/.*'([^']+)'.*/\1/")
+            if [ "$USER_VER" != "$VERSION" ] || [ "$CLIENT_VER" != "$VERSION" ]; then
+              echo "::error::Version mismatch! package.json=${VERSION}, user.js=${USER_VER}, client.js=${CLIENT_VER}"
               exit 1
             fi
 
@@ -229,25 +274,47 @@ jobs:
               exit 1
             fi
 
-            DEPS_HASH=$(jq -c '{dependencies,devDependencies}' package.json | sha256sum | awk '{print $1}')
-            if [ "$DEPS_HASH" != "$PREV_DEPS_HASH" ] || [ ! -d node_modules ]; then
-              npm install --no-audit --no-fund
-              PREV_DEPS_HASH="$DEPS_HASH"
+            MAJOR_VER=$(echo "$STABLE_BASE" | cut -d. -f1)
+
+            if [ ! -f package-lock.json ]; then
+              echo "::error::package-lock.json is required for deterministic npm ci builds"
+              exit 1
+            fi
+            LOCK_HASH=$(sha256sum package-lock.json | awk '{print $1}')
+            if [ "$LOCK_HASH" != "$PREV_LOCK_HASH" ] || [ ! -d node_modules ]; then
+              npm ci --no-audit --no-fund
+              PREV_LOCK_HASH="$LOCK_HASH"
             fi
 
+            if [ -f tsconfig.json ]; then
+              npx tsc --noEmit
+            fi
+
+            COMMIT_ISO=$(git log -1 --format=%cI "$COMMIT")
             VERSION_DIR="${ARTIFACTS_ROOT}/${VERSION}"
             rm -rf "$VERSION_DIR"
             mkdir -p "$VERSION_DIR"
 
-            npx rollup -c
-            cp dist/loader.min.js "${VERSION_DIR}/loader.min.js"
+            npm run build
+            [ -f dist/loader.min.js ]       && cp dist/loader.min.js       "${VERSION_DIR}/loader.min.js"
+            [ -f dist/loader-v2.min.js ]    && cp dist/loader-v2.min.js    "${VERSION_DIR}/loader-v2.min.js"
+            [ -f dist/update-toast.min.js ] && cp dist/update-toast.min.js "${VERSION_DIR}/update-toast.min.js"
             cp dist/script.release.min.js "${VERSION_DIR}/script.release.min.js"
 
-            OUTPUT_DIR="$VERSION_DIR" node scripts/build-css/build-css.cjs
-            OUTPUT_DIR="$VERSION_DIR" VERSION="$VERSION" node scripts/build-variables/build-variables.cjs
-            OUTPUT_DIR="$VERSION_DIR" node scripts/build-icons/build-icons.cjs
+            OUTPUT_DIR="$VERSION_DIR" BUILD_TIMESTAMP="$COMMIT_ISO" npm run build:css
+            OUTPUT_DIR="$VERSION_DIR" VERSION="$VERSION" BUILD_TIMESTAMP="$COMMIT_ISO" npm run build:vars
+            OUTPUT_DIR="$VERSION_DIR" npm run build:icons
 
+            if [ -f tests/run.js ]; then
+              CI=true npm test
+            fi
+
+            USER_JS=""
             CLIENT_JS=""
+            if [ -f release/severitium.user.js ]; then
+              cp release/severitium.user.js "${VERSION_DIR}/severitium.user.js"
+              USER_JS="${VERSION_DIR}/severitium.user.js"
+            fi
             if [ -f release/severitium.client.js ]; then
               cp release/severitium.client.js "${VERSION_DIR}/severitium.client.js"
               CLIENT_JS="${VERSION_DIR}/severitium.client.js"
@@ -259,13 +326,32 @@ jobs:
             TARGET_DIR="${WORKTREE}/versions/${STABLE_BASE}/${VERSION}"
             mkdir -p "$TARGET_DIR"
 
-            cp "${VERSION_DIR}/loader.min.js" "${WORKTREE}/loader.min.js"
+            # Update production root loader ONLY on stable X.Y.Z releases
+            # Major 1.x updates /loader.min.js; Major 2.x+ updates /loader-v2.min.js and never touches frozen v1 /loader.min.js
+            if [ "$IS_STABLE" = "true" ]; then
+              if [ "$MAJOR_VER" -ge 2 ]; then
+                if [ ! -f "${VERSION_DIR}/loader-v2.min.js" ]; then
+                  echo "::error::Major ${VERSION} must emit dist/loader-v2.min.js so /loader.min.js stays frozen on v1!"
+                  exit 1
+                fi
+                cp "${VERSION_DIR}/loader-v2.min.js" "${WORKTREE}/loader-v2.min.js"
+                if [ -f "${VERSION_DIR}/update-toast.min.js" ]; then
+                  cp "${VERSION_DIR}/update-toast.min.js" "${WORKTREE}/update-toast.min.js"
+                  cp "${VERSION_DIR}/update-toast.min.js" "${TARGET_DIR}/update-toast.min.js"
+                fi
+                if [ -d src/assets/images/webp ]; then
+                  mkdir -p "${WORKTREE}/assets/webp"
+                  cp -r src/assets/images/webp/. "${WORKTREE}/assets/webp/"
+                fi
+              else
+                cp "${VERSION_DIR}/loader.min.js" "${WORKTREE}/loader.min.js"
+              fi
+            fi
+
+            # Copy only the 4 runtime files (never bloat builds with unused .css / variables.css / variables.min.css)
             cp "${VERSION_DIR}/script.release.min.js" "${TARGET_DIR}/script.release.min.js"
             cp "${VERSION_DIR}/style.release.min.css" "${TARGET_DIR}/style.release.min.css"
-            [ -f "${VERSION_DIR}/variables.css" ]     && cp "${VERSION_DIR}/variables.css"     "${TARGET_DIR}/variables.css"
-            [ -f "${VERSION_DIR}/variables.min.css" ] && cp "${VERSION_DIR}/variables.min.css" "${TARGET_DIR}/variables.min.css"
-            [ -f "${VERSION_DIR}/variables.json" ]    && cp "${VERSION_DIR}/variables.json"    "${TARGET_DIR}/variables.json"
-            [ -f "${VERSION_DIR}/icons.release.css" ]     && cp "${VERSION_DIR}/icons.release.css"     "${TARGET_DIR}/icons.release.css"
+            [ -f "${VERSION_DIR}/variables.json" ]        && cp "${VERSION_DIR}/variables.json"        "${TARGET_DIR}/variables.json"
             [ -f "${VERSION_DIR}/icons.release.min.css" ] && cp "${VERSION_DIR}/icons.release.min.css" "${TARGET_DIR}/icons.release.min.css"
 
             jq \
@@ -300,8 +386,14 @@ jobs:
                 --arg version "$VERSION" \
                 --arg stable_base "$STABLE_BASE" \
                 --arg hash "$COMMIT" \
+                --arg user_js "$USER_JS" \
                 --arg client_js "$CLIENT_JS" \
-                '{version:$version,stable_base:$stable_base,hash:$hash,client_js:$client_js}' >> "$RELEASES_LIST"
+                --argjson major "$MAJOR_VER" \
+                '{version:$version,stable_base:$stable_base,hash:$hash,user_js:$user_js,client_js:$client_js,major:$major}' >> "$RELEASES_LIST"
+            fi
+
+            if [ -n "$PRUNE_SCRIPT" ]; then
+              KEEP_PRERELEASE="$KEEP_PRERELEASE" node "$PRUNE_SCRIPT" "$WORKTREE"
             fi
 
             git -C "$WORKTREE" add -A
@@ -314,7 +406,17 @@ jobs:
           done
 
           if [ "$ANY_COMMITTED" = "true" ]; then
-            git -C "$WORKTREE" push origin builds
+            for attempt in 1 2 3; do
+              if git -C "$WORKTREE" push origin HEAD:builds; then
+                break
+              fi
+              if [ "$attempt" -eq 3 ]; then
+                echo "::error::Failed to push builds after 3 attempts"
+                exit 1
+              fi
+              git -C "$WORKTREE" fetch --no-tags origin +refs/heads/builds:refs/remotes/origin/builds
+              git -C "$WORKTREE" rebase origin/builds
+            done
           fi
 
           BUILDS_SHA=$(git -C "$WORKTREE" rev-parse HEAD)
@@ -322,7 +424,7 @@ jobs:
           echo "pushed=$ANY_COMMITTED" >> "$GITHUB_OUTPUT"
 
       - name: Create GitHub releases
-        if: steps.publish.outputs.pushed == 'true'
+        if: steps.find.outputs.count != '0'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -335,7 +437,12 @@ jobs:
             VERSION=$(echo "$row" | jq -r '.version')
             STABLE_BASE=$(echo "$row" | jq -r '.stable_base')
             COMMIT_HASH=$(echo "$row" | jq -r '.hash')
+            USER_JS=$(echo "$row" | jq -r '.user_js')
             CLIENT_JS=$(echo "$row" | jq -r '.client_js')
+            MAJOR=$(echo "$row" | jq -r '.major')
+
+            LOADER_FILE="loader.min.js"
+            [ "$MAJOR" -ge 2 ] && LOADER_FILE="loader-v2.min.js"
 
             NOTES=$(printf '%s\n' \
               "## Severitium ${VERSION}" \
@@ -343,23 +450,23 @@ jobs:
               "Stable release built automatically." \
               "" \
               "**Download:**" \
-              "- [severitium.user.js](https://statically.io/gh/${{ github.repository }}@${COMMIT_HASH}/release/severitium.user.js)" \
+              "- [severitium.user.js](https://github.com/${{ github.repository }}/releases/download/${VERSION}/severitium.user.js)" \
               "- [severitium.client.js](https://github.com/${{ github.repository }}/releases/download/${VERSION}/severitium.client.js)" \
-              "- [loader.min.js](https://severitium-builds.vercel.app/loader.min.js)" \
+              "- [${LOADER_FILE}](https://severitium-builds.vercel.app/${LOADER_FILE})" \
               "- [script.release.min.js](https://severitium-builds.vercel.app/versions/${STABLE_BASE}/${VERSION}/script.release.min.js)" \
               "- [style.release.min.css](https://severitium-builds.vercel.app/versions/${STABLE_BASE}/${VERSION}/style.release.min.css)")
 
+            ASSETS=()
+            [ -n "$USER_JS" ] && [ -f "$USER_JS" ] && ASSETS+=("$USER_JS")
+            [ -n "$CLIENT_JS" ] && [ -f "$CLIENT_JS" ] && ASSETS+=("$CLIENT_JS")
+
             if gh release view "$VERSION" >/dev/null 2>&1; then
               gh release edit "$VERSION" --title "$VERSION" --notes "$NOTES"
-              if [ -n "$CLIENT_JS" ] && [ -f "$CLIENT_JS" ]; then
-                gh release upload "$VERSION" "$CLIENT_JS" --clobber
+              if [ "${#ASSETS[@]}" -gt 0 ]; then
+                gh release upload "$VERSION" "${ASSETS[@]}" --clobber
               fi
             else
-              if [ -n "$CLIENT_JS" ] && [ -f "$CLIENT_JS" ]; then
-                gh release create "$VERSION" "$CLIENT_JS" --title "$VERSION" --notes "$NOTES" --target "$COMMIT_HASH"
-              else
-                gh release create "$VERSION" --title "$VERSION" --notes "$NOTES" --target "$COMMIT_HASH"
-              fi
+              gh release create "$VERSION" "${ASSETS[@]}" --title "$VERSION" --notes "$NOTES" --target "$COMMIT_HASH"
             fi
           done < "$RELEASES_LIST"
 
@@ -367,6 +474,8 @@ jobs:
     needs: build-and-release
     if: always() && needs.build-and-release.result == 'success' && needs.build-and-release.outputs.pushed == 'true' && inputs.skip_cleanup != true
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
     env:
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
       VERCEL_SCOPE: ${{ secrets.VERCEL_SCOPE }}

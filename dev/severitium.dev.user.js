@@ -38,6 +38,7 @@
 	'use strict';
 
 	const LOCAL_SOURCE = 'http://localhost:4174/';
+	const CHANNELS_BASE = 'https://severitium-builds.vercel.app/channels/';
 	const BOOT_CURTAIN_ID = 'severitium-boot-curtain';
 	let bootCurtainDismissed = false;
 	let bootCurtainTimer = 0;
@@ -266,6 +267,15 @@
 
 	GM_registerMenuCommand('Use local build', () => {
 		GM_setValue('SeveritiumDevSource', LOCAL_SOURCE);
+		location.reload();
+	});
+
+	GM_registerMenuCommand('Use branch channel…', () => {
+		const branch = prompt('Branch name (e.g. v2)', 'v2');
+		if (!branch) return;
+		const safe = branch.trim().replace(/[^A-Za-z0-9._-]/g, '-').replace(/^-+|-+$/g, '');
+		if (!safe) return;
+		GM_setValue('SeveritiumDevSource', `${CHANNELS_BASE}${safe}/`);
 		location.reload();
 	});
 

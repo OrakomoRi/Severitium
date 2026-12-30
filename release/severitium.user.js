@@ -2,7 +2,7 @@
 
 // @name			Severitium
 // @namespace		TankiOnline
-// @version			1.10.0+build65
+// @version			1.10.0+build66
 // @description		Custom theme for Tanki Online
 // @author			OrakomoRi
 
@@ -234,7 +234,7 @@
 		GM_openInTab(updateUrl, { active: true });
 	});
 
-	const LOADER_URL = 'https://severitium-builds.vercel.app/loader.min.js';
+	const LOADER_URL = `https://severitium-builds.vercel.app/loader.min.js?v=${encodeURIComponent(GM_info?.script?.version || '')}&t=${Date.now()}`;
 
 	Object.defineProperty(unsafeWindow, '__SEVERITIUM__', {
 		value: Object.freeze({
