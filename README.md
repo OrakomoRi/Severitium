@@ -122,7 +122,7 @@ Samsung Internet|27+
 
 ### :sunny: Inspiration
 
-The idea for the background for the loading screen (canvas with stars) was ispired by [xeon](https://github.com/xeon-git).
+The idea for the background for the loading screen (canvas with stars) was inspired by [xeon](https://github.com/xeon-git).
 
 The idea of popups and alerts was inspired by [SweetAlert2](https://sweetalert2.github.io/).
 
