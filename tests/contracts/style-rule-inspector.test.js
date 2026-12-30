@@ -115,4 +115,58 @@ describe('StyleRuleInspector — behavioral contracts', () => {
 			assert.deepEqual(res.emptyIds, []);
 		});
 	});
+
+	it('enforces match: "exact" vs "like" in findElementsByStyleRule (kills M8)', async t => {
+		const moduleUrl = suite.requireModule(t, MODULE_PATH);
+		if (!moduleUrl) return;
+
+		await suite.withSandbox(async sandbox => {
+			const res = await sandbox.evaluate(async (mUrl, dUrl) => {
+				const { findElementsByStyleRule } = await import(mUrl);
+				const { createDynamicStyleSheet } = await import(dUrl);
+
+				createDynamicStyleSheet([
+					'.t-exact-bg { background-color: rgb(70, 80, 90); }',
+				]);
+
+				const el = document.createElement('div');
+				el.className = 't-scope-exact t-exact-bg';
+				el.dataset.id = 'exact-1';
+				document.body.appendChild(el);
+
+				const exactHit = [];
+				findElementsByStyleRule({
+					scope: '.t-scope-exact',
+					properties: ['background-color'],
+					match: 'exact',
+					value: 'rgb(70, 80, 90)',
+					callback: node => exactHit.push(node.dataset.id),
+				});
+
+				const exactPartialMiss = [];
+				findElementsByStyleRule({
+					scope: '.t-scope-exact',
+					properties: ['background-color'],
+					match: 'exact',
+					value: '70, 80, 90',
+					callback: node => exactPartialMiss.push(node.dataset.id),
+				});
+
+				const likePartialHit = [];
+				findElementsByStyleRule({
+					scope: '.t-scope-exact',
+					properties: ['background-color'],
+					match: 'like',
+					value: '70, 80, 90',
+					callback: node => likePartialHit.push(node.dataset.id),
+				});
+
+				return { exactHit, exactPartialMiss, likePartialHit };
+			}, moduleUrl, sandbox.runtimeUrl('dom.js'));
+
+			assert.deepEqual(res.exactHit, ['exact-1']);
+			assert.deepEqual(res.exactPartialMiss, []);
+			assert.deepEqual(res.likePartialHit, ['exact-1']);
+		});
+	});
 });

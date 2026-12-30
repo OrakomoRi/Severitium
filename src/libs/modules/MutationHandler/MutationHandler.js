@@ -8,17 +8,38 @@ const _pendingMutations = [];
 let _childListFlushScheduled = false;
 let _classObserverStarted = false;
 let _classFlushScheduled = false;
+let _bodyReady = Boolean(document.body);
 
-/** Call a subscriber; a throw is reported like an uncaught error and does not cancel the rest of the batch. */
+/** Call a subscriber; a throw is logged and does not cancel the rest of the batch. */
 function _invoke(fn, arg) {
 	try {
 		fn(arg);
 	} catch (e) {
-		reportError(e);
+		console.error('[Severitium]', e);
 	}
 }
 
-new MutationObserver(mutations => {
+/** Observe `document.body`, deferring cleanly if imported before `<body>` exists. */
+function _observeBody(observer, options, onStarted) {
+	if (document.body) {
+		_bodyReady = true;
+		observer.observe(document.body, options);
+		if (onStarted) onStarted();
+		return;
+	}
+
+	const waitRoot = document.documentElement || document;
+	const wait = new MutationObserver(() => {
+		if (!document.body) return;
+		wait.disconnect();
+		_bodyReady = true;
+		observer.observe(document.body, options);
+		if (onStarted) onStarted();
+	});
+	wait.observe(waitRoot, { childList: true });
+}
+
+const _childListObserver = new MutationObserver(mutations => {
 	for (const rec of mutations) _pendingMutations.push(rec);
 	if (_childListFlushScheduled) return;
 
@@ -29,14 +50,20 @@ new MutationObserver(mutations => {
 		for (const handler of _mutationHandlers) _invoke(handler, batch);
 		if (_watchEntries.length > 0) _dispatchWatchMutations(batch);
 	});
-}).observe(document.body, { childList: true, subtree: true });
+});
+
+_observeBody(_childListObserver, { childList: true, subtree: true }, () => {
+	for (const entry of _watchEntries) {
+		for (const el of document.querySelectorAll(entry.selector)) _attachEntry(entry, el);
+	}
+});
 
 /** Start the shared subtree `class` observer on first use; it serves every element in `_classTargets`. */
 function _ensureClassObserver() {
 	if (_classObserverStarted) return;
 	_classObserverStarted = true;
 
-	new MutationObserver(mutations => {
+	const classObserver = new MutationObserver(mutations => {
 		for (const { target } of mutations) {
 			if (_classTargets.has(target)) _pendingClassTargets.add(target);
 		}
@@ -54,7 +81,9 @@ function _ensureClassObserver() {
 				for (const cb of callbacks) _invoke(cb, target);
 			}
 		});
-	}).observe(document.body, { attributes: true, subtree: true, attributeFilter: ['class'] });
+	});
+
+	_observeBody(classObserver, { attributes: true, subtree: true, attributeFilter: ['class'] });
 }
 
 /** Pass `node` and each of its descendants that match the entry's selector to `handler`. */
@@ -152,8 +181,8 @@ function _dispatchWatchMutations(mutations) {
  * Register a handler for every `childList` mutation in the document.
  *
  * All handlers share one MutationObserver and receive the records batched once per animation frame,
- * before any `watchElement` callback for the same newly added nodes. A throwing handler is reported
- * through `reportError` and does not stop the others.
+ * before any `watchElement` callback for the same newly added nodes. A throwing handler is logged
+ * via `console.error` and does not stop the others.
  *
  * @param {(mutations: MutationRecord[]) => void} fn
  */
@@ -175,7 +204,7 @@ export function onMutation(fn) {
  *   callbacks after it stops matching: callbacks recompute state from the element itself.
  * - The appearance callback fires once per element instance; a non-class watcher fires it again when
  *   the same instance is re-inserted after its removal.
- * - A throwing callback is reported through `reportError` and does not stop the others.
+ * - A throwing callback is logged via `console.error` and does not stop the others.
  *
  * @param {string} selector
  * @param {(element: HTMLElement) => void} callback
@@ -201,5 +230,7 @@ export function watchElement(selector, callback, { attributeFilter = ['class'] }
 	_watchEntries.push(entry);
 	if (entry.extraObservers) _extraAttrEntries.push(entry);
 
-	for (const el of document.querySelectorAll(selector)) _attachEntry(entry, el);
+	if (_bodyReady && document.body) {
+		for (const el of document.querySelectorAll(selector)) _attachEntry(entry, el);
+	}
 }

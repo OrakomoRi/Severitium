@@ -299,7 +299,11 @@ describe('MutationHandler — failure isolation', () => {
 		await suite.withSandbox(async sandbox => {
 			const res = await sandbox.evaluate(async (mUrl, dUrl) => {
 				const reported = [];
-				window.reportError = e => reported.push(e.message);
+				const origConsoleError = console.error;
+				console.error = (...args) => {
+					const err = args.find(a => a instanceof Error);
+					if (err) reported.push(err.message);
+				};
 
 				const { onMutation, watchElement } = await import(mUrl);
 				const { flushMutationFrame } = await import(dUrl);
@@ -330,6 +334,7 @@ describe('MutationHandler — failure isolation', () => {
 
 				el.classList.add('changed');
 				await flushMutationFrame();
+				console.error = origConsoleError;
 
 				return { laterHandlerRuns, afterAppear, flakyCalls, steadyCalls, reported };
 			}, moduleUrl, sandbox.runtimeUrl('dom.js'));
@@ -654,6 +659,83 @@ describe('MutationHandler — resource & optimization invariants', () => {
 
 			assert.equal(res.afterTransient, res.baselineActive);
 			assert.equal(res.seenAttr, null);
+		});
+	});
+
+	it('re-fires appearance callback when an element detached during its first callback is re-inserted (kills M3)', async t => {
+		const moduleUrl = suite.requireModule(t, MODULE_PATH);
+		if (!moduleUrl) return;
+
+		await suite.withSandbox(async sandbox => {
+			const res = await sandbox.evaluate(async (mUrl, dUrl) => {
+				const { watchElement } = await import(mUrl);
+				const { flushMutationFrame } = await import(dUrl);
+
+				let calls = 0;
+				watchElement('.t-detach-self', el => {
+					calls += 1;
+					if (calls === 1) el.remove();
+				}, { attributeFilter: ['style'] });
+
+				const baselineActive = window.__probe.snapshot().activeObservers;
+				const el = document.createElement('div');
+				el.className = 't-detach-self';
+				document.body.appendChild(el);
+				await flushMutationFrame();
+				const afterDetachObservers = window.__probe.snapshot().activeObservers;
+
+				document.body.appendChild(el);
+				await flushMutationFrame();
+				const afterReinsertCalls = calls;
+
+				el.style.color = 'red';
+				await flushMutationFrame();
+
+				return {
+					afterDetachObservers,
+					baselineActive,
+					afterReinsertCalls,
+					afterStyleCalls: calls,
+				};
+			}, moduleUrl, sandbox.runtimeUrl('dom.js'));
+
+			assert.equal(res.afterDetachObservers, res.baselineActive);
+			assert.equal(res.afterReinsertCalls, 2);
+			assert.equal(res.afterStyleCalls, 3);
+		});
+	});
+
+	it('defers observation cleanly when imported before document.body exists', async t => {
+		const moduleUrl = suite.requireModule(t, MODULE_PATH);
+		if (!moduleUrl) return;
+
+		await suite.withSandbox(async sandbox => {
+			const res = await sandbox.evaluate(async (mUrl, dUrl) => {
+				document.body.remove();
+				const { watchElement } = await import(mUrl);
+				const { flushMutationFrame } = await import(dUrl);
+
+				const seen = [];
+				watchElement('.t-before-body', el => seen.push(el.dataset.id));
+
+				const body = document.createElement('body');
+				const item = document.createElement('div');
+				item.className = 't-before-body';
+				item.dataset.id = 'boot-1';
+				body.appendChild(item);
+				document.documentElement.appendChild(body);
+				await flushMutationFrame();
+
+				const later = document.createElement('div');
+				later.className = 't-before-body';
+				later.dataset.id = 'boot-2';
+				document.body.appendChild(later);
+				await flushMutationFrame();
+
+				return seen;
+			}, moduleUrl, sandbox.runtimeUrl('dom.js'));
+
+			assert.deepEqual(res.sort(), ['boot-1', 'boot-2']);
 		});
 	});
 

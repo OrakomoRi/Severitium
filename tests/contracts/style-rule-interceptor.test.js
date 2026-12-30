@@ -197,7 +197,11 @@ describe('StyleRuleInterceptor — behavioral contracts', () => {
 		await suite.withSandbox(async sandbox => {
 			const res = await sandbox.evaluate(async (mUrl, dUrl) => {
 				const reported = [];
-				window.reportError = e => reported.push(e.message);
+				const origConsoleError = console.error;
+				console.error = (...args) => {
+					const err = args.find(a => a instanceof Error);
+					if (err) reported.push(err.message);
+				};
 
 				const { createRuleWatcher } = await import(mUrl);
 				const { createDynamicStyleSheet } = await import(dUrl);
@@ -225,6 +229,7 @@ describe('StyleRuleInterceptor — behavioral contracts', () => {
 				el.className = 'iso-a';
 				const resolvedBefore = healthy.resolveElement(el);
 				sheet.deleteRule(0);
+				console.error = origConsoleError;
 
 				return {
 					index,
@@ -382,6 +387,80 @@ describe('StyleRuleInterceptor — behavioral contracts', () => {
 
 			if (res.skipped) return t.skip('bindInsert is not exported at this ref');
 			assert.deepEqual(res, [null, 'on']);
+		});
+	});
+
+	it('matches descendant selectors inside scope (kills M5)', async t => {
+		const moduleUrl = suite.requireModule(t, MODULE_PATH);
+		if (!moduleUrl) return;
+
+		await suite.withSandbox(async sandbox => {
+			const res = await sandbox.evaluate(async (mUrl, dUrl) => {
+				const { createRuleWatcher } = await import(mUrl);
+				const { createDynamicStyleSheet } = await import(dUrl);
+
+				const scopeRoot = document.createElement('div');
+				scopeRoot.className = 't-scoped';
+				const child = document.createElement('div');
+				child.className = 't-child';
+				scopeRoot.appendChild(child);
+				document.body.appendChild(scopeRoot);
+
+				const sheet = createDynamicStyleSheet();
+				const watcher = createRuleWatcher({
+					values: ['rgb(1, 2, 3)'],
+					properties: ['color'],
+					scope: '.t-scoped',
+				});
+				const events = [];
+				watcher.onInsert(m => events.push(m));
+
+				sheet.insertRule('.t-scoped .t-child { color: rgb(1, 2, 3); }');
+
+				return {
+					resolved: watcher.resolveElement(child),
+					events,
+				};
+			}, moduleUrl, sandbox.runtimeUrl('dom.js'));
+
+			assert.equal(res.resolved, 'rgb(1, 2, 3)');
+			assert.deepEqual(res.events, [{ value: 'rgb(1, 2, 3)', selector: '.t-scoped .t-child' }]);
+		});
+	});
+
+	it('falls back to remaining lower-priority rule when a higher-priority duplicate rule is deleted', async t => {
+		const moduleUrl = suite.requireModule(t, MODULE_PATH);
+		if (!moduleUrl) return;
+
+		await suite.withSandbox(async sandbox => {
+			const res = await sandbox.evaluate(async (mUrl, dUrl) => {
+				const { createRuleWatcher } = await import(mUrl);
+				const { createDynamicStyleSheet } = await import(dUrl);
+				const { sheet } = createDynamicStyleSheet();
+
+				const watcher = createRuleWatcher({
+					values: ['rgb(1, 1, 1)', 'rgb(2, 2, 2)'],
+					properties: ['color'],
+				});
+
+				sheet.insertRule('.dup-target { color: rgb(2, 2, 2); }', 0);
+				sheet.insertRule('.dup-target { color: rgb(1, 1, 1); }', 1);
+
+				const el = document.createElement('div');
+				el.className = 'dup-target';
+
+				const beforeDelete = watcher.resolveElement(el);
+				sheet.deleteRule(1);
+				const afterDeleteHigher = watcher.resolveElement(el);
+				sheet.deleteRule(0);
+				const afterDeleteAll = watcher.resolveElement(el);
+
+				return { beforeDelete, afterDeleteHigher, afterDeleteAll };
+			}, moduleUrl, sandbox.runtimeUrl('dom.js'));
+
+			assert.equal(res.beforeDelete, 'rgb(1, 1, 1)');
+			assert.equal(res.afterDeleteHigher, 'rgb(2, 2, 2)');
+			assert.equal(res.afterDeleteAll, '');
 		});
 	});
 });

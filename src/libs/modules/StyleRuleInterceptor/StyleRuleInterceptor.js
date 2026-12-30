@@ -13,8 +13,8 @@ const _watchers = new Set();
 
 /**
  * @typedef {object} CacheEntry
- * @property {number} rank - Index in `values` of the cached value; lower wins
- * @property {CSSStyleRule} rule - The rule the value came from, to evict it on `deleteRule`
+ * @property {number} rank - Lowest index in `values` among active rules; lower wins
+ * @property {Array<{ rank: number, rule: CSSStyleRule }>} entries - Active rules sorted by rank ascending
  */
 
 /**
@@ -24,13 +24,13 @@ const _watchers = new Set();
  * @property {() => void} destroy
  */
 
-/** Call `method` on every watcher; a throw is reported and reaches neither the other watchers nor the caller. */
+/** Call `method` on every watcher; a throw is logged and reaches neither the other watchers nor the caller. */
 function _forEachWatcher(method, ...args) {
 	for (const watcher of _watchers) {
 		try {
 			watcher[method](...args);
 		} catch (e) {
-			reportError(e);
+			console.error('[Severitium]', e);
 		}
 	}
 }
@@ -58,7 +58,7 @@ function _installProxy() {
 				const cssRule = this.cssRules[insertedIndex];
 				if (cssRule?.selectorText && cssRule.style) _forEachWatcher('_process', cssRule);
 			} catch (e) {
-				reportError(e);
+				console.error('[Severitium]', e);
 			}
 		}
 		return insertedIndex;
@@ -70,7 +70,7 @@ function _installProxy() {
 			try {
 				cssRule = this.cssRules[index] ?? null;
 			} catch (e) {
-				reportError(e);
+				console.error('[Severitium]', e);
 			}
 		}
 		const result = _delete.apply(this, arguments);
@@ -96,9 +96,9 @@ function _installProxy() {
  *   in priority order: when an element matches several cached rules, the value listed first wins
  * @param {string[]} [options.properties=['background', 'background-color']] - Properties to inspect
  * @param {string|null} [options.scope=null] - Cache a rule only if an element currently in the DOM
- *   matches both `scope` and the rule's selector (`scope:is(selector)`). A rule inserted before such
- *   an element exists is dropped for good and never reaches `onInsert`, so use it only when the scoped
- *   elements are guaranteed to render before their CSS.
+ *   matches `selector` on or inside `scope` (`scope:is(selector), scope :is(selector)`). A rule
+ *   inserted before such an element exists is dropped for good and never reaches `onInsert`, so use
+ *   it only when the scoped elements are guaranteed to render before their CSS.
  * @returns {RuleWatcher}
  */
 export function createRuleWatcher({
@@ -118,9 +118,13 @@ export function createRuleWatcher({
 	const complexCache = new Map();
 	const insertListeners = [];
 
-	/** Whether an element in the DOM matches both `scope` and `selector`. */
+	/** Whether an element in the DOM matches `selector` on `scope` or inside `scope`. */
 	function _matchesScope(selector) {
-		return document.querySelector(`${scope}:is(${selector})`) !== null;
+		try {
+			return document.querySelector(`${scope}:is(${selector}), ${scope} :is(${selector})`) !== null;
+		} catch (e) {
+			return false;
+		}
 	}
 
 	/** Index in `values` of the highest-priority value found in the inspected properties, or -1. */
@@ -147,7 +151,7 @@ export function createRuleWatcher({
 		return simpleMatch ? [classCache, simpleMatch[1]] : [complexCache, selector];
 	}
 
-	/** Cache the rule's value unless the selector already holds an equal or higher-priority one, then notify. */
+	/** Cache the rule's value, retaining lower-priority fallbacks on eviction, and notify on priority gain. */
 	function _process(rule) {
 		const selector = rule.selectorText;
 		if (_transientSelectorRe.test(selector)) return;
@@ -157,34 +161,51 @@ export function createRuleWatcher({
 
 		const [cache, key] = _cacheFor(selector);
 		const known = cache.get(key);
-		if (known && known.rank <= rank) return;
+		if (known && known.entries.some(item => item.rule === rule)) return;
 
-		if (cache === complexCache) {
-			// Validated once here, so resolveElement() and onInsert subscribers can call matches() unguarded
-			try {
-				document.documentElement.matches(selector);
-			} catch (e) {
-				return;
+		if (!known) {
+			if (cache === complexCache) {
+				// Validated once here, so resolveElement() and onInsert subscribers can call matches() unguarded
+				try {
+					document.documentElement.matches(selector);
+				} catch (e) {
+					return;
+				}
 			}
+			if (scope && !_matchesScope(selector)) return;
 		}
-		if (scope && !_matchesScope(selector)) return;
 
-		cache.set(key, { rank, rule });
+		const prevBestRank = known ? known.rank : Infinity;
+		const entries = known ? known.entries : [];
+		entries.push({ rank, rule });
+		entries.sort((a, b) => a.rank - b.rank);
+		cache.set(key, { rank: entries[0].rank, entries });
+
+		if (rank >= prevBestRank) return;
 
 		const match = { value: values[rank], selector };
 		for (const cb of insertListeners) {
 			try {
 				cb(match);
 			} catch (e) {
-				reportError(e);
+				console.error('[Severitium]', e);
 			}
 		}
 	}
 
-	/** Drop the cached entry if it came from the deleted rule. */
+	/** Drop the deleted rule and fall back to the next-best active rule for the same selector if any. */
 	function _evict(rule) {
 		const [cache, key] = _cacheFor(rule.selectorText);
-		if (cache.get(key)?.rule === rule) cache.delete(key);
+		const known = cache.get(key);
+		if (!known) return;
+		const idx = known.entries.findIndex(item => item.rule === rule);
+		if (idx === -1) return;
+		known.entries.splice(idx, 1);
+		if (known.entries.length === 0) {
+			cache.delete(key);
+		} else {
+			known.rank = known.entries[0].rank;
+		}
 	}
 
 	const entry = { _process, _evict };
