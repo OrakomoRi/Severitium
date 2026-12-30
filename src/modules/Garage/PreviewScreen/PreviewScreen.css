@@ -39,7 +39,7 @@
 
 /* All direct children of garage parameters block */
 
-.TankParametersStyle-leftParamsContainer > *:not(:root) {
+.TankParametersStyle-leftParamsContainer > *:not(:root):not(.severitium-holiday) {
 	width: 100%;
 	height: -webkit-fit-content;
 	height: -moz-fit-content;

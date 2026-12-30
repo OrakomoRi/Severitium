@@ -1,6 +1,6 @@
 /* INFO */
 
-/* Header of challenges  */
+/* Header of challenges */
 
 .ChallengeInfoComponentStyle-parametrsChallenges {
 	position: absolute;
@@ -16,6 +16,14 @@
 	justify-content: flex-start;
 	gap: 1em;
 	padding: .5em 2em;
+}
+
+/* Dim bright seasonal challenge bottom wallpapers (e.g. snowy Elite Pass art) so bottom controls stay readable */
+
+.QuestsChallengesComponentStyle-containerParametrsChallenge > div:last-child:empty {
+	opacity: .38;
+	-webkit-filter: brightness(.7) saturate(.85);
+	        filter: brightness(.7) saturate(.85);
 }
 
 /* All elements inside the header */
@@ -1291,10 +1299,10 @@
 	margin: 0;
 	outline: none;
 	box-shadow: none;
-	background: var(--severitium-gray-button-background);
-	border: none; 
+	background: var(--severitium-dark-transparent-background4);
+	border: var(--severitium-gray-button-border-color) solid .1em;
 	border-radius: var(--severitium-border-radius);
-	opacity: .5;
+	opacity: .72;
 	pointer-events: none;
 }
 

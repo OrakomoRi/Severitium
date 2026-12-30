@@ -122,6 +122,31 @@
 	margin: 0;
 }
 
+/* PopupMessageComponent confirmation dialogs (e.g. Remove from friends list, Clan leave/expel):
+   stock parent uses align-items: flex-start without width: 100% on body wrapper */
+
+.ModalStyle-shaded > div:has(> .HeadlineComponentStyle-popupHeadlineContent):has(.DialogContainerComponentStyle-keyButton, .DialogContainerComponentStyle-enterButton) {
+	align-items: stretch;
+}
+
+.ModalStyle-shaded > div:has(> .HeadlineComponentStyle-popupHeadlineContent):has(.DialogContainerComponentStyle-keyButton, .DialogContainerComponentStyle-enterButton) > div:nth-child(2) {
+	width: 100%;
+	flex: 1 1 auto;
+	text-align: center;
+}
+
+.ModalStyle-shaded .FriendListComponentStyle-commonBlockText {
+	display: block;
+	width: 100%;
+	text-align: center;
+	line-height: 1.45;
+}
+
+.ModalStyle-shaded .FriendListComponentStyle-commonBlockText > span {
+	display: inline;
+	max-width: none;
+}
+
 /* Text of the modal window */
 
 .DialogContainerComponentStyle-contentContainer span[style*='color'i],

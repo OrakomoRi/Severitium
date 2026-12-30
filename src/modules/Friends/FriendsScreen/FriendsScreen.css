@@ -595,27 +595,40 @@
 
 .ModalStyle-shaded > div:has(.FriendListComponentStyle-commonBlockText > span) {
 	padding: 0;
+	align-items: stretch;
 }
 
 /* Header container */
 
 .ModalStyle-shaded > div:has(.FriendListComponentStyle-commonBlockText > span) .HeadlineComponentStyle-popupHeadlineContent {
-	padding: 1em;
+	width: 100%;
+	padding: 1em 3.25em 1em 1.25em;
+}
+
+/* Body wrapper */
+
+.ModalStyle-shaded > div:has(.FriendListComponentStyle-commonBlockText > span) > div:nth-of-type(2) {
+	width: 100%;
+	flex: 1 1 auto;
 }
 
 /* Content container */
 
 .ModalStyle-shaded > div:has(.FriendListComponentStyle-commonBlockText > span) .FriendListComponentStyle-commonBlockText {
-	display: flex;
-	flex-direction: column;
-	flex: 1 1 auto;
-	justify-content: center;
-	align-items: center;
-	padding: 1em;
+	display: block;
+	width: 100%;
+	padding: 1.25em 2em;
+	text-align: center;
+	line-height: 1.45;
+}
+
+.ModalStyle-shaded > div:has(.FriendListComponentStyle-commonBlockText > span) .FriendListComponentStyle-commonBlockText > span {
+	display: inline;
+	max-width: none;
 }
 
 /* Buttons container */
 
-.ModalStyle-shaded > div:has(.FriendListComponentStyle-commonBlockText > span) div:nth-of-type(3) {
+.ModalStyle-shaded > div:has(.FriendListComponentStyle-commonBlockText > span) > div:nth-of-type(3) {
 	padding: 1em;
 }

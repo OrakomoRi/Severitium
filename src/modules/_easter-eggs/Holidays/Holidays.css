@@ -174,17 +174,117 @@
 	width: fit-content;
 }
 
+/* Guarantee clean positioning context on non-positioned card hosts */
+
+:root[data-severitium-holiday] .ContainersComponentStyle-infoPanel .ContainersComponentStyle-possibleRewardsBlock,
+:root[data-severitium-holiday] .TankParametersStyle-leftParamsContainer,
+:root[data-severitium-holiday] .TanksPartComponentStyle-descriptionContainer .ItemDescriptionComponentStyle-captionDevice,
+:root[data-severitium-holiday] .PaintsCollectionComponentStyle-fullDescriptionPaint,
+:root[data-severitium-holiday] .PaintsCollectionComponentStyle-descriptionBlockCollection + .TanksPartComponentStyle-tankPartUpgrades,
+:root[data-severitium-holiday] .TanksPartComponentStyle-tankPartUpgrades > .GarageCommonStyle-animatedBlurredRightBlock,
+:root[data-severitium-holiday] .TanksPartComponentStyle-tankPartUpgrades > .GarageSuppliesComponentStyle-blockStats,
+:root[data-severitium-holiday] .NewShopCommonComponentStyle-commonContainer,
+:root[data-severitium-holiday] .ChallengePurchaseComponentStyle-infoPurchase,
+:root[data-severitium-holiday] .ChallengePurchaseComponentStyle-allLevel,
+:root[data-severitium-holiday] .ClanInfoComponentStyle-messageClan {
+	position: relative;
+}
+
+/* Keep Garage description text clear of its top-right corner ornament */
+
+:root[data-severitium-holiday] .TanksPartComponentStyle-descriptionContainer .ItemDescriptionComponentStyle-captionDevice {
+	padding-right: 1.45em;
+}
+
+:root[data-severitium-holiday] .PaintsCollectionComponentStyle-fullDescriptionPaint {
+	padding-right: 2.8em;
+}
+
+:root[data-severitium-holiday] .TanksPartComponentStyle-descriptionContainer .ItemDescriptionComponentStyle-captionDevice > .severitium-holiday-ornament {
+	height: clamp(2.8em, 38%, 3.5em);
+	translate: 30% -30%;
+	transform-origin: 70% 30%;
+}
+
+:root[data-severitium-holiday] .PaintsCollectionComponentStyle-fullDescriptionPaint > .severitium-holiday-ornament {
+	height: clamp(2.4em, 44%, 3.1em);
+}
+
+/* Protection left card: React owns a single text child on <span>, so render corner via pure CSS ::after */
+
+:root[data-severitium-holiday] .GarageProtectionsComponentStyle-aboutDefence > span {
+	position: relative;
+	padding-right: 1.45em;
+}
+
+:root[data-severitium-holiday] .GarageProtectionsComponentStyle-aboutDefence > span::after {
+	content: '';
+	position: absolute;
+	top: 0;
+	right: 0;
+	height: clamp(2.8em, 38%, 3.5em);
+	aspect-ratio: 1;
+	translate: 30% -30%;
+	transform: scaleX(-1);
+	background: var(--sv-holiday-garage-description-art, none) center / contain no-repeat;
+	pointer-events: none;
+	z-index: 6;
+}
+
+/* Keep cross-screen card ornaments compact so they never overpower labels */
+
+:root[data-severitium-holiday] .TanksPartComponentStyle-tankPartUpgrades > .GarageCommonStyle-animatedBlurredRightBlock > .severitium-holiday-ornament,
+:root[data-severitium-holiday] .TanksPartComponentStyle-tankPartUpgrades > .GarageSuppliesComponentStyle-blockStats > .severitium-holiday-ornament,
+:root[data-severitium-holiday] .ClanInfoComponentStyle-messageClan > .severitium-holiday-ornament,
+:root[data-severitium-holiday] .BattlePauseMenuDialogComponentStyle-content > .severitium-holiday-ornament {
+	height: clamp(3.1em, 28%, 4em);
+}
+
+:root[data-severitium-holiday] .PaintsCollectionComponentStyle-descriptionBlockCollection + .TanksPartComponentStyle-tankPartUpgrades > .severitium-holiday-pendant {
+	height: clamp(2.8em, 36%, 3.5em);
+	translate: 18% -6%;
+}
+
+:root[data-severitium-holiday] .EventBattlePassLobbyComponentStyle-buttonEventBattlePass > .severitium-holiday-ornament {
+	height: clamp(3.3em, 44%, 4.4em);
+	translate: 10% -26%;
+	transform-origin: 90% 26%;
+}
+
+:root[data-severitium-holiday] .ChallengePurchaseComponentStyle-infoPurchase > .severitium-holiday-ornament,
+:root[data-severitium-holiday] .ChallengePurchaseComponentStyle-allLevel > .severitium-holiday-ornament {
+	height: clamp(2.5em, 64%, 3.2em);
+	translate: 30% -30%;
+	transform-origin: 70% 30%;
+}
+
+/* Anchor Shop sidebar ornament on the outer top-left corner of the scrolling menu card */
+
+:root[data-severitium-holiday] .NewShopCommonComponentStyle-commonContainer > [data-severitium-slot='shop-menu'] {
+	top: 2.5em;
+	left: 2.5em;
+	height: clamp(3.2em, 9%, 4.1em);
+	translate: -52% -52%;
+	transform-origin: 52% 52%;
+	z-index: 6;
+}
+
+:root[data-severitium-holiday] .ModalStyle-shaded > div > .severitium-holiday-pendant,
+:root[data-severitium-holiday] .DialogContainerComponentStyle-container > .severitium-holiday-pendant {
+	height: clamp(3.4em, 28%, 4.2em);
+}
+
+/* Keep Garage Preview pendant clear of the bottom Protection GS row */
+
+:root[data-severitium-holiday] .TankParametersStyle-leftParamsContainer > .severitium-holiday-pendant {
+	height: clamp(3.4em, 34%, 4.4em);
+	translate: 18% -6%;
+}
+
 /* Hide holiday decorations while full-screen game loaders are visible */
 
 body:has(.LobbyLoaderComponentStyle-container, .ApplicationLoaderComponentStyle-container.-background) .severitium-holiday {
 	opacity: 0;
-}
-
-/* Establish positioning context on cross-screen ornament hosts */
-
-:root[data-severitium-holiday] .ContainersComponentStyle-infoPanel .ContainersComponentStyle-possibleRewardsBlock,
-:root[data-severitium-holiday] .TanksPartComponentStyle-descriptionContainer .ItemDescriptionComponentStyle-captionDevice {
-	position: relative;
 }
 
 @media (prefers-reduced-motion: reduce) {

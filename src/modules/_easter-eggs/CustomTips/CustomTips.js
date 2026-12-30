@@ -46,5 +46,5 @@ import { _detectLanguage } from '../../../utils/_detectLanguage.js';
 		}
 	}
 
-	watchElement(HELP_TIP_SELECTOR, maybeShowCustomTip);
+	watchElement(HELP_TIP_SELECTOR, maybeShowCustomTip, { attributeFilter: [] });
 })();

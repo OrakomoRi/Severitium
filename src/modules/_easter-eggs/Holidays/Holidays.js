@@ -122,6 +122,7 @@ import { NEW_YEAR_PRESET } from './presets/newyear.js';
 
 	function clearDecor() {
 		document.documentElement.removeAttribute(ROOT_ATTR);
+		document.documentElement.style.removeProperty('--sv-holiday-garage-description-art');
 		document.querySelectorAll(`[${SLOT_ATTR}]`).forEach(node => node.remove());
 	}
 
@@ -135,7 +136,7 @@ import { NEW_YEAR_PRESET } from './presets/newyear.js';
 				if (activePreset?.id === preset.id) {
 					applySlot(host, slot);
 				}
-			});
+			}, { attributeFilter: [] });
 		}
 	}
 
@@ -155,6 +156,14 @@ import { NEW_YEAR_PRESET } from './presets/newyear.js';
 		if (presetChanged) {
 			document.querySelectorAll(`[${SLOT_ATTR}]`).forEach(node => node.remove());
 			sessionAssets = pickSessionAssets(next);
+		}
+
+		const garageAsset = sessionAssets.get('garage-description');
+		if (garageAsset) {
+			document.documentElement.style.setProperty(
+				'--sv-holiday-garage-description-art',
+				`var(--severitium-holidays-${next.attr}-corner-top-${garageAsset}-icon)`
+			);
 		}
 
 		registerWatchers(next);
