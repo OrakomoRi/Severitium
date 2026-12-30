@@ -60,13 +60,32 @@
 	-webkit-backdrop-filter: blur(.2em);
 			backdrop-filter: blur(.2em);
 	background-color: var(--severitium-dark-transparent-background1);
+	scrollbar-width: thin;
+	scrollbar-color: var(--severitium-gray-color) transparent;
+}
+
+.DropDownStyle-innerContainerStyle::-webkit-scrollbar {
+	width: .45em;
+}
+
+.DropDownStyle-innerContainerStyle::-webkit-scrollbar-track {
+	background: transparent;
+}
+
+.DropDownStyle-innerContainerStyle::-webkit-scrollbar-thumb {
+	background-color: var(--severitium-gray-color);
+	border-radius: var(--severitium-border-radius);
+}
+
+.DropDownStyle-innerContainerStyle::-webkit-scrollbar-thumb:hover {
+	background-color: var(--severitium-light-gray-color);
 }
 
 /* Dropdown list item's outer container */
 
 .DropDownStyle-innerContainerStyle > div {
-	-webkit-backdrop-filter: blur(.2em);
-			backdrop-filter: blur(.2em);
+	-webkit-backdrop-filter: none;
+			backdrop-filter: none;
 }
 
 /* Dropdown list item */

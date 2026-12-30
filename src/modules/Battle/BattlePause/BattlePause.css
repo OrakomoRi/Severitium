@@ -199,6 +199,7 @@
 
 .BattlePauseMenuComponentStyle-disabledButton {
 	pointer-events: none;
+	opacity: 1;
 }
 
 /* Pause enabled buttons on hover (except leave red button) */
@@ -227,8 +228,9 @@
 
 /* Text of disabled buttons */
 
-.BattlePauseMenuComponentStyle-disabledButton:not(root) span {
+.BattlePauseMenuComponentStyle-disabledButton:not(:root) span {
 	color: var(--severitium-light-gray-text-color);
+	opacity: .65;
 }
 
 /* Hotkey block of the button */

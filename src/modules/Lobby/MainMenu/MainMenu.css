@@ -250,7 +250,7 @@
 
 /* Notificator icon next to a button */
 
-.MainScreenComponentStyle-blockMainMenu > ul > li:hover > svg.severitium-notificator-icon {
+.MainScreenComponentStyle-blockMainMenu > ul > li > svg.severitium-notificator-icon {
 	opacity: 1;
 	transition: opacity .2s ease;
 }

@@ -2,20 +2,12 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 
 (function () {
 	const PRICE_CONTAINER_CLASS = 'ShowcaseItemComponentStyle-priceContainer';
-	const REAL_CURRENCY_CLASS = 'ShowcaseItemComponentStyle-realCurrencyPrice';
 	const PRICE_SPAN_SELECTOR = '.ShowcaseItemComponentStyle-priceText, .ShopItemComponentStyle-footerContent';
 
 	function tagContainer(span) {
 		const container = span.parentElement;
 		if (!container || container.tagName !== 'DIV') return;
-
 		container.classList.add(PRICE_CONTAINER_CLASS);
-
-		if (container.querySelector(':scope > img')) {
-			container.classList.remove(REAL_CURRENCY_CLASS);
-		} else {
-			container.classList.add(REAL_CURRENCY_CLASS);
-		}
 	}
 
 	function processNode(node) {

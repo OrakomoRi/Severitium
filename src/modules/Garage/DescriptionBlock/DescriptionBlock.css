@@ -146,6 +146,10 @@
 	height: fit-content;
 	max-width: none;
 	max-height: none;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 3;
+	overflow: hidden;
 	font-size: 1em;
 	font-weight: normal;
 	color: var(--severitium-light-gray-text-color);

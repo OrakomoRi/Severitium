@@ -322,25 +322,25 @@
 .EntranceComponentStyle-ContainerForm form input[type=email]:not(.ConverterDialogComponentStyle-input):-webkit-autofill,
 .EntranceComponentStyle-ContainerForm form input[type=password]:not(.ConverterDialogComponentStyle-input):-webkit-autofill,
 .EntranceComponentStyle-ContainerForm form input[type=text]:not(.ConverterDialogComponentStyle-input):-webkit-autofill {
-	-webkit-background-clip: text !important;
-    -webkit-text-fill-color: var(--severitium-extra-light-gray-text-color) !important;
-    box-shadow: inset 0 0 20px 20px var(--severitium-dark-transparent-background2) !important;
+	-webkit-text-fill-color: var(--severitium-extra-light-gray-text-color) !important;
+	caret-color: var(--severitium-white-color);
+	box-shadow: inset 0 0 0 1000px rgb(24, 24, 28) !important;
 	border-radius: var(--severitium-border-radius) !important;
 	border: .1em solid var(--severitium-light-gray-color) !important;
-	background-color: var(--severitium-light-transparent-background1) !important;
-    transition: background-color 5000s ease-in-out 0s, box-shadow .2s ease, border-color .2s ease, color .2s ease, -webkit-text-fill-color .2s ease;
+	background-color: rgb(24, 24, 28) !important;
+	transition: background-color 5000s ease-in-out 0s, box-shadow .2s ease, border-color .2s ease, color .2s ease, -webkit-text-fill-color .2s ease;
 }
 
 .EntranceComponentStyle-ContainerForm form input[type=email]:not(.ConverterDialogComponentStyle-input):-moz-autofill,
 .EntranceComponentStyle-ContainerForm form input[type=password]:not(.ConverterDialogComponentStyle-input):-moz-autofill,
 .EntranceComponentStyle-ContainerForm form input[type=text]:not(.ConverterDialogComponentStyle-input):-moz-autofill {
-	-webkit-background-clip: text !important;
-    -webkit-text-fill-color: var(--severitium-extra-light-gray-text-color) !important;
-    box-shadow: inset 0 0 20px 20px var(--severitium-dark-transparent-background2) !important;
+	-webkit-text-fill-color: var(--severitium-extra-light-gray-text-color) !important;
+	caret-color: var(--severitium-white-color);
+	box-shadow: inset 0 0 0 1000px rgb(24, 24, 28) !important;
 	border-radius: var(--severitium-border-radius) !important;
 	border: .1em solid var(--severitium-light-gray-color) !important;
-	background-color: var(--severitium-light-transparent-background1) !important;
-    transition: background-color 5000s ease-in-out 0s, box-shadow .2s ease, border-color .2s ease, color .2s ease, -webkit-text-fill-color .2s ease;
+	background-color: rgb(24, 24, 28) !important;
+	transition: background-color 5000s ease-in-out 0s, box-shadow .2s ease, border-color .2s ease, color .2s ease, -webkit-text-fill-color .2s ease;
 }
 
 /* Autofilled input on hover and focus */
@@ -351,12 +351,10 @@
 .EntranceComponentStyle-ContainerForm form input[type=email]:not(.ConverterDialogComponentStyle-input):-webkit-autofill:focus,
 .EntranceComponentStyle-ContainerForm form input[type=password]:not(.ConverterDialogComponentStyle-input):-webkit-autofill:focus,
 .EntranceComponentStyle-ContainerForm form input[type=text]:not(.ConverterDialogComponentStyle-input):-webkit-autofill:focus {
-	-webkit-background-clip: text !important;
-    -webkit-text-fill-color: var(--severitium-white-text-color) !important;
-    box-shadow: inset 0 0 20px 20px var(--severitium-dark-transparent-background2) !important;
+	-webkit-text-fill-color: var(--severitium-white-text-color) !important;
+	box-shadow: inset 0 0 0 1000px rgb(32, 32, 36) !important;
 	border-radius: var(--severitium-border-radius) !important;
-	border: .1em solid var(--severitium-light-gray-color) !important;
-    box-shadow: inset 0 0 20px 20px var(--severitium-dark-transparent-background3) !important;
+	border: .1em solid var(--severitium-white-color) !important;
 }
 
 .EntranceComponentStyle-ContainerForm form input[type=email]:not(.ConverterDialogComponentStyle-input):-moz-autofill:hover,
@@ -365,12 +363,10 @@
 .EntranceComponentStyle-ContainerForm form input[type=email]:not(.ConverterDialogComponentStyle-input):-moz-autofill:focus,
 .EntranceComponentStyle-ContainerForm form input[type=password]:not(.ConverterDialogComponentStyle-input):-moz-autofill:focus,
 .EntranceComponentStyle-ContainerForm form input[type=text]:not(.ConverterDialogComponentStyle-input):-moz-autofill:focus {
-	-webkit-background-clip: text !important;
-    -webkit-text-fill-color: var(--severitium-white-text-color) !important;
-    box-shadow: inset 0 0 20px 20px var(--severitium-dark-transparent-background2) !important;
+	-webkit-text-fill-color: var(--severitium-white-text-color) !important;
+	box-shadow: inset 0 0 0 1000px rgb(32, 32, 36) !important;
 	border-radius: var(--severitium-border-radius) !important;
-	border: .1em solid var(--severitium-light-gray-color) !important;
-    box-shadow: inset 0 0 20px 20px var(--severitium-dark-transparent-background3) !important;
+	border: .1em solid var(--severitium-white-color) !important;
 }
 
 /* Invalid inputs for text, password and email */
@@ -679,7 +675,7 @@
 	fill: transparent;
 	stroke-width: .05em;
 	stroke: var(--severitium-light-gray-color);
-	transition: stroke .2 ease;
+	transition: stroke .2s ease;
 }
 
 /* Checkbox checkmark */

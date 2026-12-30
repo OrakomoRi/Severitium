@@ -102,11 +102,13 @@
 /* Outset offsets for compact text cards */
 
 .severitium-holiday-top-left.severitium-holiday-outset {
-	translate: -34% -28%;
+	height: clamp(3.1em, 44%, 4.2em);
+	translate: -42% -38%;
 }
 
 .severitium-holiday-top-right.severitium-holiday-outset {
-	translate: 34% -28%;
+	height: clamp(3.1em, 44%, 4.2em);
+	translate: 42% -38%;
 }
 
 /* Bottom-right hanging pendant anchor (clamped to bottom rim, hanging downward) */
@@ -170,11 +172,16 @@
 	width: fit-content;
 }
 
+/* Hide holiday decorations while full-screen game loaders are visible */
+
+body:has(.LobbyLoaderComponentStyle-container, .ApplicationLoaderComponentStyle-container) .severitium-holiday {
+	opacity: 0;
+}
+
 /* Establish positioning context on cross-screen ornament hosts */
 
 :root[data-severitium-holiday] .ContainersComponentStyle-infoPanel .ContainersComponentStyle-possibleRewardsBlock,
-:root[data-severitium-holiday] .TanksPartComponentStyle-descriptionContainer .ItemDescriptionComponentStyle-captionDevice,
-:root[data-severitium-holiday] .BattleInfoComponentStyle-commonBlockSelectBattle {
+:root[data-severitium-holiday] .TanksPartComponentStyle-descriptionContainer .ItemDescriptionComponentStyle-captionDevice {
 	position: relative;
 }
 

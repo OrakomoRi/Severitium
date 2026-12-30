@@ -1,5 +1,11 @@
 /* Client info block (browser, device, etc.) */
 
 .ClientInfoComponentStyle-main {
-	display: none;
+	opacity: .45;
+	color: var(--severitium-light-gray-text-color);
+	transition: opacity .2s ease;
+}
+
+.ClientInfoComponentStyle-main:hover {
+	opacity: .85;
 }

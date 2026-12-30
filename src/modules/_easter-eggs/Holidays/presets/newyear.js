@@ -82,14 +82,6 @@ export const NEW_YEAR_PRESET = {
 			interactive: true,
 		},
 		{
-			key: 'probattles-empty',
-			kind: 'corner',
-			selector: '.BattleInfoComponentStyle-commonBlockSelectBattle',
-			pos: 'top-right',
-			inset: true,
-			assets: ORNAMENT_POOL,
-		},
-		{
 			key: 'settings-panel',
 			kind: 'corner',
 			selector: '.SettingsComponentStyle-containerBlock',

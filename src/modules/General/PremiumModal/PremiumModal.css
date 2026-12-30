@@ -56,6 +56,10 @@
 /* Premium button */
 
 .ModalStyle-shaded .DialogPremiumAccountStyle-content .SquarePriceButtonComponentStyle-commonBlockButton {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: .75em;
 	outline: none;
 	box-shadow: none;
 	border-radius: var(--severitium-border-radius);
@@ -70,16 +74,31 @@
 	border: var(--severitium-gold-button-border-color-hover) solid .1em;
 }
 
+/* Center icon and BUY label together instead of pinning BUY to bottom-right corner */
+
+.ModalStyle-shaded .DialogPremiumAccountStyle-content .SquarePriceButtonComponentStyle-commonBlockButton > div:has(> .-backgroundImage),
+.ModalStyle-shaded .DialogPremiumAccountStyle-content .SquarePriceButtonComponentStyle-commonBlockButton > div:has(> span) {
+	position: relative;
+	width: auto;
+	height: auto;
+	align-items: center;
+	justify-content: center;
+}
+
 /* Button text */
 
 .ModalStyle-shaded .DialogPremiumAccountStyle-content .SquarePriceButtonComponentStyle-commonBlockButton span {
+	padding: 0;
+	font-size: 1.15em;
+	letter-spacing: .06em;
 	color: var(--severitium-gold-button-color);
 }
 
 /* Button icon */
 
 .ModalStyle-shaded .DialogPremiumAccountStyle-content .SquarePriceButtonComponentStyle-commonBlockButton .-backgroundImage {
-	width: 4em;
+	width: 2em;
+	height: 2em;
 	aspect-ratio: 1 / 1;
 	background: none;
 	background-color: var(--severitium-gold-button-color);
@@ -91,6 +110,16 @@
 			mask-size: contain;
 	-webkit-mask-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path fill-rule="evenodd" d="M3.652 22.434A2 2 0 0 0 5.604 24h20.792a2 2 0 0 0 1.952-1.566L32 6l-8 6-8-12-8 12-8-6zM16 19a3 3 0 1 1 0-6 3 3 0 0 1 0 6" clip-rule="evenodd"/><path d="M4 26.667c0-.369.298-.667.667-.667h22.666c.369 0 .667.299.667.667v2.666a.667.667 0 0 1-.667.667H4.667A.667.667 0 0 1 4 29.333z"/></svg>');
 			mask-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path fill-rule="evenodd" d="M3.652 22.434A2 2 0 0 0 5.604 24h20.792a2 2 0 0 0 1.952-1.566L32 6l-8 6-8-12-8 12-8-6zM16 19a3 3 0 1 1 0-6 3 3 0 0 1 0 6" clip-rule="evenodd"/><path d="M4 26.667c0-.369.298-.667.667-.667h22.666c.369 0 .667.299.667.667v2.666a.667.667 0 0 1-.667.667H4.667A.667.667 0 0 1 4 29.333z"/></svg>');
+}
+
+/* Button hotkey badge */
+
+.ModalStyle-shaded .DialogPremiumAccountStyle-content .SquarePriceButtonComponentStyle-commonBlockButton h3[class*='hotkey'i] {
+	margin: .5em;
+	background: transparent;
+	color: var(--severitium-gold-button-color);
+	border: var(--severitium-gold-button-border-color) dashed .1em;
+	border-radius: var(--severitium-border-radius);
 }
 
 /* Premium and daily reward fullscreen modal container */

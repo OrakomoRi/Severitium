@@ -97,22 +97,22 @@
 
 /* Premium button / Back button */
 
-.UserInfoContainerStyle-userTitleContainer > div:first-child,
-.BreadcrumbsComponentStyle-headerContainer > div:first-child > div:first-child {
+.UserInfoContainerStyle-userTitleContainer > div:first-of-type,
+.BreadcrumbsComponentStyle-headerContainer > div:first-of-type > div:first-of-type {
 	background-color: transparent;
 	transition: background-color .2s ease;
 }
 
 /* Premium button / Back button on hover */
 
-.UserInfoContainerStyle-userTitleContainer > div:first-child:hover,
-.BreadcrumbsComponentStyle-headerContainer > div:first-child > div:first-child:hover {
+.UserInfoContainerStyle-userTitleContainer > div:first-of-type:hover,
+.BreadcrumbsComponentStyle-headerContainer > div:first-of-type > div:first-of-type:hover {
 	background-color: var(--severitium-light-transparent-background3);
 }
 
 /* Icon of back button */
 
-.BreadcrumbsComponentStyle-headerContainer > div:first-child > div:first-child .IconStyle-iconBackArrow {
+.BreadcrumbsComponentStyle-headerContainer > div:first-of-type > div:first-of-type .IconStyle-iconBackArrow {
 	-webkit-mask-image: url('data:image/svg+xml,<svg width="30" height="24" viewBox="0 0 30 24" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 0H16.5L4.5 12L6 13.5L16.5 24H12L0 12L12 0ZM6 13.5L9 10.5H30L27 13.5H6Z" fill="white"/></svg>');
 			mask-image: url('data:image/svg+xml,<svg width="30" height="24" viewBox="0 0 30 24" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 0H16.5L4.5 12L6 13.5L16.5 24H12L0 12L12 0ZM6 13.5L9 10.5H30L27 13.5H6Z" fill="white"/></svg>');
 	-webkit-mask-size: contain;
@@ -128,7 +128,7 @@
 
 /* Icon of back button on button's hover */
 
-.BreadcrumbsComponentStyle-headerContainer > div:first-child > div:first-child:hover .IconStyle-iconBackArrow {
+.BreadcrumbsComponentStyle-headerContainer > div:first-of-type > div:first-of-type:hover .IconStyle-iconBackArrow {
 	background-color: var(--severitium-white-color);
 }
 
@@ -260,6 +260,8 @@
 .BreadcrumbsComponentStyle-rightButtonsContainer div:has(> img[src*='ruby'i]) {
 	box-sizing: border-box;
 	position: relative;
+	width: auto;
+	min-width: max-content;
 	background-color: transparent;
 }
 
@@ -303,7 +305,7 @@
 /* Pseudo element for tancoin currency on hover */
 
 .UserScoreComponentStyle-blockRightPanel div:has(> img[src*='coin'i]):hover::before,
-.BreadcrumbsComponentStyle-rightButtonsContainer div:has(div > img[src*='coin'i]):hover::before {
+.BreadcrumbsComponentStyle-rightButtonsContainer div:has(> img[src*='coin'i]):hover::before {
 	background: linear-gradient(270deg, var(--severitium-tancoin-color) 0%, rgba(255, 255, 255, 0) 100%);
 }
 
@@ -318,7 +320,9 @@
 
 .UserScoreComponentStyle-blockRightPanel div:has(> img[src*='ruby'i]) > span,
 .BreadcrumbsComponentStyle-rightButtonsContainer div:has(> img[src*='ruby'i]) > span {
-	margin: 0 1.5em 0 .5em;
+	margin: 0 2.5em 0 .5em;
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
 	color: var(--severitium-ruby-color);
 }
 
@@ -326,7 +330,9 @@
 
 .UserScoreComponentStyle-blockRightPanel div:has(> img[src*='coin'i]) > span,
 .BreadcrumbsComponentStyle-rightButtonsContainer div:has(> img[src*='coin'i]) > span {
-	margin: 0 1.5em 0 .5em;
+	margin: 0 2.5em 0 .5em;
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
 	color: var(--severitium-tancoin-color);
 }
 
@@ -334,7 +340,9 @@
 
 .UserScoreComponentStyle-blockRightPanel div:has(> img[src*='crystal'i]) > span,
 .BreadcrumbsComponentStyle-rightButtonsContainer div:has(> img[src*='crystal'i]) > span {
-	margin: 0 1.5em 0 .5em;
+	margin: 0 2.5em 0 .5em;
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
 	color: var(--severitium-crystal-color);
 }
 
@@ -603,7 +611,6 @@
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	opacity: 1;
 	padding: .25em;
 	margin: 0;
 	background: none;
