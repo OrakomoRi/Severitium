@@ -252,6 +252,7 @@
 
 /* Currency buttons */
 
+.UserScoreComponentStyle-coinsContainer,
 .UserScoreComponentStyle-blockRightPanel div:has(> img[src*='coin'i]),
 .UserScoreComponentStyle-blockRightPanel div:has(> img[src*='crystal'i]),
 .UserScoreComponentStyle-blockRightPanel div:has(> img[src*='ruby'i]),
@@ -278,10 +279,10 @@
 
 /* Pseudo element for hover highlight */
 
-.UserScoreComponentStyle-blockRightPanel div:has(> img[src*='coin'i])::before,
+.UserScoreComponentStyle-blockRightPanel div:not(.UserScoreComponentStyle-coinBlock):has(> img[src*='coin'i])::before,
 .UserScoreComponentStyle-blockRightPanel div:has(> img[src*='crystal'i])::before,
 .UserScoreComponentStyle-blockRightPanel div:has(> img[src*='ruby'i])::before,
-.BreadcrumbsComponentStyle-rightButtonsContainer div:has(> img[src*='coin'i])::before,
+.BreadcrumbsComponentStyle-rightButtonsContainer div:not(.UserScoreComponentStyle-coinBlock):has(> img[src*='coin'i])::before,
 .BreadcrumbsComponentStyle-rightButtonsContainer div:has(> img[src*='crystal'i])::before,
 .BreadcrumbsComponentStyle-rightButtonsContainer div:has(> img[src*='ruby'i])::before {
 	content: '';
@@ -304,8 +305,8 @@
 
 /* Pseudo element for tancoin currency on hover */
 
-.UserScoreComponentStyle-blockRightPanel div:has(> img[src*='coin'i]):hover::before,
-.BreadcrumbsComponentStyle-rightButtonsContainer div:has(> img[src*='coin'i]):hover::before {
+.UserScoreComponentStyle-blockRightPanel div:not(.UserScoreComponentStyle-coinBlock):has(> img[src*='coin'i]):hover::before,
+.BreadcrumbsComponentStyle-rightButtonsContainer div:not(.UserScoreComponentStyle-coinBlock):has(> img[src*='coin'i]):hover::before {
 	background: linear-gradient(270deg, var(--severitium-tancoin-color) 0%, rgba(255, 255, 255, 0) 100%);
 }
 

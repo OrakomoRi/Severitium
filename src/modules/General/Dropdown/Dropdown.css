@@ -7,6 +7,29 @@
 	border-radius: var(--severitium-border-radius);
 	border: .1em solid var(--severitium-gray-color);
 	box-shadow: none;
+	scrollbar-width: thin;
+	scrollbar-color: var(--severitium-gray-color) transparent;
+}
+
+.UidInputComponentStyle-dropDownRoot .DropDownStyle-outerContainerStyle::-webkit-scrollbar,
+.DropDownStyle-dropdownRoot .VerticalScrollStyle-outerContainerStyle::-webkit-scrollbar {
+	width: .45em;
+}
+
+.UidInputComponentStyle-dropDownRoot .DropDownStyle-outerContainerStyle::-webkit-scrollbar-track,
+.DropDownStyle-dropdownRoot .VerticalScrollStyle-outerContainerStyle::-webkit-scrollbar-track {
+	background: transparent;
+}
+
+.UidInputComponentStyle-dropDownRoot .DropDownStyle-outerContainerStyle::-webkit-scrollbar-thumb,
+.DropDownStyle-dropdownRoot .VerticalScrollStyle-outerContainerStyle::-webkit-scrollbar-thumb {
+	background-color: var(--severitium-gray-color);
+	border-radius: var(--severitium-border-radius);
+}
+
+.UidInputComponentStyle-dropDownRoot .DropDownStyle-outerContainerStyle::-webkit-scrollbar-thumb:hover,
+.DropDownStyle-dropdownRoot .VerticalScrollStyle-outerContainerStyle::-webkit-scrollbar-thumb:hover {
+	background-color: var(--severitium-light-gray-color);
 }
 
 /* Dropdown outer container in entrance header */
@@ -60,25 +83,6 @@
 	-webkit-backdrop-filter: blur(.2em);
 			backdrop-filter: blur(.2em);
 	background-color: var(--severitium-dark-transparent-background1);
-	scrollbar-width: thin;
-	scrollbar-color: var(--severitium-gray-color) transparent;
-}
-
-.DropDownStyle-innerContainerStyle::-webkit-scrollbar {
-	width: .45em;
-}
-
-.DropDownStyle-innerContainerStyle::-webkit-scrollbar-track {
-	background: transparent;
-}
-
-.DropDownStyle-innerContainerStyle::-webkit-scrollbar-thumb {
-	background-color: var(--severitium-gray-color);
-	border-radius: var(--severitium-border-radius);
-}
-
-.DropDownStyle-innerContainerStyle::-webkit-scrollbar-thumb:hover {
-	background-color: var(--severitium-light-gray-color);
 }
 
 /* Dropdown list item's outer container */

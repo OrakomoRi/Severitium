@@ -56,9 +56,6 @@
 
 .ModalStyle-shaded .ConverterDialogComponentStyle-conversionContainer {
 	background: none;
-	background-color: var(--severitium-dark-transparent-background1);
-	border: .1em solid var(--severitium-dark-gray-color);
-	border-radius: var(--severitium-border-radius);
 }
 
 /* Minus slider button */

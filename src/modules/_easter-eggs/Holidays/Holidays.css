@@ -104,11 +104,13 @@
 .severitium-holiday-top-left.severitium-holiday-outset {
 	height: clamp(3.1em, 44%, 4.2em);
 	translate: -42% -38%;
+	transform-origin: 42% 38%;
 }
 
 .severitium-holiday-top-right.severitium-holiday-outset {
 	height: clamp(3.1em, 44%, 4.2em);
 	translate: 42% -38%;
+	transform-origin: 58% 38%;
 }
 
 /* Bottom-right hanging pendant anchor (clamped to bottom rim, hanging downward) */
@@ -174,7 +176,7 @@
 
 /* Hide holiday decorations while full-screen game loaders are visible */
 
-body:has(.LobbyLoaderComponentStyle-container, .ApplicationLoaderComponentStyle-container) .severitium-holiday {
+body:has(.LobbyLoaderComponentStyle-container, .ApplicationLoaderComponentStyle-container.-background) .severitium-holiday {
 	opacity: 0;
 }
 

@@ -325,8 +325,8 @@
 	-webkit-text-fill-color: var(--severitium-extra-light-gray-text-color) !important;
 	caret-color: var(--severitium-white-color);
 	box-shadow: inset 0 0 0 1000px rgb(24, 24, 28) !important;
-	border-radius: var(--severitium-border-radius) !important;
-	border: .1em solid var(--severitium-light-gray-color) !important;
+	border-radius: var(--severitium-border-radius);
+	border: .1em solid var(--severitium-light-gray-color);
 	background-color: rgb(24, 24, 28) !important;
 	transition: background-color 5000s ease-in-out 0s, box-shadow .2s ease, border-color .2s ease, color .2s ease, -webkit-text-fill-color .2s ease;
 }
@@ -337,8 +337,8 @@
 	-webkit-text-fill-color: var(--severitium-extra-light-gray-text-color) !important;
 	caret-color: var(--severitium-white-color);
 	box-shadow: inset 0 0 0 1000px rgb(24, 24, 28) !important;
-	border-radius: var(--severitium-border-radius) !important;
-	border: .1em solid var(--severitium-light-gray-color) !important;
+	border-radius: var(--severitium-border-radius);
+	border: .1em solid var(--severitium-light-gray-color);
 	background-color: rgb(24, 24, 28) !important;
 	transition: background-color 5000s ease-in-out 0s, box-shadow .2s ease, border-color .2s ease, color .2s ease, -webkit-text-fill-color .2s ease;
 }
@@ -353,8 +353,8 @@
 .EntranceComponentStyle-ContainerForm form input[type=text]:not(.ConverterDialogComponentStyle-input):-webkit-autofill:focus {
 	-webkit-text-fill-color: var(--severitium-white-text-color) !important;
 	box-shadow: inset 0 0 0 1000px rgb(32, 32, 36) !important;
-	border-radius: var(--severitium-border-radius) !important;
-	border: .1em solid var(--severitium-white-color) !important;
+	border-radius: var(--severitium-border-radius);
+	border: .1em solid var(--severitium-light-gray-color);
 }
 
 .EntranceComponentStyle-ContainerForm form input[type=email]:not(.ConverterDialogComponentStyle-input):-moz-autofill:hover,
@@ -365,8 +365,8 @@
 .EntranceComponentStyle-ContainerForm form input[type=text]:not(.ConverterDialogComponentStyle-input):-moz-autofill:focus {
 	-webkit-text-fill-color: var(--severitium-white-text-color) !important;
 	box-shadow: inset 0 0 0 1000px rgb(32, 32, 36) !important;
-	border-radius: var(--severitium-border-radius) !important;
-	border: .1em solid var(--severitium-white-color) !important;
+	border-radius: var(--severitium-border-radius);
+	border: .1em solid var(--severitium-light-gray-color);
 }
 
 /* Invalid inputs for text, password and email */
@@ -377,6 +377,19 @@
 	background-color: var(--severitium-red-transparent-background1);
 	color: var(--severitium-red-text-color);
 	border-color: var(--severitium-red-color);
+}
+
+/* Preserve validation feedback on autofilled invalid inputs */
+
+.EntranceComponentStyle-ContainerForm form input[type='text'][class*='invalid']:-webkit-autofill,
+.EntranceComponentStyle-ContainerForm form input[type='password'][class*='invalid']:-webkit-autofill,
+.EntranceComponentStyle-ContainerForm form input[type='email'][class*='invalid']:-webkit-autofill,
+.EntranceComponentStyle-ContainerForm form input[type='text'][class*='invalid']:-moz-autofill,
+.EntranceComponentStyle-ContainerForm form input[type='password'][class*='invalid']:-moz-autofill,
+.EntranceComponentStyle-ContainerForm form input[type='email'][class*='invalid']:-moz-autofill {
+	-webkit-text-fill-color: var(--severitium-red-text-color) !important;
+	box-shadow: inset 0 0 0 1000px rgb(44, 18, 22) !important;
+	border-color: var(--severitium-red-color) !important;
 }
 
 /* Inputs that have "eye" button or a checkmark, but without error icon */

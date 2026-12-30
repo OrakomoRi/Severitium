@@ -135,12 +135,12 @@
 	padding: 1em .5em 0 .5em;
 	border-radius: var(--severitium-border-radius);
 	background: none;
-	background-color: var(--severitium-dark-transparent-background1);
+	background-color: var(--severitium-dark-transparent-background2);
 	-webkit-backdrop-filter: blur(.25em);
 			backdrop-filter: blur(.25em);
 	outline: none;
 	box-shadow: none;
-	border: .1em solid var(--severitium-gray-color);
+	border: .1em solid var(--severitium-dark-gray-color);
 	transition: background-color .2s ease, border-color .2s ease;
 }
 
@@ -689,7 +689,7 @@
 .QuestsComponentStyle-content > .-commonBlock .MainQuestComponentStyle-scrollContainer > div > div > .MainQuestComponentStyle-questDescriptionText {
 	width: 80%;
 	height: auto;
-	opacity: .85;
+	opacity: 0;
 	flex-grow: 1;
 	transition: opacity .2s ease;
 }

@@ -6,7 +6,7 @@
 
 .SettingsComponentStyle-blockContentOptions .breezium-select {
 	--breezium-select-option-height: 3.125em;
-	--breezium-bg-color: var(--severitium-dark-transparent-background4);
+	--breezium-bg-color: rgba(12, 12, 16, .92);
 	--breezium-hover-bg-color: var(--severitium-light-transparent-background3);
 	--breezium-option-hover-bg-color: var(--severitium-light-transparent-background3);
 	--breezium-option-bg-color: transparent;

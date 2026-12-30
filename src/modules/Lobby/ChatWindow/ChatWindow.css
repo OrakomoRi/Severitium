@@ -57,7 +57,7 @@
 /* Breezium container */
 
 .ChatComponentStyle-chatWindow .breezium-select {
-	--breezium-bg-color: var(--severitium-dark-transparent-background2);
+	--breezium-bg-color: rgba(12, 12, 16, .92);
 	--breezium-hover-bg-color: var(--severitium-light-transparent-background3);
 	--breezium-option-bg-color: transparent;
 	--breezium-border-width: .075rem;
@@ -73,6 +73,7 @@
 	font-family: BaseFontBold, FallbackFontBold;
 	font-size: 1.05em;
 	color: var(--severitium-white-text-color);
+	background-color: var(--severitium-dark-transparent-background2);
 }
 
 /* Active selected item (not opened clan chat) */

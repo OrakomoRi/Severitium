@@ -243,6 +243,10 @@
 	border-radius: var(--severitium-border-radius);
 }
 
+.BattlePauseMenuComponentStyle-disabledButton div[class*='hotkey'i] {
+	opacity: .5;
+}
+
 /* Pause buttons' texts */
 
 .BattlePauseMenuComponentStyle-menuButton span,

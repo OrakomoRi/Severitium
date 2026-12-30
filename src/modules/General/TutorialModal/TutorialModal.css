@@ -12,7 +12,7 @@
 /* Tutorial modal visible background area */
 
 .ModalStyle-shaded .TutorialModalComponentStyle-backgroundClickArea {
-	background: var(--severitium-dark-transparent-background1);
+	background: none;
 }
 
 /* Tutorial modal content container */

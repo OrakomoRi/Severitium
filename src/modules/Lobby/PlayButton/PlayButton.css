@@ -117,7 +117,7 @@
 
 /* Lock icon on a play button */
 
-.MainScreenComponentStyle-disabledButtonPlay > div.Common-backgroundImageContain {
+.MainScreenComponentStyle-disabledButtonPlay > div.-backgroundImageContain {
 	width: 2em;
 	height: 2em;
 	background-image: none;
