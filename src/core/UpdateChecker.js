@@ -67,9 +67,6 @@ export class UpdateChecker {
 				case -1:
 					this.logger.log(`You are using a version newer than the one on GitHub.`, 'warn');
 					break;
-				case -2:
-					this.logger.log(`Error comparing versions.`, 'error');
-					break;
 				default:
 					this.logger.log(`Default case`, 'info');
 			}
