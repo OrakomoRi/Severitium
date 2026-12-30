@@ -1,3 +1,15 @@
+/* ==========================================================================
+   BATTLE CHAT INPUT (All / Allies / Enemies / Spectators + Report Button)
+   GPU budget: 0 backdrop-filter passes during active gameplay.
+   NEVER put !important on input color (JS sets inline red for >170 chars).
+   ========================================================================== */
+
+/* Desktop positioning guard on compact/split viewports */
+
+.BattleChatComponentStyle-rootDesktop {
+	max-width: calc(100vw - 2em);
+}
+
 /* Battle chat general container */
 
 .BattleChatComponentStyle-container {
@@ -7,65 +19,118 @@
 	height: 100%;
 }
 
-/* All items inside chat container */
-
 .BattleChatComponentStyle-container * {
 	box-sizing: border-box;
 }
 
-/* Inner chat container */
+/* Inner flex row (input bar + report button) */
 
 .BattleChatComponentStyle-container > div {
 	width: 100%;
 	height: 100%;
 	display: flex;
-	justify-content: center;
+	justify-content: flex-start;
 	align-items: center;
-	gap: .5em;
+	gap: .45em;
 }
 
-/* Chat text container */
+/* Shared obsidian base for all 4 real prod inputContainer classes */
 
-div[class*='BattleChatComponentStyle-inputContainer'] {
-	background: var(--severitium-dark-transparent-background1);
+.BattleChatComponentStyle-inputContainerAll,
+.BattleChatComponentStyle-inputContainerAllies,
+.BattleChatComponentStyle-inputContainerEnemies,
+.BattleChatComponentStyle-inputContainerSpectators {
+	height: 3.6em;
+	background-color: var(--severitium-hud-surface-strong);
 	border-radius: var(--severitium-border-radius);
-	-webkit-backdrop-filter: blur(.2em);
-			backdrop-filter: blur(.2em);
+	border: .1em solid var(--severitium-hud-border-strong);
+	box-shadow: 0 .18em .6em rgba(0, 0, 0, .55);
+	overflow: hidden;
 }
 
-/* Chat text container in to team mode */
+/* Channel-specific borders */
 
-div[class*='BattleChatComponentStyle-inputContainer'].BattleChatComponentStyle-inputContainerAllies {
-	border: .1em solid var(--severitium-light-blue-color);
+.BattleChatComponentStyle-inputContainerAllies {
+	border-color: var(--severitium-light-blue-color);
 }
 
-/* Chat text container in to all mode */
-
-div[class*='BattleChatComponentStyle-inputContainer'].BattleChatComponentStyle-inputContainerAll {
-	border: .1em solid var(--severitium-extra-light-gray-color);
+.BattleChatComponentStyle-inputContainerEnemies {
+	border-color: var(--severitium-red-color);
 }
 
-/* Chat text container, background behind the icon of chat mode */
+.BattleChatComponentStyle-inputContainerSpectators {
+	border-color: var(--severitium-yellow-color);
+}
 
-div[class*='BattleChatComponentStyle-inputContainer'] > div[class*='btntoggle'i] {
-	background: var(--severitium-light-transparent-background2);
+.BattleChatComponentStyle-inputContainerAll {
+	border-color: rgba(255, 255, 255, .42);
+}
+
+/* Channel toggle button base */
+
+.BattleChatComponentStyle-btnToggleTeamAll,
+.BattleChatComponentStyle-btnToggleTeamAllies,
+.BattleChatComponentStyle-btnToggleTeamEnemies,
+.BattleChatComponentStyle-btnToggleTeamSpectators {
+	width: 3.6em;
+	margin-right: .8em;
 	border-radius: 0;
+	border-right: .08em solid rgba(255, 255, 255, .12);
+	cursor: pointer;
+	transition: background-color .15s ease;
 }
 
-/* Chat text container chat mode original icon */
+.BattleChatComponentStyle-btnToggleTeamAll {
+	background-color: rgba(255, 255, 255, .12);
+}
 
-div[class*='BattleChatComponentStyle-inputContainer'] > div[class*='btntoggle'i] > img {
+.BattleChatComponentStyle-btnToggleTeamAll:hover {
+	background-color: rgba(255, 255, 255, .2);
+}
+
+.BattleChatComponentStyle-btnToggleTeamAllies {
+	background-color: rgba(75, 162, 225, .2);
+}
+
+.BattleChatComponentStyle-btnToggleTeamAllies:hover {
+	background-color: rgba(75, 162, 225, .3);
+}
+
+.BattleChatComponentStyle-btnToggleTeamEnemies {
+	background-color: rgba(225, 75, 75, .22);
+}
+
+.BattleChatComponentStyle-btnToggleTeamEnemies:hover {
+	background-color: rgba(225, 75, 75, .32);
+}
+
+.BattleChatComponentStyle-btnToggleTeamSpectators {
+	background-color: rgba(225, 205, 75, .2);
+}
+
+.BattleChatComponentStyle-btnToggleTeamSpectators:hover {
+	background-color: rgba(225, 205, 75, .3);
+}
+
+/* Hide stock <img> inside toggle buttons */
+
+.BattleChatComponentStyle-btnToggleTeamAll > img,
+.BattleChatComponentStyle-btnToggleTeamAllies > img,
+.BattleChatComponentStyle-btnToggleTeamEnemies > img,
+.BattleChatComponentStyle-btnToggleTeamSpectators > img {
 	display: none;
 }
 
-/* Chat text container chat mode new icon base */
+/* Custom masked icons inside toggle buttons */
 
-div[class*='BattleChatComponentStyle-inputContainer'] > div[class*='btntoggle'i]::after {
+.BattleChatComponentStyle-btnToggleTeamAll::after,
+.BattleChatComponentStyle-btnToggleTeamAllies::after,
+.BattleChatComponentStyle-btnToggleTeamEnemies::after,
+.BattleChatComponentStyle-btnToggleTeamSpectators::after {
 	content: '';
-	width: 2em;
-	height: 2em;
-	padding: 0;
-	margin: 0;
+	display: block;
+	width: 1.75em;
+	height: 1.75em;
 	-webkit-mask-size: contain;
 			mask-size: contain;
 	-webkit-mask-position: center;
@@ -74,91 +139,111 @@ div[class*='BattleChatComponentStyle-inputContainer'] > div[class*='btntoggle'i]
 			mask-repeat: no-repeat;
 }
 
-/* Chat text container chat mode new icon for to team mode */
-
-div[class*='BattleChatComponentStyle-inputContainer'].BattleChatComponentStyle-inputContainerAllies > div[class*='btntoggle'i]::after {
-	background-color: var(--severitium-light-blue-color);
-	-webkit-mask-image: url('data:image/svg+xml,<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><path d="M8 17.333c-2.933 0-5.333 2.4-5.333 5.334S5.067 28 8 28s5.333-2.4 5.333-5.333-2.4-5.334-5.333-5.334M16 4c-2.933 0-5.333 2.4-5.333 5.333s2.4 5.334 5.333 5.334 5.333-2.4 5.333-5.334S18.933 4 16 4m8 13.333c-2.933 0-5.333 2.4-5.333 5.334S21.067 28 24 28s5.333-2.4 5.333-5.333-2.4-5.334-5.333-5.334"/></svg>');
-			mask-image: url('data:image/svg+xml,<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><path d="M8 17.333c-2.933 0-5.333 2.4-5.333 5.334S5.067 28 8 28s5.333-2.4 5.333-5.333-2.4-5.334-5.333-5.334M16 4c-2.933 0-5.333 2.4-5.333 5.333s2.4 5.334 5.333 5.334 5.333-2.4 5.333-5.334S18.933 4 16 4m8 13.333c-2.933 0-5.333 2.4-5.333 5.334S21.067 28 24 28s5.333-2.4 5.333-5.333-2.4-5.334-5.333-5.334"/></svg>');
+.BattleChatComponentStyle-btnToggleTeamAllies::after {
+	background-color: #7ac4ff;
+	-webkit-mask-image: var(--severitium-game-icons-team-icon);
+			mask-image: var(--severitium-game-icons-team-icon);
 }
 
-/* Chat text container chat mode new icon for to all mode */
+.BattleChatComponentStyle-btnToggleTeamEnemies::after {
+	background-color: var(--severitium-red-text-color);
+	-webkit-mask-image: var(--severitium-game-icons-team-icon);
+			mask-image: var(--severitium-game-icons-team-icon);
+}
 
-div[class*='BattleChatComponentStyle-inputContainer'].BattleChatComponentStyle-inputContainerAll > div[class*='btntoggle'i]::after {
-	background-color: var(--severitium-extra-light-gray-color);
+.BattleChatComponentStyle-btnToggleTeamSpectators::after {
+	background-color: var(--severitium-yellow-text-color);
+	-webkit-mask-image: var(--severitium-general-media-eye-opened-outline-icon);
+			mask-image: var(--severitium-general-media-eye-opened-outline-icon);
+}
+
+.BattleChatComponentStyle-btnToggleTeamAll::after {
+	background-color: var(--severitium-white-color);
 	-webkit-mask-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path d="M332.08,75.75A76.08,76.08,0,1,1,256-.33,76.08,76.08,0,0,1,332.08,75.75ZM100.33,92.14a76.08,76.08,0,1,0,76.08,76.08A76.08,76.08,0,0,0,100.33,92.14Zm0,176.74A76.08,76.08,0,1,0,176.41,345,76.08,76.08,0,0,0,100.33,268.88ZM411.67,92.14a76.08,76.08,0,1,0,76.08,76.08A76.08,76.08,0,0,0,411.67,92.14Zm0,176.74A76.08,76.08,0,1,0,487.75,345,76.08,76.08,0,0,0,411.67,268.88ZM256,360.17a76.08,76.08,0,1,0,76.08,76.08A76.08,76.08,0,0,0,256,360.17Z"/></svg>');
 			mask-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path d="M332.08,75.75A76.08,76.08,0,1,1,256-.33,76.08,76.08,0,0,1,332.08,75.75ZM100.33,92.14a76.08,76.08,0,1,0,76.08,76.08A76.08,76.08,0,0,0,100.33,92.14Zm0,176.74A76.08,76.08,0,1,0,176.41,345,76.08,76.08,0,0,0,100.33,268.88ZM411.67,92.14a76.08,76.08,0,1,0,76.08,76.08A76.08,76.08,0,0,0,411.67,92.14Zm0,176.74A76.08,76.08,0,1,0,487.75,345,76.08,76.08,0,0,0,411.67,268.88ZM256,360.17a76.08,76.08,0,1,0,76.08,76.08A76.08,76.08,0,0,0,256,360.17Z"/></svg>');
 }
 
-/* Chat text "send to team" */
+/* High-contrast channel labels & inputs (no !important on input color!) */
 
-div[class*='BattleChatComponentStyle-inputContainer'].BattleChatComponentStyle-inputContainerAllies > span {
-	color: var(--severitium-blue-text-color);
+.BattleChatComponentStyle-inputContainerAll > span,
+.BattleChatComponentStyle-inputContainerAllies > span,
+.BattleChatComponentStyle-inputContainerEnemies > span,
+.BattleChatComponentStyle-inputContainerSpectators > span {
+	padding-left: .15em;
+	text-shadow: 0 .05em .15em rgba(0, 0, 0, .85);
 }
 
-/* Chat text "send to all" */
-
-div[class*='BattleChatComponentStyle-inputContainer'].BattleChatComponentStyle-inputContainerAll > span {
-	color: var(--severitium-white-color);
+.BattleChatComponentStyle-inputContainerAll > input,
+.BattleChatComponentStyle-inputContainerAllies > input,
+.BattleChatComponentStyle-inputContainerEnemies > input,
+.BattleChatComponentStyle-inputContainerSpectators > input {
+	outline: none;
+	text-shadow: 0 .05em .15em rgba(0, 0, 0, .85);
 }
 
-/* Chat input to team */
-
-div[class*='BattleChatComponentStyle-inputContainer'].BattleChatComponentStyle-inputContainerAllies > input {
-	color: var(--severitium-blue-text-color);
+.BattleChatComponentStyle-blueTeamColor,
+.BattleChatComponentStyle-inputContainerAllies > span,
+.BattleChatComponentStyle-inputContainerAllies > input {
+	color: #7ac4ff;
 }
 
-/* Chat input to all */
-
-div[class*='BattleChatComponentStyle-inputContainer'].BattleChatComponentStyle-inputContainerAll > input {
-	color: var(--severitium-white-color);
+.BattleChatComponentStyle-redTeamColor,
+.BattleChatComponentStyle-inputContainerEnemies > span,
+.BattleChatComponentStyle-inputContainerEnemies > input {
+	color: var(--severitium-red-text-color);
 }
 
-/* Chat complain button */
+.BattleChatComponentStyle-spectatorTeamColor,
+.BattleChatComponentStyle-inputContainerSpectators > span,
+.BattleChatComponentStyle-inputContainerSpectators > input {
+	color: var(--severitium-yellow-text-color);
+}
+
+.BattleChatComponentStyle-publicMessageColor,
+.BattleChatComponentStyle-inputContainerAll > span,
+.BattleChatComponentStyle-inputContainerAll > input {
+	color: var(--severitium-white-text-color);
+}
+
+/* Chat report / history drawer button (!) */
 
 .BattleChatComponentStyle-container div:has(> img[src*='alert'i]) {
 	display: flex;
 	justify-content: center;
 	align-items: center;
-	width: 4em;
-	height: 4em;
-	background-color: var(--severitium-dark-transparent-background1);
-	border-radius: var(--severitium-border-radius);
-	border: .1em solid var(--severitium-extra-light-gray-color);
-	-webkit-backdrop-filter: blur(.2em);
-			backdrop-filter: blur(.2em);
-	transition: background-color .2s ease;
+	flex-shrink: 0;
+	width: 3.6em;
+	height: 3.6em;
 	margin: 0;
 	padding: 0;
+	background-color: var(--severitium-hud-surface-strong);
+	border-radius: var(--severitium-border-radius);
+	border: .1em solid var(--severitium-hud-border-strong);
+	box-shadow: 0 .18em .6em rgba(0, 0, 0, .55);
+	transition: background-color .15s ease, border-color .15s ease;
 }
-
-/* Chat complain button on hover */
 
 .BattleChatComponentStyle-container div:has(> img[src*='alert'i]):hover {
-	background-color: var(--severitium-dark-transparent-background2);
+	background-color: var(--severitium-hud-surface-hover);
+	border-color: var(--severitium-red-color);
 }
-
-/* Chat complain buttons original icon */
 
 .BattleChatComponentStyle-container div > img[src*='alert'i] {
 	display: none;
 }
 
-/* Chat complain buttons new icon */
-
 .BattleChatComponentStyle-container div:has(> img[src*='alert'i])::after {
 	content: '';
-	width: 2.5em;
-	height: 2.5em;
-	margin: 0;
-	padding: 0;
-	background-color: var(--severitium-red-color);
+	display: block;
+	width: 2.1em;
+	height: 2.1em;
+	background-color: var(--severitium-red-text-color);
+	-webkit-mask-image: var(--severitium-general-status-alert-circle-outline-icon);
+			mask-image: var(--severitium-general-status-alert-circle-outline-icon);
 	-webkit-mask-size: contain;
 			mask-size: contain;
 	-webkit-mask-position: center;
 			mask-position: center;
 	-webkit-mask-repeat: no-repeat;
 			mask-repeat: no-repeat;
-	-webkit-mask-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path d="M448 256c0-106-86-192-192-192S64 150 64 256s86 192 192 192 192-86 192-192z" fill="none" stroke="currentColor" stroke-miterlimit="10" stroke-width="32"/><path d="M250.26 166.05L256 288l5.73-121.95a5.74 5.74 0 00-5.79-6h0a5.74 5.74 0 00-5.68 6z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/><path d="M256 367.91a20 20 0 1120-20 20 20 0 01-20 20z"/></svg>');
-			mask-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path d="M448 256c0-106-86-192-192-192S64 150 64 256s86 192 192 192 192-86 192-192z" fill="none" stroke="currentColor" stroke-miterlimit="10" stroke-width="32"/><path d="M250.26 166.05L256 288l5.73-121.95a5.74 5.74 0 00-5.79-6h0a5.74 5.74 0 00-5.68 6z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/><path d="M256 367.91a20 20 0 1120-20 20 20 0 01-20 20z"/></svg>');
 }

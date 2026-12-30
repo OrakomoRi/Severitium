@@ -1,0 +1,275 @@
+/* ==========================================================================
+   IN-BATTLE HUD (UserInfo, Top-Right Buttons, Copy Password, FPS/Ping,
+   Battle Event Messages, Tutorial Banner)
+   GPU budget: 0 backdrop-filter layers during active 60fps WebGL gameplay.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Top-Left UserInfo Pill (overrides General/TopPanel/TopPanel.css leaks)
+   Compacted vertical footprint (~4.7em vs stock 6.0em) so it never touches
+   the WebGL circular radar directly beneath it.
+   -------------------------------------------------------------------------- */
+
+.BattleHudComponentStyle-hudContainer .UserInfoContainerStyle-userTitleContainer {
+	box-sizing: border-box;
+	min-width: auto;
+	margin: .65em 0 0 .813em;
+	padding: .38em .75em .38em .45em;
+	background-color: var(--severitium-hud-surface);
+	border: .08em solid var(--severitium-hud-border);
+	border-radius: var(--severitium-border-radius);
+	box-shadow: 0 .12em .4em rgba(0, 0, 0, .45);
+	pointer-events: auto;
+}
+
+/* Cancel TopPanel.css white hover flash (no Premium button in battle,
+   so UserInformationComponent is :first-of-type!) and compact stock 96px height */
+
+.BattleHudComponentStyle-hudContainer .UserInfoContainerStyle-userTitleContainer > div:first-of-type,
+.BattleHudComponentStyle-hudContainer .UserInfoContainerStyle-userTitleContainer > div:first-of-type:hover {
+	height: auto;
+	background-color: transparent;
+	gap: .5em;
+}
+
+.BattleHudComponentStyle-hudContainer .UserInfoContainerStyle-rankIconContainer {
+	width: auto;
+	height: auto;
+}
+
+.BattleHudComponentStyle-hudContainer .UserInfoContainerStyle-titleRankIcon {
+	width: 3.1em;
+	height: 3.1em;
+	margin: 0;
+}
+
+.BattleHudComponentStyle-hudContainer .UserInfoContainerStyle-containerProgressMainScreen {
+	height: auto;
+	min-width: 10.5em;
+	margin-left: 0;
+	justify-content: center;
+	gap: .22em;
+}
+
+/* Neutral high-contrast nickname (prevents --severitium-main-color & yellow hover) */
+
+.BattleHudComponentStyle-hudContainer .UserInfoContainerStyle-containerProgressMainScreen > div:nth-child(1) span,
+.BattleHudComponentStyle-hudContainer .UserInfoContainerStyle-containerProgressMainScreen > div:nth-child(1) span:hover,
+.BattleHudComponentStyle-hudContainer .UserInfoContainerStyle-userNameRank,
+.BattleHudComponentStyle-hudContainer .UserInfoContainerStyle-userNameRank:hover,
+.BattleHudComponentStyle-hudContainer .UserInfoContainerStyle-containerUserNameRank span,
+.BattleHudComponentStyle-hudContainer .UserInfoContainerStyle-containerUserNameRank span:hover {
+	color: var(--severitium-white-text-color);
+	text-shadow: 0 .06em .18em rgba(0, 0, 0, .85);
+}
+
+/* Neutral XP progress bar (readable over both bright daytime sky and dark maps) */
+
+.BattleHudComponentStyle-hudContainer .UserInfoContainerStyle-containerProgressMainScreen > div:nth-child(2) {
+	height: .22em;
+	min-width: 11.5em;
+	margin-top: .08em;
+	background-color: rgba(255, 255, 255, .2);
+}
+
+.BattleHudComponentStyle-hudContainer .UserInfoContainerStyle-containerProgressMainScreen > div:nth-child(2)::after {
+	background-color: var(--severitium-extra-light-gray-color);
+}
+
+/* Fix compounded opacity (0.8 * 0.6 = 0.48) on XP counter */
+
+.BattleHudComponentStyle-hudContainer .UserInfoContainerStyle-containerParameterProgress {
+	height: auto;
+	margin-top: .06em;
+	opacity: 1;
+}
+
+.BattleHudComponentStyle-hudContainer .UserInfoContainerStyle-containerProgressMainScreen > div:nth-child(3) .UserInfoContainerStyle-progressValue {
+	margin-left: 0;
+	font-size: .85em;
+	font-variant-numeric: tabular-nums;
+	color: var(--severitium-white-text-color);
+	text-shadow: 0 .06em .18em rgba(0, 0, 0, .85);
+}
+
+.BattleHudComponentStyle-hudContainer .UserInfoContainerStyle-containerProgressMainScreen > div:nth-child(3) .UserInfoContainerStyle-progressValue > span {
+	color: var(--severitium-extra-light-gray-text-color);
+	opacity: .8;
+}
+
+/* --------------------------------------------------------------------------
+   2. Top-Right Action Stack ([F11], [P], [TAB], Copy PRO Password)
+   Note: .BattleHudComponentStyle-hudButton NEVER exists in live DOM.
+   -------------------------------------------------------------------------- */
+
+.BattleHudComponentStyle-buttonsContainer {
+	padding-top: .65em;
+	padding-right: .813em;
+}
+
+/* Qualify through hudContainer + buttonsContainer ((0,3,0)) so Severitium
+   cleanly beats ButtonWithImage's dynamic CssBuilder wrapper without !important.
+   Explicit height (2.15em) + gap (.35em) aligns copyPasswordButton to exactly
+   2 stacked buttons ([F11] + [P] = 4.65em). */
+
+.BattleHudComponentStyle-hudContainer .BattleHudComponentStyle-buttonsContainer .BattleHudComponentStyle-fullScreenButton,
+.BattleHudComponentStyle-hudContainer .BattleHudComponentStyle-buttonsContainer .BattleHudComponentStyle-pauseButton,
+.BattleHudComponentStyle-hudContainer .BattleHudComponentStyle-buttonsContainer .BattleHudComponentStyle-tabButton,
+.BattleHudComponentStyle-hudContainer .BattleHudComponentStyle-buttonsContainer .BattleHudComponentStyle-copyPasswordButton {
+	box-sizing: border-box;
+	width: auto;
+	min-width: 7.4em;
+	height: 2.15em;
+	gap: .45em;
+	background-color: var(--severitium-hud-surface);
+	border: .08em solid var(--severitium-hud-border);
+	border-radius: var(--severitium-border-radius);
+	padding: 0 .6em;
+	margin-bottom: .35em;
+	white-space: nowrap;
+	box-shadow: 0 .12em .35em rgba(0, 0, 0, .4);
+	transition: background-color .15s ease, border-color .15s ease;
+}
+
+.BattleHudComponentStyle-hudContainer .BattleHudComponentStyle-buttonsContainer .BattleHudComponentStyle-fullScreenButton:hover,
+.BattleHudComponentStyle-hudContainer .BattleHudComponentStyle-buttonsContainer .BattleHudComponentStyle-pauseButton:hover,
+.BattleHudComponentStyle-hudContainer .BattleHudComponentStyle-buttonsContainer .BattleHudComponentStyle-tabButton:hover,
+.BattleHudComponentStyle-hudContainer .BattleHudComponentStyle-buttonsContainer .BattleHudComponentStyle-copyPasswordButton:hover {
+	background-color: var(--severitium-hud-surface-hover);
+	border-color: var(--severitium-hud-border-strong);
+}
+
+.BattleHudComponentStyle-hudContainer .BattleHudComponentStyle-buttonsContainer .BattleHudComponentStyle-fullScreenButton > span,
+.BattleHudComponentStyle-hudContainer .BattleHudComponentStyle-buttonsContainer .BattleHudComponentStyle-pauseButton > span,
+.BattleHudComponentStyle-hudContainer .BattleHudComponentStyle-buttonsContainer .BattleHudComponentStyle-tabButton > span {
+	margin-right: 0;
+	color: var(--severitium-white-text-color);
+	font-size: .85em;
+	letter-spacing: .02em;
+}
+
+/* Align PRO copy-password lock button cleanly to the exact 2-button height ([F11] + [P]) */
+
+.BattleHudComponentStyle-hudContainer .BattleHudComponentStyle-buttonsContainer .BattleHudComponentStyle-copyPasswordButton {
+	width: calc(2.15em * 2 + .35em);
+	height: calc(2.15em * 2 + .35em);
+	min-width: 0;
+	min-height: 0;
+	margin-right: .35em;
+	margin-bottom: 0;
+	padding: 0;
+	justify-content: center;
+	align-items: center;
+}
+
+.BattleHudComponentStyle-hudContainer .BattleHudComponentStyle-buttonsContainer .BattleHudComponentStyle-copyPasswordButton > img {
+	width: 1.55em;
+	height: 1.55em;
+}
+
+/* Copy-password toast pill (sibling before button wrapper;
+   inline opacity toggled by JS -> never override opacity with !important) */
+
+.BattleHudComponentStyle-buttonsContainer > .-flexEndAlignStart > .-flexCenterAlignCenter > div:first-child:not(:empty) {
+	margin-right: .45em;
+	padding: .35em .65em;
+	background-color: var(--severitium-hud-surface-strong);
+	border: .08em solid var(--severitium-hud-border-strong);
+	border-radius: var(--severitium-border-radius);
+	color: var(--severitium-white-text-color);
+	white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   3. FPS / Ping Telemetry Pill
+   NEVER override color on -value: JS writes threshold colors inline.
+   -------------------------------------------------------------------------- */
+
+.BattleHudFpsComponentStyle-container {
+	box-sizing: border-box;
+	align-self: flex-end;
+	margin: .2em 0 0;
+	padding: .38em .65em;
+	gap: .15em;
+	background-color: var(--severitium-hud-surface);
+	border: .08em solid var(--severitium-hud-border);
+	border-radius: var(--severitium-border-radius);
+	box-shadow: 0 .12em .35em rgba(0, 0, 0, .4);
+}
+
+.BattleHudFpsComponentStyle-mobileContainer {
+	box-sizing: border-box;
+	padding: .35em .6em;
+	background-color: var(--severitium-hud-surface);
+	border: .08em solid var(--severitium-hud-border);
+	border-radius: var(--severitium-border-radius);
+}
+
+.BattleHudFpsComponentStyle-container .BattleHudFpsComponentStyle-row,
+.BattleHudFpsComponentStyle-mobileContainer .BattleHudFpsComponentStyle-row {
+	margin-left: 0;
+	align-items: center;
+	justify-content: space-between;
+	gap: .35em;
+}
+
+.BattleHudFpsComponentStyle-container .BattleHudFpsComponentStyle-label,
+.BattleHudFpsComponentStyle-mobileContainer .BattleHudFpsComponentStyle-label {
+	margin-right: 0;
+	font-size: .82em;
+	color: var(--severitium-extra-light-gray-text-color);
+	text-shadow: none;
+}
+
+.BattleHudFpsComponentStyle-container .BattleHudFpsComponentStyle-value,
+.BattleHudFpsComponentStyle-mobileContainer .BattleHudFpsComponentStyle-value {
+	width: auto;
+	min-width: 2.35em;
+	font-size: .85em;
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+	text-shadow: 0 .06em .18em rgba(0, 0, 0, .85);
+}
+
+/* --------------------------------------------------------------------------
+   4. Battle Event Log Messages (10 persistent slots)
+   NEVER use backdrop-filter here (10 hidden GPU passes!).
+   NEVER override color, opacity, max-height, or transition (JS-driven).
+   -------------------------------------------------------------------------- */
+
+.BattleMessagesComponentStyle-message {
+	background: var(--severitium-hud-surface);
+	border: .08em solid var(--severitium-hud-border);
+	border-radius: var(--severitium-border-radius);
+	padding: .42em .9em;
+	margin-bottom: .4em;
+	box-shadow: 0 .12em .4em rgba(0, 0, 0, .45);
+	text-shadow: 0 .06em .18em rgba(0, 0, 0, .85);
+}
+
+.BattleMessagesComponentStyle-message::before,
+.BattleMessagesComponentStyle-message::after {
+	display: none;
+}
+
+/* --------------------------------------------------------------------------
+   5. In-Battle Tutorial Banner
+   -------------------------------------------------------------------------- */
+
+.TutorialComponentStyle-titleContainer {
+	background-image: none;
+	display: flex;
+	justify-content: center;
+	top: 4.5em;
+}
+
+.TutorialComponentStyle-titleMessageText,
+.TutorialComponentStyle-titleScoreText {
+	padding: .55em 1.25em;
+	background-color: var(--severitium-hud-surface-strong);
+	border: .08em solid var(--severitium-hud-border-strong);
+	border-radius: var(--severitium-border-radius);
+	color: var(--severitium-white-text-color);
+	font-family: BaseFontMedium, FallbackFontMedium;
+	text-shadow: 0 .06em .18em rgba(0, 0, 0, .85);
+}

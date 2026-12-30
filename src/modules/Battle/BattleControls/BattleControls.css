@@ -1,0 +1,185 @@
+/* ==========================================================================
+   IN-BATTLE OVERLAYS: BUTTON HINTS (ControlHelp), SuppliesTutorial,
+   and Moderator HUD Dialogs
+   GPU budget: 0 blur on fullscreen scrim, 1 blur(.25em) on modal card.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. BUTTON HINTS (ControlHelpComponent + ControlsComponentStyle)
+   React inlineStyles set opacity/width/height/background/border-radius/
+   padding on container, header, h1, close, and body -> targeted !important.
+   -------------------------------------------------------------------------- */
+
+.ModalStyle-transparent:has(.ControlsComponentStyle-element) {
+	background-color: var(--severitium-hud-scrim);
+}
+
+.ModalStyle-transparent > div:has(.ControlsComponentStyle-element) {
+	box-sizing: border-box;
+	opacity: 1 !important;
+	background-color: var(--severitium-hud-surface-strong) !important;
+	border: .1em solid var(--severitium-hud-border-strong);
+	border-radius: var(--severitium-border-radius) !important;
+	padding: 0 2em !important;
+	min-width: min(44em, calc(100vw - 4em));
+	max-width: min(68em, calc(100vw - 4em)) !important;
+	height: auto !important;
+	max-height: calc(100vh - 4em);
+	overflow-y: auto;
+	box-shadow: 0 .6em 2em rgba(0, 0, 0, .6);
+	-webkit-backdrop-filter: var(--severitium-hud-blur);
+			backdrop-filter: var(--severitium-hud-blur);
+}
+
+.ModalStyle-transparent > div:has(.ControlsComponentStyle-element) > div:first-child {
+	min-height: 4em !important;
+	height: 4em !important;
+	border-bottom: .1em solid var(--severitium-hud-border);
+}
+
+.ModalStyle-transparent > div:has(.ControlsComponentStyle-element) > div:first-child > h1 {
+	font-family: BaseFontBold, FallbackFontBold;
+	color: var(--severitium-white-text-color);
+	letter-spacing: .04em;
+	margin: 0;
+}
+
+.ModalStyle-transparent > div:has(.ControlsComponentStyle-element) > div:nth-child(2) {
+	padding: 1.5em 0 2em !important;
+	height: auto !important;
+	justify-content: center;
+	gap: 1.25em;
+}
+
+.ControlsComponentStyle-element {
+	padding: .8em .65em;
+	background-color: rgba(255, 255, 255, .04);
+	border: .08em solid rgba(255, 255, 255, .08);
+	border-radius: var(--severitium-border-radius);
+}
+
+.ControlsComponentStyle-element > img {
+	display: block;
+	max-width: 100%;
+	object-fit: contain;
+}
+
+.ControlsComponentStyle-element > span {
+	color: var(--severitium-extra-light-gray-text-color);
+	font-family: BaseFontMedium, FallbackFontMedium;
+	font-size: .92em;
+	line-height: 1.25;
+}
+
+.ControlsComponentStyle-closeImage {
+	background-image: none;
+	background-color: var(--severitium-light-gray-color);
+	-webkit-mask-image: var(--severitium-general-action-cross-icon);
+			mask-image: var(--severitium-general-action-cross-icon);
+	-webkit-mask-size: contain;
+			mask-size: contain;
+	-webkit-mask-position: center;
+			mask-position: center;
+	-webkit-mask-repeat: no-repeat;
+			mask-repeat: no-repeat;
+	transition: background-color .15s ease;
+}
+
+.ControlsComponentStyle-closeImage:hover {
+	background-image: none;
+	background-color: var(--severitium-white-color);
+}
+
+/* --------------------------------------------------------------------------
+   2. Supplies Tutorial Modal (SuppliesTutorialComponentStyle)
+   -------------------------------------------------------------------------- */
+
+.SuppliesTutorialComponentStyle-main {
+	box-sizing: border-box;
+	opacity: 1;
+	background-color: var(--severitium-hud-surface-strong);
+	border: .1em solid var(--severitium-hud-border-strong);
+	border-radius: var(--severitium-border-radius);
+	max-width: calc(100vw - 4em);
+	box-shadow: 0 .6em 2em rgba(0, 0, 0, .6);
+	-webkit-backdrop-filter: var(--severitium-hud-blur);
+			backdrop-filter: var(--severitium-hud-blur);
+}
+
+.SuppliesTutorialComponentStyle-header {
+	min-height: 4em;
+	height: 4em;
+	border-bottom: .1em solid var(--severitium-hud-border);
+	margin-bottom: 1em;
+}
+
+.SuppliesTutorialComponentStyle-title {
+	color: var(--severitium-white-text-color);
+	letter-spacing: .04em;
+}
+
+.SuppliesTutorialComponentStyle-description {
+	color: var(--severitium-extra-light-gray-text-color);
+}
+
+.SuppliesTutorialComponentStyle-close {
+	background-image: none;
+	background-color: var(--severitium-light-gray-color);
+	-webkit-mask-image: var(--severitium-general-action-cross-icon);
+			mask-image: var(--severitium-general-action-cross-icon);
+	-webkit-mask-size: contain;
+			mask-size: contain;
+	-webkit-mask-position: center;
+			mask-position: center;
+	-webkit-mask-repeat: no-repeat;
+			mask-repeat: no-repeat;
+	transition: background-color .15s ease;
+}
+
+.SuppliesTutorialComponentStyle-close:hover {
+	background-image: none;
+	background-color: var(--severitium-white-color);
+}
+
+.SuppliesTutorialComponentStyle-keyContainer {
+	background-color: rgba(255, 255, 255, .14);
+	border: .08em dashed var(--severitium-hud-border-strong);
+	border-radius: var(--severitium-border-radius);
+}
+
+.SuppliesTutorialComponentStyle-key {
+	color: var(--severitium-white-text-color);
+}
+
+.SuppliesTutorialComponentStyle-loaderText {
+	color: var(--severitium-extra-light-gray-text-color);
+}
+
+/* --------------------------------------------------------------------------
+   3. Moderator In-Battle Dialogs (hosted inside ModalStyle-shaded)
+   Preserve semantic colors: -suspiciousIp (#af73e1), -vote (#30d5c8),
+   -selected (darkGreen).
+   -------------------------------------------------------------------------- */
+
+.ModeratorBattleInfoStyle-text,
+.ModeratorInfoStyle-scrolls,
+.BlockUserStyle-scrolls {
+	scrollbar-width: thin;
+}
+
+.BlockUserStyle-inputStyle {
+	box-sizing: border-box;
+	background-color: rgba(255, 255, 255, .08);
+	border: .1em solid var(--severitium-hud-border);
+	border-radius: var(--severitium-border-radius);
+	padding: 0 .6em;
+	color: var(--severitium-white-text-color);
+	outline: none;
+	transition: border-color .15s ease, background-color .15s ease;
+}
+
+.BlockUserStyle-inputStyle:hover,
+.BlockUserStyle-inputStyle:focus {
+	background-color: rgba(255, 255, 255, .12);
+	border: .1em solid var(--severitium-hud-border-strong);
+}

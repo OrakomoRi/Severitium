@@ -1,13 +1,17 @@
-/* Main pause container (fullscreen) */
+/* ==========================================================================
+   BATTLE PAUSE & AUTO-PAUSE MENU
+   GPU budget: 0 blur on fullscreen scrim, 1 blur(.25em) on dialog card.
+   Zero width/height keyframe layout thrash.
+   ========================================================================== */
+
+/* Fullscreen scrim */
 
 .BattlePauseMenuComponentStyle-blackGlobalWrapper {
 	background: none;
-	background-color: var(--severitium-dark-transparent-background4);
-	-webkit-backdrop-filter: blur(.25em);
-			backdrop-filter: blur(.25em);
+	background-color: rgba(4, 6, 10, .74);
 }
 
-/* Pause wrapper */
+/* Pause dialog wrapper */
 
 .BattlePauseMenuDialogComponentStyle-wrapper {
 	display: flex;
@@ -15,248 +19,230 @@
 	justify-content: center;
 	align-items: center;
 	width: auto;
-	max-width: auto;
+	max-width: none;
 }
 
-/* Pause main content container */
+/* Pause dialog card (original Severitium style + zero-reflow clip-path border trace) */
 
 .BattlePauseMenuDialogComponentStyle-content {
 	display: flex;
 	flex-direction: column-reverse;
 	position: relative;
 	box-sizing: border-box;
-	gap: 2em;
-	width: -webkit-fit-content;
-	width: -moz-fit-content;
+	gap: 1.75em;
 	width: fit-content;
-	padding: 2em 1em;
+	padding: 2em 1.25em;
+	background-color: var(--severitium-hud-surface-strong);
 	border-radius: var(--severitium-border-radius);
-	background-color: var(--severitium-dark-transparent-background2);
+	box-shadow: 0 .6em 2em rgba(0, 0, 0, .55);
+	-webkit-backdrop-filter: var(--severitium-hud-blur);
+			backdrop-filter: var(--severitium-hud-blur);
 }
-
-/* Pseudo-elements for pause content container */
 
 .BattlePauseMenuDialogComponentStyle-content::before,
 .BattlePauseMenuDialogComponentStyle-content::after {
 	box-sizing: inherit;
 	content: '';
 	position: absolute;
+	inset: 0;
 	border: .1em solid transparent;
 	border-radius: var(--severitium-border-radius);
-	width: 0;
-	height: 0;
-	top: 0;
-	left: 0;
 	pointer-events: none;
 }
-
-/* Pseudo-element 'before' for pause content container */
 
 .BattlePauseMenuDialogComponentStyle-content::before {
 	border-top-color: var(--severitium-extra-light-gray-color);
 	border-right-color: var(--severitium-extra-light-gray-color);
-	-webkit-animation: pausebeforeborder 0.5s ease-out forwards;
-			animation: pausebeforeborder 0.5s ease-out forwards;
+	animation: sv-pause-border-tr .45s ease-out forwards;
 }
-
-/* Animation for 'before' pause content container element */
-
-@-webkit-keyframes pausebeforeborder {
-	0% {
-		width: 0;
-		height: 0;
-	}
-	50% {
-		width: 100%;
-		height: 0;
-	}
-	100% {
-		width: 100%;
-		height: 100%;
-	}
-}
-
-@keyframes pausebeforeborder {
-	0% {
-		width: 0;
-		height: 0;
-	}
-	50% {
-		width: 100%;
-		height: 0;
-	}
-	100% {
-		width: 100%;
-		height: 100%;
-	}
-}
-
-/* Pseudo-element 'after' for pause content container */
 
 .BattlePauseMenuDialogComponentStyle-content::after {
 	border-bottom-color: var(--severitium-extra-light-gray-color);
 	border-left-color: var(--severitium-extra-light-gray-color);
-	-webkit-animation: pauseafterborder 0.5s ease-out forwards;
-			animation: pauseafterborder 0.5s ease-out forwards;
+	animation: sv-pause-border-bl .45s ease-out forwards;
 }
 
-/* Animation for 'after' pause content container element */
-
-@-webkit-keyframes pauseafterborder {
+@keyframes sv-pause-border-tr {
 	0% {
-		width: 0;
-		height: 0;
+		clip-path: inset(0 100% 100% 0);
 	}
 	50% {
-		width: 0;
-		height: 100%;
+		clip-path: inset(0 0 calc(100% - .12em) 0);
 	}
 	100% {
-		width: 100%;
-		height: 100%;
+		clip-path: inset(0 0 0 0);
 	}
 }
 
-@keyframes pauseafterborder {
+@keyframes sv-pause-border-bl {
 	0% {
-		width: 0;
-		height: 0;
+		clip-path: inset(0 100% 100% 0);
 	}
 	50% {
-		width: 0;
-		height: 100%;
+		clip-path: inset(0 calc(100% - .12em) 0 0);
 	}
 	100% {
-		width: 100%;
-		height: 100%;
+		clip-path: inset(0 0 0 0);
 	}
 }
 
-/* Pause timer's container */
+@media (prefers-reduced-motion: reduce) {
+	.BattlePauseMenuDialogComponentStyle-content::before,
+	.BattlePauseMenuDialogComponentStyle-content::after {
+		animation: none;
+		clip-path: none;
+	}
+}
+
+/* Pause & Auto-Pause timer */
 
 .BattlePauseMenuDialogComponentStyle-timer,
 .BattleAutoPauseComponentStyle-timerContainer {
 	display: flex;
 	justify-content: center;
+	align-items: center;
+	width: 100%;
 	margin: 0;
 	padding: 0;
 }
 
-/* Pause timer text */
+.BattlePauseMenuComponentStyle-wrapperTimer {
+	align-items: center;
+	gap: .35em;
+}
+
+.BattlePauseMenuComponentStyle-timer {
+	margin-right: 0;
+	color: var(--severitium-extra-light-gray-text-color);
+}
 
 .BattlePauseMenuDialogComponentStyle-timer span[id*='timer'i],
 .BattleAutoPauseComponentStyle-timerContainer span[id*='timer'i] {
 	color: var(--severitium-timer-color);
+	font-variant-numeric: tabular-nums;
 }
 
-/* Pause subcontent container */
+/* Auto-pause icon polish */
+
+.BattleAutoPauseComponentStyle-icon {
+	filter: grayscale(.35) brightness(.95);
+}
+
+/* Button columns wrapper (supports normal column + MOD/ORG column when populated) */
 
 .BattlePauseMenuComponentStyle-containerWrapper {
 	display: flex;
-	flex-direction: column;
+	flex-direction: row;
 	justify-content: center;
-	align-items: center;
+	align-items: flex-start;
+	gap: 1em;
 }
-
-/* Pause buttons container */
 
 .BattlePauseMenuComponentStyle-container {
 	display: flex;
 	flex-direction: column;
-	align-items: center;
+	align-items: stretch;
 	justify-content: center;
+	min-width: 24em;
 	gap: .5em;
 	margin: 0;
 	padding: 0;
 }
 
-/* Pause void block */
+/* Spacer div between player and MOD/ORG columns */
 
 .BattlePauseMenuComponentStyle-void {
 	display: none;
 }
 
-/* Second pause block (empty) */
+/* Hide second container ONLY when empty (preserves MOD: / ORG: menu items!) */
 
-.BattlePauseMenuComponentStyle-container:last-child {
+.BattlePauseMenuComponentStyle-container:empty {
 	display: none;
 }
 
-/* Pause enabled/disabled buttons */
+/* Shared button base (original Severitium translucent pill aesthetic) */
 
 .BattlePauseMenuComponentStyle-enabledButton,
 .BattlePauseMenuComponentStyle-disabledButton {
-	background: none;
-	background-color: transparent;
-	padding: 1em .5em;
-	border: none;
+	box-sizing: border-box;
+	width: 100%;
+	padding: 1em .85em;
+	border: .1em solid transparent;
 	border-radius: var(--severitium-border-radius);
+	background: none;
 	background-color: var(--severitium-light-transparent-background3);
-	transition: background-color .2s ease;
+	transition: background-color .2s ease, border-color .2s ease;
 }
 
-/* Pause disabled buttons */
+/* Disabled buttons (recessed yet readable: contrast > 4.5:1) */
 
 .BattlePauseMenuComponentStyle-disabledButton {
 	pointer-events: none;
+	cursor: not-allowed;
 	opacity: 1;
+	background-color: rgba(255, 255, 255, .04);
 }
 
-/* Pause enabled buttons on hover (except leave red button) */
+/* Enabled hover states */
 
 .BattlePauseMenuComponentStyle-enabledButton.BattlePauseMenuComponentStyle-menuButton:hover {
 	background-color: var(--severitium-gray-button-background);
 }
 
-/* Pause enabled red button on hover */
-
 .BattlePauseMenuComponentStyle-enabledButton.BattlePauseMenuComponentStyle-redMenuButton:hover {
 	background-color: var(--severitium-red-button-background);
 }
 
-/* Text of enabled buttons */
+/* Keyboard / Gamepad selection indicators */
+
+.BattlePauseMenuComponentStyle-enabledButton.BattlePauseMenuComponentStyle-selectedMenuButton {
+	border-color: rgba(255, 255, 255, .55);
+}
+
+.BattlePauseMenuComponentStyle-enabledButton.BattlePauseMenuComponentStyle-selectedMenuRedButton {
+	border-color: var(--severitium-red-color);
+}
+
+/* Button labels */
+
+.BattlePauseMenuComponentStyle-itemsWrapper {
+	align-items: center;
+	gap: 1em;
+}
+
+.BattlePauseMenuComponentStyle-menuButton span,
+.BattlePauseMenuComponentStyle-enabledButton span,
+.BattlePauseMenuComponentStyle-disabledButton span {
+	font-size: 1.15em;
+	line-height: 1.2;
+}
 
 .BattlePauseMenuComponentStyle-enabledButton span {
 	color: var(--severitium-white-text-color);
 }
 
-/* Text on the pause button */
-
 .BattlePauseMenuComponentStyle-enabledButton.BattlePauseMenuComponentStyle-redMenuButton span {
 	color: var(--severitium-red-text-color);
 }
 
-/* Text of disabled buttons */
-
-.BattlePauseMenuComponentStyle-disabledButton:not(:root) span {
-	color: var(--severitium-light-gray-text-color);
-	opacity: .65;
+.BattlePauseMenuComponentStyle-disabledButton span {
+	color: var(--severitium-extra-light-gray-text-color);
+	opacity: .68;
 }
 
-/* Hotkey block of the button */
+/* Hotkey badges */
 
-.BattlePauseMenuComponentStyle-enabledButton div[class*='hotkey'i],
-.BattlePauseMenuComponentStyle-disabledButton div[class*='hotkey'i] {
-	background: transparent;
+.BattlePauseMenuComponentStyle-enabledButton .BattlePauseMenuComponentStyle-hotKey,
+.BattlePauseMenuComponentStyle-disabledButton .BattlePauseMenuComponentStyle-hotKey {
+	background: rgba(0, 0, 0, .35);
 	color: var(--severitium-dark-white-text-color);
-	border: var(--severitium-gray-color) dashed .1em;
+	border: .08em dashed var(--severitium-hud-border-strong);
 	border-radius: var(--severitium-border-radius);
+	font-size: .9em;
+	padding: .15em .45em;
 }
 
-.BattlePauseMenuComponentStyle-disabledButton div[class*='hotkey'i] {
-	opacity: .5;
-}
-
-/* Pause buttons' texts */
-
-.BattlePauseMenuComponentStyle-menuButton span,
-.BattlePauseMenuComponentStyle-enabledButton span {
-	font-size: 1.25em;
-	line-height: normal;
-}
-
-/* Pause red button (leave) */
-
-.BattlePauseMenuComponentStyle-redMenuButton {
-	border: none;
+.BattlePauseMenuComponentStyle-disabledButton .BattlePauseMenuComponentStyle-hotKey {
+	opacity: .45;
 }
