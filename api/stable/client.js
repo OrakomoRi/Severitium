@@ -1,44 +1,31 @@
-import { readFileSync } from 'fs';
-import { join } from 'path';
-import { request } from 'https';
-
-function checkUrl(url) {
-	return new Promise((resolve) => {
-		const req = request(url, { method: 'HEAD' }, (res) => {
-			resolve(res.statusCode >= 200 && res.statusCode < 400);
-		});
-		req.on('error', () => resolve(false));
-		req.end();
-	});
-}
+import { getLatestStable, resolveFirstReachable } from '../_stable.js';
 
 export default async function handler(req, res) {
 	res.setHeader('Access-Control-Allow-Origin', '*');
-
-	let data;
-	try {
-		data = JSON.parse(readFileSync(join(process.cwd(), 'stable.json'), 'utf-8'));
-	} catch {
-		return res.status(500).json({ error: 'Failed to read stable.json' });
-	}
-
-	const versions = data?.versions;
-	if (!Array.isArray(versions) || versions.length === 0) {
-		return res.status(500).json({ error: 'No versions found in stable.json' });
-	}
-
-	const latest = versions[versions.length - 1];
-	if (!latest?.version) {
-		return res.status(500).json({ error: 'Latest version has no version' });
-	}
-
-	const url = `https://github.com/OrakomoRi/Severitium/releases/download/${latest.version}/severitium.client.js`;
-
-	const exists = await checkUrl(url);
-	if (!exists) {
-		return res.status(404).json({ error: 'Resource not found', url });
-	}
-
 	res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
-	return res.redirect(302, url);
+
+	let latest;
+	try {
+		latest = getLatestStable();
+	} catch (err) {
+		return res.status(500).json({ error: err.message });
+	}
+
+	const candidates = [
+		`https://github.com/OrakomoRi/Severitium/releases/download/${latest.version}/severitium.client.js`,
+	];
+
+	if (latest.hash && /^[0-9a-f]{40}$/i.test(latest.hash)) {
+		candidates.push(
+			`https://cdn.statically.io/gh/OrakomoRi/Severitium@${latest.hash}/release/severitium.client.js`,
+			`https://raw.githubusercontent.com/OrakomoRi/Severitium/${latest.hash}/release/severitium.client.js`
+		);
+	}
+
+	const target = await resolveFirstReachable(candidates);
+	if (!target) {
+		return res.status(502).json({ error: 'All upstream mirrors unreachable', version: latest.version });
+	}
+
+	return res.redirect(302, target);
 }

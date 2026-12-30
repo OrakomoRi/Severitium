@@ -1,74 +1,40 @@
 import express from 'express';
 import { supabase } from './db.js';
+import { BoundedQueue } from './queue.js';
+import { createRateLimiter } from './rateLimit.js';
+import { readPayload, validateCid, validateNick } from './validators.js';
 
-/**
- * Express router handling the /api/nickname endpoint.
- * Responds immediately and processes nickname storage asynchronously via an in-memory queue.
- *
- * @type {import('express').Router}
- */
 export const nicknameRouter = express.Router();
 
-/**
- * In-memory queue of pending nickname events.
- *
- * @type {Array<{cid: string, nick: string}>}
- */
-const queue = [];
+const limiter = createRateLimiter({ maxRequests: 10, windowMs: 60_000 });
 
-/**
- * Whether the queue processor is currently running.
- *
- * @type {boolean}
- */
-let processing = false;
+export const nicknameQueue = new BoundedQueue(
+	'nickname',
+	async ({ cid, nick }) => {
+		// Ensure user row exists even if /api/nickname arrives ahead of /api/presence
+		const { error: userErr } = await supabase.rpc('upsert_user', {
+			p_fingerprint: cid,
+		});
+		if (userErr) throw userErr;
 
-/**
- * Drains the nickname queue one item at a time.
- * Calls the add_nickname DB function which adds the nickname only if not already present.
- *
- * @async
- * @returns {Promise<void>}
- */
-async function processQueue() {
-	if (processing) return;
-	processing = true;
+		const { error } = await supabase.rpc('add_nickname', {
+			p_fingerprint: cid,
+			p_nickname: nick,
+		});
+		if (error) throw error;
+	},
+	{ maxSize: 1000, keyFn: ({ cid, nick }) => `${cid}:${nick}` }
+);
 
-	while (queue.length > 0) {
-		const { cid, nick } = queue.shift();
+function handleNickname(req, res) {
+	const payload = readPayload(req);
+	const cid = validateCid(payload.cid);
+	const nick = validateNick(payload.nick);
+	if (!cid || !nick) return res.status(400).end();
 
-		try {
-			const { error } = await supabase
-				.rpc('add_nickname', { p_fingerprint: cid, p_nickname: nick });
-
-			if (error) throw error;
-		} catch (e) {
-			console.error('[Nickname] Failed to process event:', e.message);
-		}
-	}
-
-	processing = false;
+	res.status(200).end();
+	nicknameQueue.enqueue({ cid, nick });
 }
 
-/**
- * GET /api/nickname
- *
- * Accepts a nickname ping from the client extension.
- * Responds with 200 immediately, then enqueues the nickname for async processing.
- *
- * @query {string} cid  - Client fingerprint (required)
- * @query {string} nick - Player nickname observed in the game (required)
- *
- * @returns {void} Empty 200 response
- */
-nicknameRouter.get('/', (req, res) => {
-	res.status(200).end();
-
-	const { cid, nick } = req.query;
-	console.log('[Nickname] Request:', { cid, nick });
-	if (!cid || !nick) return;
-
-	queue.push({ cid, nick });
-
-	processQueue();
-});
+nicknameRouter.get('/', limiter, handleNickname);
+nicknameRouter.post('/', limiter, handleNickname);

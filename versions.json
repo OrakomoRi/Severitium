@@ -15,12 +15,6 @@
     {
       "version": "1.6.0",
       "date": "2024-08-31",
-      "comment": "Changelog fixes (latest: 1.6.0)",
-      "hash": "3d11fdd718cb5078469a229bed26c88ca3e8588f"
-    },
-    {
-      "version": "1.6.0",
-      "date": "2024-08-31",
       "comment": "README fixes (latest 1.6.0)",
       "hash": "e76a8125366572cccb812575d4767e853297fa07"
     },
@@ -39,20 +33,8 @@
     {
       "version": "1.6.0-alpha5",
       "date": "2024-12-16",
-      "comment": "1.6.0-alpha5 feat: new image load method (not base64)",
-      "hash": "9b69de2f0de90b60dc3ee305d272136d5160c2c0"
-    },
-    {
-      "version": "1.6.0-alpha5",
-      "date": "2024-12-16",
       "comment": "fix: changed script version to 1.6.0-alpha5",
       "hash": "439a8031c9dcfb66b91b8ec8a9737a0f9036746c"
-    },
-    {
-      "version": "1.6.0-alpha6",
-      "date": "2024-12-16",
-      "comment": "1.6.0-alpha6 fix: new image load method",
-      "hash": "366a560d21ef442c1ff9cf1818327dfa83bbe493"
     },
     {
       "version": "1.6.0-alpha6",
@@ -65,12 +47,6 @@
       "date": "2024-12-16",
       "comment": "1.6.0-alpha7 fix: new image load method",
       "hash": "1882bf4ebf196a951d90045ff94a4d03fd5cf0ee"
-    },
-    {
-      "version": "1.6.0-alpha8",
-      "date": "2024-12-16",
-      "comment": "1.6.0-alpha8 fix: new image load method",
-      "hash": "fcdccc43278c984627a062f7207a97b0958120d9"
     },
     {
       "version": "1.6.0-alpha8",
@@ -89,12 +65,6 @@
       "date": "2024-12-19",
       "comment": "1.6.0-alpha10 fix: fixed loading of resources (GM_xmlhttpRequest instead of fetch)",
       "hash": "1f255993097a22075542bb7de12478383e461dc1"
-    },
-    {
-      "version": "1.6.0-alpha11",
-      "date": "2024-12-19",
-      "comment": "1.6.0-alpha11 fix: hotfix for image loading (error: \"Maximum call stack size exceeded\")",
-      "hash": "eea8b3487c750cdf79fa62944c605ca719876fab"
     },
     {
       "version": "1.6.0-alpha11",
@@ -119,12 +89,6 @@
       "date": "2024-12-19",
       "comment": "1.6.0-alpha13 feat: new console log message is user script's version has `-pre-release` or `+build` fix: some changelog entries",
       "hash": "dec31b07a8a9b8b7eb81cdb8156a9125e71ec2e2"
-    },
-    {
-      "version": "1.6.1",
-      "date": "2024-12-20",
-      "comment": "1.6.1 New patch available, updated changelog",
-      "hash": "d236aaf6c6ad159e5a68e41a6e0246d2c1e23820"
     },
     {
       "version": "1.6.1+build2",
@@ -152,21 +116,9 @@
     },
     {
       "version": "1.6.1+build6",
-      "date": "2024-12-20",
-      "comment": "1.6.1+build6 feat: changed loading screen background to non-transparent black fix: fixed loading images logic which was not broken at stable 1.6.1",
-      "hash": "f80feda8e4edfd9675e94fc0c0ca8159da80b65c"
-    },
-    {
-      "version": "1.6.1+build6",
       "date": "2024-12-21",
       "comment": "1.6.1+build6 feat: new module load method and new resource reloading logic (with reloading needed modules too)",
       "hash": "d132a7d3ec4ca383f40edc25c31b2e21d5db5020"
-    },
-    {
-      "version": "1.6.1+build8",
-      "date": "2024-12-21",
-      "comment": "1.6.1+build8 fix: fixed \"helper\" functions",
-      "hash": "a2eccb8dfe302875f4a332753c428ee21f32056b"
     },
     {
       "version": "1.6.1+build8",
@@ -303,12 +255,6 @@
     {
       "version": "1.6.1+build31",
       "date": "2025-01-25",
-      "comment": "1.6.1+build31 feat: added sorting icon restyling",
-      "hash": "38a3a9a250521e594ee97c3bf83a405aa2bbe17f"
-    },
-    {
-      "version": "1.6.1+build31",
-      "date": "2025-01-25",
       "comment": "1.6.1+build31 fix: styles for sorting icon",
       "hash": "7b0de345cab4615ed32de9d4189ec42523f87383"
     },
@@ -431,12 +377,6 @@
       "date": "2025-01-28",
       "comment": "1.6.1+build51 fix: minor fixed for chat window",
       "hash": "fdcc4b82e84d9a037e30993878f08311c67fdce7"
-    },
-    {
-      "version": "1.6.1+build52",
-      "date": "2025-01-28",
-      "comment": "1.6.1+build52 feat: updated chat window BreeziumSelect usage",
-      "hash": "f94a7d2fb1d3dd6ae8c221350e262883ff497889"
     },
     {
       "version": "1.6.1+build52",
@@ -587,12 +527,6 @@
       "date": "2025-02-03",
       "comment": "1.6.1+build75 feat: added SectionMenu module for shop navigation; integrated CSS and JS docs: added README for SectionMenu with usage details style: improved shop menu appearance with transparency and hover effects perf: optimized state handling for menu items",
       "hash": "6692e2bdc0c53b2a4bcdd992d7df87810127480a"
-    },
-    {
-      "version": "1.6.1+build76",
-      "date": "2025-02-03",
-      "comment": "1.6.1+build76 feat: added shop footer section; improved battle type UI with additional elements fix: corrected border color for possible rewards hover effect style: adjusted shop layout heights and positioning for better alignment",
-      "hash": "8d218131550baa308b4614b786918aeca28dd5e2"
     },
     {
       "version": "1.6.1+build76",
@@ -859,34 +793,10 @@
       "hash": "f35ba299c1093db2c6e0ae7839d17686aa24854d"
     },
     {
-      "version": "1.7.0",
-      "date": "2025-02-26",
-      "comment": "1.7.0 New patch available",
-      "hash": "ee0221df9c445db069a4c9863737ed7043a3bb8f"
-    },
-    {
-      "version": "1.7.0",
-      "date": "2025-02-26",
-      "comment": "1.7.0 Stable version update",
-      "hash": "a7a5e44ed53f9db7f18722de8033ab3fb4272461"
-    },
-    {
       "version": "1.7.0+build1",
       "date": "2025-02-26",
       "comment": "1.7.0+build1 fix: fixed Logger class",
       "hash": "ab8c143732a533e22feb6594b4664027ab8a3481"
-    },
-    {
-      "version": "1.7.0",
-      "date": "2025-02-26",
-      "comment": "1.7.0 Changelog fix",
-      "hash": "a6e35151fd9e3efa62e8ddde9facf91522afcb0e"
-    },
-    {
-      "version": "1.7.0",
-      "date": "2025-02-26",
-      "comment": "1.7.0 Changelog fix",
-      "hash": "11a08fed6128fde24970ed5e3cbfff99fc80a5f6"
     },
     {
       "version": "1.7.0",
@@ -923,12 +833,6 @@
       "date": "2025-03-06",
       "comment": "1.7.0+build6 feat: updated the main userscript loadResources logic to check if the season has changed (x2)",
       "hash": "3100992debdfc7f7479f9ee201d365dcfda5cd36"
-    },
-    {
-      "version": "1.7.1",
-      "date": "2025-03-06",
-      "comment": "1.7.1",
-      "hash": "23ec03baa82e58a4e20cff343abdae6fed3aa4f6"
     },
     {
       "version": "1.7.1",
@@ -1139,12 +1043,6 @@
       "date": "2025-04-01",
       "comment": "1.7.1+build34 feat: added GroupBlock to stylize group modal window; updated Modal; updated TopPanel (css optimization)",
       "hash": "184eb08c594f93906c3cdf767b767732dc1eab8a"
-    },
-    {
-      "version": "1.7.2",
-      "date": "2025-04-01",
-      "comment": "1.7.2",
-      "hash": "9fec6705f66b8f2045d531c1b45e73b696daf927"
     },
     {
       "version": "1.7.2",

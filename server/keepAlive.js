@@ -134,6 +134,7 @@ export class KeepAlive {
 				});
 
 				res.on('error', () => {
+					res.resume();
 					resolve();
 				});
 			});

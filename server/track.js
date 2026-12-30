@@ -1,99 +1,73 @@
 import express from 'express';
 import { supabase } from './db.js';
 import { getCountry } from './geo.js';
+import { BoundedQueue } from './queue.js';
+import { createRateLimiter } from './rateLimit.js';
+import {
+	readPayload,
+	sanitizeUserAgent,
+	validateCid,
+	validateLang,
+	validateVersion,
+} from './validators.js';
 
-/**
- * Express router handling the /api/track endpoint.
- * Responds immediately and processes tracking asynchronously via an in-memory queue.
- *
- * @type {import('express').Router}
- */
 export const trackRouter = express.Router();
 
-/**
- * In-memory queue of pending tracking events.
- * Populated on each incoming request and drained by {@link processQueue}.
- *
- * @type {Array<{cid: string, ip: string, userAgent: string|null, version: string|null, language: string|null}>}
- */
-const queue = [];
+const limiter = createRateLimiter({ maxRequests: 10, windowMs: 60_000 });
+const MAX_INFLIGHT_GEO = 4;
+let inFlightGeo = 0;
 
-/**
- * Whether the queue processor is currently running.
- * Prevents concurrent processing of the same queue.
- *
- * @type {boolean}
- */
-let processing = false;
+export const trackQueue = new BoundedQueue(
+	'track',
+	async ({ cid, userAgent, version, language, country }) => {
+		const { data: userId, error: userErr } = await supabase.rpc('upsert_user', {
+			p_fingerprint: cid,
+		});
+		if (userErr) throw userErr;
 
-/**
- * Drains the event queue one item at a time.
- * For each event: resolves the country via IP geolocation,
- * upserts the user by fingerprint, then inserts an event record.
- *
- * Safe to call multiple times — only one instance runs at a time.
- *
- * @async
- * @returns {Promise<void>}
- */
-async function processQueue() {
-	if (processing) return;
-	processing = true;
+		// Raw IP is never stored or forwarded to Supabase
+		const { error: insertErr } = await supabase.from('events').insert({
+			user_id: userId,
+			user_agent: userAgent,
+			language,
+			version,
+			country,
+		});
+		if (insertErr) throw insertErr;
+	},
+	{ maxSize: 1000 }
+);
 
-	while (queue.length > 0) {
-		const { cid, ip, userAgent, version, language } = queue.shift();
+function handleTrack(req, res) {
+	const payload = readPayload(req);
+	const cid = validateCid(payload.cid);
+	if (!cid) return res.status(400).end();
 
-		try {
-			const country = await getCountry(ip);
+	const version = validateVersion(payload.v ?? payload.version);
+	const language = validateLang(payload.l ?? payload.language);
+	const userAgent = sanitizeUserAgent(req.headers['user-agent']);
+	const rawIp = req.ip || '';
 
-			const { data: userId, error } = await supabase
-				.rpc('upsert_user', { p_fingerprint: cid });
-
-			if (error) throw error;
-
-			await supabase.from('events').insert({
-				user_id: userId,
-				ip,
-				user_agent: userAgent,
-				language: language || null,
-				version: version || null,
-				country,
-			});
-		} catch (e) {
-			console.error('[Track] Failed to process event:', e.message);
-		}
-	}
-
-	processing = false;
-}
-
-/**
- * GET /api/track
- *
- * Accepts a tracking ping from the client extension.
- * Responds with 200 immediately, then enqueues the event for async processing.
- *
- * @query {string} cid - Client fingerprint (required)
- * @query {string} [v]  - Theme version currently in use
- * @query {string} [l]  - User language (BCP 47 tag, e.g. "en", "ru")
- *
- * @returns {void} Empty 200 response
- */
-trackRouter.get('/', (req, res) => {
+	// Release client immediately; IP is used strictly for in-memory ISO-2 lookup and discarded
 	res.status(200).end();
 
-	const { cid, v, l } = req.query;
-	if (!cid) return;
+	if (inFlightGeo >= MAX_INFLIGHT_GEO) {
+		trackQueue.enqueue({ cid, userAgent, version, language, country: null });
+		return;
+	}
 
-	const ip = req.headers['x-forwarded-for']?.split(',')[0].trim() || req.ip;
+	inFlightGeo += 1;
+	getCountry(rawIp)
+		.then((country) => {
+			trackQueue.enqueue({ cid, userAgent, version, language, country });
+		})
+		.catch(() => {
+			trackQueue.enqueue({ cid, userAgent, version, language, country: null });
+		})
+		.finally(() => {
+			inFlightGeo -= 1;
+		});
+}
 
-	queue.push({
-		cid,
-		ip,
-		userAgent: req.headers['user-agent'] || null,
-		version: v || null,
-		language: l || null,
-	});
-
-	processQueue();
-});
+trackRouter.get('/', limiter, handleTrack);
+trackRouter.post('/', limiter, handleTrack);
