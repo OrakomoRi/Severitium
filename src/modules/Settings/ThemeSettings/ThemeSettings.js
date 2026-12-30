@@ -427,7 +427,8 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 			if (!base) return null;
 
 			const d = new Date();
-			const human = `Theme_${d.toLocaleDateString('ru-RU')}-${d.toLocaleTimeString('ru-RU', { hour12: false })}`;
+			const pad = (n) => String(n).padStart(2, '0');
+			const human = `Theme_${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}_${pad(d.getHours())}-${pad(d.getMinutes())}-${pad(d.getSeconds())}`;
 			const theme = {
 				id: Utils.uuid(),
 				name: name || human,
@@ -490,6 +491,7 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 	const UI = {
 		inputsByKey: new Map(),
 		selectInstance: null,
+		colorPickerInitialized: false,
 		renameState: {
 			originalName: '',
 			isEditing: false
@@ -741,7 +743,9 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 		},
 
 		setupColorPicker() {
-			if (typeof window.Coloris !== 'undefined') {
+			if (typeof window.Coloris === 'undefined') return;
+			if (!this.colorPickerInitialized) {
+				this.colorPickerInitialized = true;
 				Coloris({
 					el: '.coloris-input',
 					theme: 'polaroid',
@@ -754,6 +758,8 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 						ThemeManager.setVariable(varName, color);
 					}
 				});
+			} else if (typeof window.Coloris.wrap === 'function') {
+				window.Coloris.wrap('.coloris-input');
 			}
 		},
 
@@ -780,6 +786,7 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 			}
 
 			// Remove previous instance if any
+			this.selectInstance?.destroy?.();
 			this.selectInstance = null;
 
 			// Initial setup
@@ -860,7 +867,7 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 				themeName.className = 'ThemeModalComponentStyle-highlightedText';
 				themeName.textContent = activeTheme.name;
 				const message = document.createDocumentFragment();
-				message.append(`${Utils.t('Are you sure you want to delete this theme?')} `, themeName, `? ${Utils.t('This action cannot be undone.')}`);
+				message.append(`${Utils.t('Are you sure you want to delete this theme?')} `, themeName, `. ${Utils.t('This action cannot be undone.')}`);
 
 				this.showConfirmModal(
 					Utils.t('Delete Theme'),
@@ -1185,6 +1192,10 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 			document.querySelector('.SettingsComponentStyle-scrollingMenu[data-content="theme"]')?.remove();
 
 			const themeContentElement = UI.createThemeContent();
+			if (!themeContentElement) {
+				contentContainer.classList.remove('content-hidden');
+				return;
+			}
 			contentContainer.after(themeContentElement);
 			UI.setupColorPicker();
 
@@ -1202,7 +1213,9 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 			state.themeMenuItem?.classList.remove('SettingsMenuComponentStyle-activeItemOptions');
 			state.isThemeTabActive = false;
 			
-			// Refresh select instance to avoid issues
+			// Refresh select instance and close color picker to avoid leaks
+			window.Coloris?.close?.();
+			UI.selectInstance?.destroy?.();
 			UI.selectInstance = null;
 		},
 

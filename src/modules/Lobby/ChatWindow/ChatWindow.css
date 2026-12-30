@@ -61,9 +61,9 @@
 	--breezium-hover-bg-color: var(--severitium-light-transparent-background3);
 	--breezium-option-bg-color: transparent;
 	--breezium-border-width: .075rem;
-	--breezium-border-radius: .25rem;
+	--breezium-border-radius: var(--severitium-border-radius);
 	--breezium-border-color: var(--severitium-gray-color);
-	--breezium-backdrop-filter: blur(.5rem);
+	--breezium-backdrop-filter: none;
 }
 
 /* Breezium selected item */
@@ -163,21 +163,48 @@
 .ChatComponentStyle-messageRow .ChatComponentStyle-chatUserLabel span {
 	color: var(--severitium-orange-text-color);
 	font-size: 1em;
-	transition: color .2s ease;
-}
-
-/* Message header, user nickname for friends */
-
-.ChatComponentStyle-messageRow .ChatComponentStyle-chatUserLabel span.ChatComponentStyle-chatFriendUser {
-	color: var(--severitium-friend-color);
-	font-size: 1em;
-	transition: color .2s ease;
+	transition: color .2s ease, filter .2s ease;
 }
 
 /* Message header, user nickname on hover */
 
 .ChatComponentStyle-messageRow .ChatComponentStyle-chatUserLabel span:hover {
 	color: var(--severitium-main-color);
+}
+
+/* Message header, user nickname for friends */
+
+.ChatComponentStyle-messageRow .ChatComponentStyle-chatUserLabel span.ChatComponentStyle-chatFriendUser {
+	color: var(--severitium-friend-color);
+}
+
+/* Message header, user nickname for clanmates */
+
+.ChatComponentStyle-messageRow .ChatComponentStyle-chatUserLabel span.ChatComponentStyle-chatClanMateUser {
+	color: var(--severitium-yellow-text-color);
+}
+
+/* Message header, user nickname for moderators and admins */
+
+.ChatComponentStyle-messageRow .ChatComponentStyle-chatUserLabel span.ChatComponentStyle-chatAdminUser {
+	color: var(--severitium-red-text-color);
+}
+
+/* Preserve role colors on hover with subtle brightness feedback */
+
+.ChatComponentStyle-messageRow .ChatComponentStyle-chatUserLabel span.ChatComponentStyle-chatFriendUser:hover {
+	color: var(--severitium-friend-color);
+	filter: brightness(1.15);
+}
+
+.ChatComponentStyle-messageRow .ChatComponentStyle-chatUserLabel span.ChatComponentStyle-chatClanMateUser:hover {
+	color: var(--severitium-yellow-text-color);
+	filter: brightness(1.15);
+}
+
+.ChatComponentStyle-messageRow .ChatComponentStyle-chatUserLabel span.ChatComponentStyle-chatAdminUser:hover {
+	color: var(--severitium-red-text-color);
+	filter: brightness(1.15);
 }
 
 /* Line container 'from' - 'to' */
@@ -292,7 +319,7 @@ div:has(> .ChatComponentStyle-sendButton) {
 
 /* Chat input send button on hover */
 
-.ChatComponentStyle-chatWindow .ChatComponentStyle-sendButton > div {
+.ChatComponentStyle-chatWindow .ChatComponentStyle-sendButton:hover > div {
 	background-color: var(--severitium-white-color);
 }
 
@@ -307,5 +334,5 @@ div:has(> .ChatComponentStyle-sendButton) {
 .ChatComponentStyle-messageRow > *::selection {
 	background-color: var(--severitium-dark-violet-color);
 	color: var(--severitium-white-text-color);
-	border-radius: .25rem;
+	border-radius: var(--severitium-border-radius);
 }

@@ -57,6 +57,7 @@ if (typeof window.Coloris === 'undefined') {
 		var currentInstanceId = '';
 		var defaultInstance = {};
 		var hasInstance = false;
+		var boundSelectors = new Set();
 
 		/**
 		 * Configure the color picker.
@@ -331,7 +332,8 @@ if (typeof window.Coloris === 'undefined') {
 					addListener(field, 'click', openPicker);
 					addListener(field, 'input', updateColorPreview);
 				});
-			} else {
+			} else if (typeof selector === 'string' && !boundSelectors.has(selector)) {
+				boundSelectors.add(selector);
 				addListener(document, 'click', selector, openPicker);
 				addListener(document, 'input', selector, updateColorPreview);
 			}
@@ -1109,18 +1111,21 @@ if (typeof window.Coloris === 'undefined') {
 			});
 
 			addListener(document, 'mousedown', function (event) {
+				if (!currentEl) return;
 				keyboardNav = false;
 				picker.classList.remove('clr-keyboard-nav');
 				closePicker();
 			});
 
 			addListener(document, 'keydown', function (event) {
+				if (!currentEl && !settings.inline) return;
 				var key = event.key;
 				var target = event.target;
 				var shiftKey = event.shiftKey;
 				var navKeys = ['Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
 
 				if (key === 'Escape') {
+					event.stopPropagation();
 					closePicker(true);
 					return;
 

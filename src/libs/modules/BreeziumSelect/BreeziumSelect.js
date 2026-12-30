@@ -22,6 +22,7 @@ if (typeof window.BreeziumSelect === 'undefined') {
 
 			// Direction: 'down' | 'up'
 			this._dropDirection = 'down';
+			this._listenersAttached = false;
 
 			// Bound listeners (for add/remove symmetry)
 			this._onDocClick = (e) => {
@@ -139,26 +140,38 @@ if (typeof window.BreeziumSelect === 'undefined') {
 			this.container.classList.toggle('drop-down', this._dropDirection === 'down');
 		}
 
-		open() {
-			this._applyDirection();
-			this.container.classList.add('show');
-			this.selected.setAttribute('aria-expanded', 'true');
-
-			// Attach global listeners lazily to avoid instant-close race
+		_attachGlobalListeners() {
+			if (this._listenersAttached) return;
+			this._listenersAttached = true;
 			document.addEventListener('click', this._onDocClick, { capture: true });
 			window.addEventListener('resize', this._onRecalc, { passive: true });
 			window.addEventListener('scroll', this._onRecalc, { passive: true });
 		}
 
-		close() {
-			if (!this.isOpen()) return;
-			this.container.classList.remove('show');
-			this.selected.setAttribute('aria-expanded', 'false');
-
-			// Detach global listeners to reduce side effects
+		_detachGlobalListeners() {
+			if (!this._listenersAttached) return;
+			this._listenersAttached = false;
 			document.removeEventListener('click', this._onDocClick, { capture: true });
 			window.removeEventListener('resize', this._onRecalc, { passive: true });
 			window.removeEventListener('scroll', this._onRecalc, { passive: true });
+		}
+
+		open() {
+			if (this.isOpen()) return;
+			this._applyDirection();
+			this.container.classList.add('show');
+			this.selected.setAttribute('aria-expanded', 'true');
+
+			// Attach global listeners lazily to avoid instant-close race
+			this._attachGlobalListeners();
+		}
+
+		close() {
+			const wasOpen = this.isOpen();
+			this.container.classList.remove('show');
+			this.selected.setAttribute('aria-expanded', 'false');
+			this._detachGlobalListeners();
+			if (!wasOpen) return;
 		}
 
 		toggle() { this.isOpen() ? this.close() : this.open(); }
@@ -241,7 +254,7 @@ if (typeof window.BreeziumSelect === 'undefined') {
 
 		/** Clean up listeners and remove DOM. */
 		destroy() {
-				this.close(); // removes listeners if open
+			this.close();
 			this.container.remove();
 		}
 	}

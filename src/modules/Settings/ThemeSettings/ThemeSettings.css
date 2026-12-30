@@ -13,7 +13,7 @@
 	--breezium-border-width: .1rem;
 	--breezium-border-radius: var(--severitium-border-radius);
 	--breezium-border-color: var(--severitium-gray-color);
-	--breezium-backdrop-filter: blur(5rem);
+	--breezium-backdrop-filter: none;
 	width: 100%;
 }
 
@@ -349,7 +349,7 @@
 .SettingsComponentStyle-blockContentOptions .ThemeSettingsComponentStyle-nameInput::selection {
 	background-color: var(--severitium-dark-violet-color);
 	color: var(--severitium-white-text-color);
-	border-radius: .25rem;
+	border-radius: var(--severitium-border-radius);
 }
 
 /* Input when editing enabled */
