@@ -8,7 +8,7 @@ import { elementHasStyleRule } from '../../../libs/modules/StyleRuleInspector/St
 	const TEXT_SELECTOR = '.ContainersComponentStyle-navigationBlockForCategories .ContainerInfoComponentStyle-typeRewardsBlock .ContainerInfoComponentStyle-rewardText';
 	const FIRST_HOTKEY_SELECTOR = '.ContainerInfoComponentStyle-rewardsMenu > div[class*="hotkey"i]:first-of-type';
 	const LAST_HOTKEY_SELECTOR = '.ContainerInfoComponentStyle-rewardsMenu > div[class*="hotkey"i]:last-of-type';
-	const REWARDS_CONTAINER_SELECTOR = '.ContainerInfoComponentStyle-possibleRewardsContainer';
+	const REWARDS_MENU_SELECTOR = '.ContainerInfoComponentStyle-rewardsMenu';
 
 	// Rarity of a category, by a fragment of its icon's URL; checked in this order
 	const RARITY_BY_ICON = [
@@ -98,11 +98,11 @@ import { elementHasStyleRule } from '../../../libs/modules/StyleRuleInspector/St
 		}));
 	}
 
-	/** Whether `node` is a category button or holds the rewards screen: it opens or closes with them. */
+	/** Whether `node` is a category button or holds the rewards menu: it stays mounted even on empty categories. */
 	function isRewardsMenu(node) {
 		return node.matches(BUTTON_SELECTOR) ||
-			node.matches(REWARDS_CONTAINER_SELECTOR) ||
-			node.querySelector(REWARDS_CONTAINER_SELECTOR) !== null;
+			node.matches(REWARDS_MENU_SELECTOR) ||
+			node.querySelector(REWARDS_MENU_SELECTOR) !== null;
 	}
 
 	onMutation(mutations => {
@@ -115,7 +115,7 @@ import { elementHasStyleRule } from '../../../libs/modules/StyleRuleInspector/St
 			}
 
 			for (const node of removedNodes) {
-				if (node.nodeType === Node.ELEMENT_NODE && isRewardsMenu(node) && !document.querySelector(REWARDS_CONTAINER_SELECTOR)) {
+				if (node.nodeType === Node.ELEMENT_NODE && isRewardsMenu(node) && !document.querySelector(REWARDS_MENU_SELECTOR)) {
 					removeEventListeners();
 				}
 			}

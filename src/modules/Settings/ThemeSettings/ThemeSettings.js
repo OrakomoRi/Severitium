@@ -107,7 +107,7 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 			'Theme': 'Թեմա',
 			'Holiday decorations': 'Տոնական զարդարանքներ',
 			'Usage analytics': 'Օգտագործման վերլուծություն',
-			'Usage analytics hint': 'Ուղարկում է պատահական ID, խաղային մականուն, լեզու և երկիր (առանց IP-ի պահպանման)'
+			'Usage analytics hint': 'Ուղարկում է պատահական ID, խաղային մականուն, թեմայի հավաքում, լեզու և երկիր (առանց IP-ի պահպանման)'
 		},
 		es: {
 			'Main theme color': 'Color principal del tema',
@@ -123,7 +123,7 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 			'Theme': 'Tema',
 			'Holiday decorations': 'Decoraciones festivas',
 			'Usage analytics': 'Analítica de uso',
-			'Usage analytics hint': 'Envía ID aleatorio, apodo, idioma y país (sin guardar la IP)'
+			'Usage analytics hint': 'Envía ID aleatorio, apodo, compilación del tema, idioma y país (sin guardar la IP)'
 		},
 		pl: {
 			'Main theme color': 'Główny kolor motywu',
@@ -139,7 +139,7 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 			'Theme': 'Motyw',
 			'Holiday decorations': 'Dekoracje świąteczne',
 			'Usage analytics': 'Statystyki użycia',
-			'Usage analytics hint': 'Wysyła losowy ID, nick w grze, język i kraj (bez zapisywania IP)'
+			'Usage analytics hint': 'Wysyła losowy ID, nick w grze, kompilację motywu, język i kraj (bez zapisywania IP)'
 		},
 		pt: {
 			'Main theme color': 'Cor principal do tema',
@@ -155,7 +155,7 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 			'Theme': 'Tema',
 			'Holiday decorations': 'Decorações festivas',
 			'Usage analytics': 'Estatísticas de uso',
-			'Usage analytics hint': 'Envia ID aleatório, apelido, idioma e país (sem salvar o IP)'
+			'Usage analytics hint': 'Envia ID aleatório, apelido, compilação do tema, idioma e país (sem salvar o IP)'
 		},
 		de: {
 			'Main theme color': 'Hauptfarbe des Themas',
@@ -171,7 +171,7 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 			'Theme': 'Theme',
 			'Holiday decorations': 'Feiertagsdekoration',
 			'Usage analytics': 'Nutzungsstatistiken',
-			'Usage analytics hint': 'Sendet zufällige ID, Spielernamen, Sprache und Land (ohne IP-Speicherung)'
+			'Usage analytics hint': 'Sendet zufällige ID, Spielernamen, Theme-Build, Sprache und Land (ohne IP-Speicherung)'
 		},
 		fr: {
 			'Main theme color': 'Couleur principale du thème',
@@ -187,7 +187,7 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 			'Theme': 'Thème',
 			'Holiday decorations': 'Décorations des fêtes',
 			'Usage analytics': 'Statistiques d’utilisation',
-			'Usage analytics hint': 'Envoie un ID aléatoire, le pseudo, la langue et le pays (sans stocker l’IP)'
+			'Usage analytics hint': 'Envoie un ID aléatoire, le pseudo, la build du thème, la langue et le pays (sans stocker l’IP)'
 		},
 		ja: {
 			'Main theme color': 'メインテーマカラー',
@@ -203,7 +203,7 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 			'Theme': 'テーマ',
 			'Holiday decorations': 'ホリデー装飾',
 			'Usage analytics': '利用状況の分析',
-			'Usage analytics hint': 'ランダムID・プレイヤー名・言語・国を送信します（IPは保存しません）'
+			'Usage analytics hint': 'ランダムID・プレイヤー名・テーマビルド・言語・国を送信します（IPは保存しません）'
 		},
 		uk: {
 			'Main theme color': 'Основний колір теми',
@@ -219,7 +219,7 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 			'Theme': 'Тема',
 			'Holiday decorations': 'Святкові прикраси',
 			'Usage analytics': 'Аналітика використання',
-			'Usage analytics hint': 'Надсилає випадковий ID, ігровий нікнейм, мову та країну (без збереження IP)'
+			'Usage analytics hint': 'Надсилає випадковий ID, ігровий нікнейм, збірку теми, мову та країну (без збереження IP)'
 		},
 		tr: {
 			'Main theme color': 'Ana tema rengi',
@@ -235,7 +235,7 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 			'Theme': 'Tema',
 			'Holiday decorations': 'Tatil süslemeleri',
 			'Usage analytics': 'Kullanım istatistikleri',
-			'Usage analytics hint': 'Rastgele ID, oyuncu adı, dil ve ülke gönderir (IP saklanmaz)'
+			'Usage analytics hint': 'Rastgele ID, oyuncu adı, tema derlemesi, dil ve ülke gönderir (IP saklanmaz)'
 		},
 		cs: {
 			'Main theme color': 'Hlavní barva motivu',
@@ -251,7 +251,7 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 			'Theme': 'Motiv',
 			'Holiday decorations': 'Sváteční dekorace',
 			'Usage analytics': 'Statistiky používání',
-			'Usage analytics hint': 'Odesílá náhodné ID, herní přezdívku, jazyk a zemi (bez ukládání IP)'
+			'Usage analytics hint': 'Odesílá náhodné ID, herní přezdívku, sestavení motivu, jazyk a zemi (bez ukládání IP)'
 		},
 		hi: {
 			'Main theme color': 'मुख्य थीम रंग',
@@ -267,7 +267,7 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 			'Theme': 'थीम',
 			'Holiday decorations': 'त्योहारी सजावट',
 			'Usage analytics': 'उपयोग विश्लेषण',
-			'Usage analytics hint': 'रैंडम ID, खिलाड़ी का नाम, भाषा और देश भेजता है (IP सहेजा नहीं जाता)'
+			'Usage analytics hint': 'रैंडम ID, खिलाड़ी का नाम, थीम बिल्ड, भाषा और देश भेजता है (IP सहेजा नहीं जाता)'
 		}
 	};
 
@@ -704,7 +704,7 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 				} else {
 					wrap.innerHTML = `
 						<label>${Utils.t(def.label)}</label>
-						<input data-input="${def.key}" class="ThemeSettingsComponentStyle-input" data-input-type="${def.type}" type="text" ${def.type === 'color' ? 'data-coloris data-variable="' + def.key + '"' : ''} placeholder="${def.placeholder || ''}" inputmode="text" ${def.type === 'color' ? 'readonly' : ''}>
+						<input data-input="${def.key}" class="ThemeSettingsComponentStyle-input" data-input-type="${def.type}" type="text" ${def.type === 'color' ? 'data-variable="' + def.key + '"' : ''} placeholder="${def.placeholder || ''}" inputmode="text" ${def.type === 'color' ? 'readonly' : ''}>
 					`;
 				}
 
@@ -867,7 +867,13 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 				themeName.className = 'ThemeModalComponentStyle-highlightedText';
 				themeName.textContent = activeTheme.name;
 				const message = document.createDocumentFragment();
-				message.append(`${Utils.t('Are you sure you want to delete this theme?')} `, themeName, `. ${Utils.t('This action cannot be undone.')}`);
+				message.append(
+					Utils.t('Are you sure you want to delete this theme?'),
+					document.createElement('br'),
+					themeName,
+					document.createElement('br'),
+					Utils.t('This action cannot be undone.')
+				);
 
 				this.showConfirmModal(
 					Utils.t('Delete Theme'),
@@ -999,21 +1005,17 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 			if (save) {
 				// Apply changes
 				const store = Storage.load();
-				if (!store) return;
-
-				const activeTheme = ThemeManager.getById(store, store.active);
-				if (!activeTheme || activeTheme.id === 'default') return;
-
+				const activeTheme = store ? ThemeManager.getById(store, store.active) : null;
 				const newName = fresh.renameInput ? fresh.renameInput.value.trim() : '';
-				if (newName) {
+
+				if (store && activeTheme && activeTheme.id !== 'default' && newName) {
 					activeTheme.name = newName;
 					activeTheme.timestamp = Utils.nowTs();
 					Storage.save(store);
 					// Update select
 					this.mountOrUpdateSelect(store, fresh.selectContainer);
-				} else {
-					// If name is empty, restore original
-					if (fresh.renameInput) fresh.renameInput.value = this.renameState.originalName;
+				} else if (fresh.renameInput) {
+					fresh.renameInput.value = this.renameState.originalName;
 				}
 			} else {
 				// Cancel changes - restore original name
@@ -1194,6 +1196,13 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 			const themeContentElement = UI.createThemeContent();
 			if (!themeContentElement) {
 				contentContainer.classList.remove('content-hidden');
+				state.themeMenuItem?.classList.remove('SettingsMenuComponentStyle-activeItemOptions');
+				state.isThemeTabActive = false;
+				window.Coloris?.close?.();
+				UI.selectInstance?.destroy?.();
+				UI.selectInstance = null;
+				const prevTab = this.findTabByText(state.previousActiveTabText);
+				if (prevTab) prevTab.classList.add('SettingsMenuComponentStyle-activeItemOptions');
 				return;
 			}
 			contentContainer.after(themeContentElement);
@@ -1281,9 +1290,6 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 					if (node.nodeType === 1 &&
 						(node.matches?.(SELECTORS.container) || node.querySelector?.(SELECTORS.container))) {
 						MenuIntegration.initialize();
-						if (state.isThemeTabActive) {
-							MenuIntegration.getElements().contentContainer?.classList.add('content-hidden');
-						}
 					}
 				});
 
@@ -1291,6 +1297,9 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 					if (node.nodeType === 1 &&
 						(node.matches?.(SELECTORS.container) || node.querySelector?.(SELECTORS.container))) {
 						state.themeMenuItem = null;
+						window.Coloris?.close?.();
+						UI.selectInstance?.destroy?.();
+						UI.selectInstance = null;
 					}
 				});
 			});

@@ -4,7 +4,7 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 	const ICON_SELECTOR = '.-backgroundImageContain';
 	const SHOP_ITEM_SELECTOR = '.ShopCategoryOfferSectionStyle-containerItem > div > div[class*=\'item\'i]';
 	// `…/<four octal parts>/<version>/<file>` at the end of a resource URL
-	const RESOURCE_PATH_RE = /([0-7]+\/[0-7]+\/[0-7]+\/[0-7]+)\/[^/]+\/([^/]+)$/;
+	const RESOURCE_PATH_RE = /(?:^|\/)([0-7]+\/[0-7]+\/[0-7]+\/[0-7]+)\/[^/]+\/([^/]+)$/;
 	const OCTAL_PART_RE = /^[0-7]+$/;
 	const CSS_URL_RE = /url\(["']?([^"')]+)["']?\)/;
 

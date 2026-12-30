@@ -167,11 +167,9 @@ if (typeof window.BreeziumSelect === 'undefined') {
 		}
 
 		close() {
-			const wasOpen = this.isOpen();
 			this.container.classList.remove('show');
 			this.selected.setAttribute('aria-expanded', 'false');
 			this._detachGlobalListeners();
-			if (!wasOpen) return;
 		}
 
 		toggle() { this.isOpen() ? this.close() : this.open(); }

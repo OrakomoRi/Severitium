@@ -109,7 +109,7 @@ import { createRuleWatcher } from '../../../libs/modules/StyleRuleInterceptor/St
 		}
 	}
 
-	const isTestServer = /(^|\.)test[^.]*\.(tankionline\.com|3dtank\.com)$/i.test(window.location?.hostname || '');
+	const isTestServer = /(^|\.)[^.]*test[^.]*\.(?:[^.]+\.)?(tankionline\.com|3dtank\.com)$/i.test(window.location?.hostname || '');
 	let lastNick = null;
 
 	/** Announce the player's nickname, without the clan tag, through `severitium:nickname` when it changes. */

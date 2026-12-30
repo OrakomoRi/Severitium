@@ -4,7 +4,6 @@ import { RARITY_COLORS } from '../../../libs/modules/constants/RarityColors.js';
 
 (function () {
 	const CARD = '.ContractCardComponentStyle-card';
-	const RARITY_BLOCK = `${CARD} > div.-backgroundImageContain + div`;
 
 	function tagCard(card) {
 		const cardBg = card.style.getPropertyValue('background-color') || card.style.getPropertyValue('background');
@@ -32,5 +31,5 @@ import { RARITY_COLORS } from '../../../libs/modules/constants/RarityColors.js';
 
 	document.querySelectorAll(CARD).forEach(tagCard);
 	continuousClearAllInlineStyle(CARD);
-	continuousClearAllInlineStyle(RARITY_BLOCK);
+	continuousClearAllInlineStyle(`${CARD} *`);
 })();

@@ -96,7 +96,7 @@ function _installProxy() {
  *   in priority order: when an element matches several cached rules, the value listed first wins
  * @param {string[]} [options.properties=['background', 'background-color']] - Properties to inspect
  * @param {string|null} [options.scope=null] - Cache a rule only if an element currently in the DOM
- *   matches `selector` on or inside `scope` (`scope:is(selector), scope :is(selector)`). A rule
+ *   matches `selector` on or inside `scope` (`:is(scope):is(selector), :is(scope) :is(selector)`). A rule
  *   inserted before such an element exists is dropped for good and never reaches `onInsert`, so use
  *   it only when the scoped elements are guaranteed to render before their CSS.
  * @returns {RuleWatcher}
@@ -121,7 +121,7 @@ export function createRuleWatcher({
 	/** Whether an element in the DOM matches `selector` on `scope` or inside `scope`. */
 	function _matchesScope(selector) {
 		try {
-			return document.querySelector(`${scope}:is(${selector}), ${scope} :is(${selector})`) !== null;
+			return document.querySelector(`:is(${scope}):is(${selector}), :is(${scope}) :is(${selector})`) !== null;
 		} catch (e) {
 			return false;
 		}

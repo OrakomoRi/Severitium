@@ -739,6 +739,38 @@ describe('MutationHandler — resource & optimization invariants', () => {
 		});
 	});
 
+	it('defers observation cleanly when imported before document.documentElement exists', async t => {
+		const moduleUrl = suite.requireModule(t, MODULE_PATH);
+		if (!moduleUrl) return;
+
+		await suite.withSandbox(async sandbox => {
+			const res = await sandbox.evaluate(async (mUrl, dUrl) => {
+				document.documentElement.remove();
+				const { watchElement } = await import(mUrl);
+				const { flushMutationFrame } = await import(dUrl);
+
+				const seen = [];
+				watchElement('.t-before-html', el => seen.push(el.dataset.id));
+
+				const html = document.createElement('html');
+				document.appendChild(html);
+				await Promise.resolve();
+
+				const body = document.createElement('body');
+				const item = document.createElement('div');
+				item.className = 't-before-html';
+				item.dataset.id = 'pre-html-1';
+				body.appendChild(item);
+				html.appendChild(body);
+				await flushMutationFrame();
+
+				return seen;
+			}, moduleUrl, sandbox.runtimeUrl('dom.js'));
+
+			assert.deepEqual(res, ['pre-html-1']);
+		});
+	});
+
 	it('skips querySelectorAll on leaf additions and inactive removedNodes', async t => {
 		const moduleUrl = suite.requireModule(t, MODULE_PATH);
 		if (!moduleUrl) return;

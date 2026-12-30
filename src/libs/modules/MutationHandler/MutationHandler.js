@@ -36,7 +36,7 @@ function _observeBody(observer, options, onStarted) {
 		observer.observe(document.body, options);
 		if (onStarted) onStarted();
 	});
-	wait.observe(waitRoot, { childList: true });
+	wait.observe(waitRoot, { childList: true, subtree: waitRoot === document });
 }
 
 const _childListObserver = new MutationObserver(mutations => {

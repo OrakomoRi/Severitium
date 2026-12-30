@@ -2,7 +2,7 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 
 (function () {
 	const PROGRESS_SELECTOR = '.ApplicationLoaderComponentStyle-loader, .progress, .LobbyLoaderComponentStyle-loaderContainer img, #preloader .progress';
-	const LOADER_SELECTOR = '.ApplicationLoaderComponentStyle-container, .LobbyLoaderComponentStyle-container';
+	const LOADER_SELECTOR = '.ApplicationLoaderComponentStyle-container.-background, .LobbyLoaderComponentStyle-container';
 
 	const STAR_COLORS = ['#ffffff', '#fec777', '#498fb3', '#77fee1', '#fa8072'];
 	const STAR_PATH = new Path2D('M1 .5C.72.5.5.28.5 0 .5.28.28.5 0 .5.28.5.5.72.5 1 .5.72.72.5 1 .5');
@@ -135,15 +135,16 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 			for (const node of addedNodes) {
 				if (node.nodeType !== Node.ELEMENT_NODE) continue;
 				if (node.matches(LOADER_SELECTOR)) animatedBackground(node);
+				node.querySelectorAll(LOADER_SELECTOR).forEach(animatedBackground);
 
-				const progress = node.matches(PROGRESS_SELECTOR) ? node : node.querySelector(PROGRESS_SELECTOR);
-				if (progress) replaceOriginalProgress(progress);
+				if (node.matches(PROGRESS_SELECTOR)) replaceOriginalProgress(node);
+				node.querySelectorAll(PROGRESS_SELECTOR).forEach(replaceOriginalProgress);
 			}
 
 			for (const node of removedNodes) {
 				if (node.nodeType !== Node.ELEMENT_NODE) continue;
-				const loader = node.matches(LOADER_SELECTOR) ? node : node.querySelector(LOADER_SELECTOR);
-				if (loader) animatedBackgroundDelete(loader);
+				if (node.matches(LOADER_SELECTOR)) animatedBackgroundDelete(node);
+				node.querySelectorAll(LOADER_SELECTOR).forEach(animatedBackgroundDelete);
 			}
 		}
 	});

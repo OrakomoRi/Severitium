@@ -428,6 +428,51 @@ describe('StyleRuleInterceptor — behavioral contracts', () => {
 		});
 	});
 
+	it('constrains grouped scope lists without leaking unrelated selectors', async t => {
+		const moduleUrl = suite.requireModule(t, MODULE_PATH);
+		if (!moduleUrl) return;
+
+		await suite.withSandbox(async sandbox => {
+			const res = await sandbox.evaluate(async (mUrl, dUrl) => {
+				const { createRuleWatcher } = await import(mUrl);
+				const { createDynamicStyleSheet } = await import(dUrl);
+
+				const scopeA = document.createElement('div');
+				scopeA.className = 't-scope-a';
+				const scopeB = document.createElement('div');
+				scopeB.className = 't-scope-b';
+				const insideB = document.createElement('div');
+				insideB.className = 't-inside';
+				scopeB.appendChild(insideB);
+				const outside = document.createElement('div');
+				outside.className = 't-outside';
+				document.body.append(scopeA, scopeB, outside);
+
+				const sheet = createDynamicStyleSheet();
+				const watcher = createRuleWatcher({
+					values: ['rgb(9, 8, 7)'],
+					properties: ['color'],
+					scope: '.t-scope-a, .t-scope-b',
+				});
+				const events = [];
+				watcher.onInsert(m => events.push(m.selector));
+
+				sheet.insertRule('.t-outside { color: rgb(9, 8, 7); }');
+				sheet.insertRule('.t-inside { color: rgb(9, 8, 7); }');
+
+				return {
+					outside: watcher.resolveElement(outside),
+					inside: watcher.resolveElement(insideB),
+					events,
+				};
+			}, moduleUrl, sandbox.runtimeUrl('dom.js'));
+
+			assert.equal(res.outside, '');
+			assert.equal(res.inside, 'rgb(9, 8, 7)');
+			assert.deepEqual(res.events, ['.t-inside']);
+		});
+	});
+
 	it('falls back to remaining lower-priority rule when a higher-priority duplicate rule is deleted', async t => {
 		const moduleUrl = suite.requireModule(t, MODULE_PATH);
 		if (!moduleUrl) return;

@@ -1,22 +1,28 @@
 import { watchElement } from '../../../libs/modules/MutationHandler/MutationHandler.js';
 
 (function () {
-	const BUTTON_SELECTOR = '.SuperMissionComponentStyle-descriptionSuperMission div.SuperMissionComponentStyle-buttonCollect';
+	const CONTAINER_SELECTOR = '.SuperMissionComponentStyle-descriptionSuperMission';
+	const BUTTON_SELECTOR = `${CONTAINER_SELECTOR} div.SuperMissionComponentStyle-buttonCollect`;
 
-	function attachPointerGlow(button) {
-		if (button.dataset.severitiumGlowBound === 'true') return;
-		button.dataset.severitiumGlowBound = 'true';
+	function attachPointerGlow(container) {
+		if (container.dataset.severitiumGlowBound === 'true') return;
+		container.dataset.severitiumGlowBound = 'true';
 
+		let activeButton = null;
 		let lastX = 0;
 		let lastY = 0;
 		let ticking = false;
 
-		button.addEventListener('mousemove', (e) => {
+		container.addEventListener('mousemove', (e) => {
+			const button = e.target.closest(BUTTON_SELECTOR);
+			if (!button) return;
+
 			const rect = button.getBoundingClientRect();
 			const x = e.clientX - rect.left;
 			const y = e.clientY - rect.top;
 
-			if (x === lastX && y === lastY) return;
+			if (button === activeButton && x === lastX && y === lastY) return;
+			activeButton = button;
 			lastX = x;
 			lastY = y;
 
@@ -24,13 +30,13 @@ import { watchElement } from '../../../libs/modules/MutationHandler/MutationHand
 				ticking = true;
 				requestAnimationFrame(() => {
 					ticking = false;
-					if (!button.isConnected) return;
-					button.style.setProperty('--severitium-superquest-button-x', `${lastX}px`);
-					button.style.setProperty('--severitium-superquest-button-y', `${lastY}px`);
+					if (!activeButton || !activeButton.isConnected) return;
+					activeButton.style.setProperty('--severitium-superquest-button-x', `${lastX}px`);
+					activeButton.style.setProperty('--severitium-superquest-button-y', `${lastY}px`);
 				});
 			}
 		}, { passive: true });
 	}
 
-	watchElement(BUTTON_SELECTOR, attachPointerGlow, { attributeFilter: [] });
+	watchElement(CONTAINER_SELECTOR, attachPointerGlow, { attributeFilter: [] });
 })();
