@@ -1,9 +1,11 @@
+import { onDispose, own, signal } from '../../../libs/modules/Lifecycle/Lifecycle.js';
 import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandler.js';
 
 (function () {
 	// Lobby chat category select selector
 	const chatSelectSelector = '.ChatComponentStyle-channels .ChatComponentStyle-channelsSelect';
 	const clanChannelSelector = '.ChatComponentStyle-channels .ChatComponentStyle-clanChannel';
+	const boundClanChannels = new WeakSet();
 
 	let activeSelect = null;
 	let activeContainer = null;
@@ -58,28 +60,29 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 		);
 
 		breeziumSelect.render(originalSelectContainer.parentNode, originalSelectContainer.nextSibling);
+		own(breeziumSelect.container);
 		activeSelect = breeziumSelect;
 		activeContainer = originalSelectContainer;
 
+		const clanChannel = document.querySelector(clanChannelSelector);
 		const selectedOption = breeziumSelect.selected;
-		selectedOption.dataset.state = 'selected';
+		selectedOption.dataset.state = clanChannel?.dataset.state === 'selected' ? '' : 'selected';
 
 		selectedOption.addEventListener('click', () => {
-			const clanChannel = document.querySelector(clanChannelSelector);
-			if (clanChannel?.dataset.state === 'selected') {
+			const currentClanChannel = document.querySelector(clanChannelSelector);
+			if (currentClanChannel?.dataset.state === 'selected') {
 				originalSelect.value = selectedOption.dataset.value;
 				originalSelect.dispatchEvent(new Event('change', { bubbles: true }));
 
-				clanChannel.dataset.state = '';
+				currentClanChannel.dataset.state = '';
 				breeziumSelect.close();
 
 				selectedOption.dataset.state = 'selected';
 			}
 		});
 
-		const clanChannel = document.querySelector(clanChannelSelector);
-		if (clanChannel && !clanChannel.dataset.severitiumClanBound) {
-			clanChannel.dataset.severitiumClanBound = 'true';
+		if (clanChannel && !boundClanChannels.has(clanChannel)) {
+			boundClanChannels.add(clanChannel);
 			clanChannel.addEventListener('click', () => {
 				const isSelected = clanChannel.dataset.state === 'selected';
 				clanChannel.dataset.state = isSelected ? '' : 'selected';
@@ -87,7 +90,7 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 					activeSelect.selected.dataset.state = isSelected ? 'selected' : '';
 					activeSelect.close();
 				}
-			});
+			}, { signal });
 		}
 	}
 
@@ -120,4 +123,5 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 	});
 
 	customChatLogic();
+	onDispose(cleanupChatSelect);
 })();

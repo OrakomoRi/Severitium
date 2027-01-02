@@ -1,3 +1,4 @@
+import { onDispose } from '../../../libs/modules/Lifecycle/Lifecycle.js';
 import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandler.js';
 
 (function () {
@@ -24,11 +25,23 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 		const icon = document.querySelector(ICON_SELECTOR);
 		if (!icon || icon.querySelector('.severitium-link-rects')) return;
 
-		icon.innerHTML = ICON_MARKUP;
-		const svg = icon.querySelector('.severitium-link-rects');
+		const originalNodes = [...icon.childNodes];
+		const template = document.createElement('template');
+		template.innerHTML = ICON_MARKUP;
+		const svg = template.content.querySelector('.severitium-link-rects');
 		if (!svg) return;
+
+		icon.replaceChildren(svg);
 		const rects = [...svg.querySelectorAll('rect')];
 		let interval = 0;
+
+		onDispose(() => {
+			clearInterval(interval);
+			interval = 0;
+			if (svg.isConnected) {
+				icon.replaceChildren(...originalNodes);
+			}
+		});
 
 		svg.addEventListener('mouseenter', () => {
 			clearInterval(interval);

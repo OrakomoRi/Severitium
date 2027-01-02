@@ -1,3 +1,4 @@
+import { signal } from '../../../libs/modules/Lifecycle/Lifecycle.js';
 import { watchElement } from '../../../libs/modules/MutationHandler/MutationHandler.js';
 
 (function () {
@@ -47,7 +48,7 @@ import { watchElement } from '../../../libs/modules/MutationHandler/MutationHand
 			queueMicrotask(() => {
 				if (input.isConnected) lastCheckedByContainer.set(container, input.checked);
 			});
-		});
+		}, { signal });
 	}
 
 	watchElement(ROW_LABEL_SELECTOR, syncInputFromLabel, { attributeFilter: ['for'] });

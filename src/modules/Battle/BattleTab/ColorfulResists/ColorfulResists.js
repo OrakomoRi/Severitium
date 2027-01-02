@@ -1,3 +1,4 @@
+import { onDispose } from '../../../../libs/modules/Lifecycle/Lifecycle.js';
 import { watchElement } from '../../../../libs/modules/MutationHandler/MutationHandler.js';
 
 (function () {
@@ -190,4 +191,12 @@ import { watchElement } from '../../../../libs/modules/MutationHandler/MutationH
 	}
 
 	watchElement(candidateSelector, processElement);
+
+	onDispose(() => {
+		document.querySelectorAll('[data-severitium-processed]').forEach((el) => {
+			resetStyledElement(el);
+			delete el.dataset.severitiumProcessed;
+			delete el.dataset.severitiumClass;
+		});
+	});
 })();

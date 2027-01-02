@@ -1,3 +1,4 @@
+import { own } from '../../../libs/modules/Lifecycle/Lifecycle.js';
 import { watchElement } from '../../../libs/modules/MutationHandler/MutationHandler.js';
 import { bindInsert, createRuleWatcher } from '../../../libs/modules/StyleRuleInterceptor/StyleRuleInterceptor.js';
 
@@ -93,6 +94,7 @@ import { bindInsert, createRuleWatcher } from '../../../libs/modules/StyleRuleIn
 		const host = header.querySelector(FLASHLIGHT_SELECTOR);
 		if (!host || host.querySelector(`.${EMBLEM_CLASS}`)) return;
 		host.insertAdjacentHTML('afterbegin', EMBLEM_SVG_MARKUP);
+		own(host.firstElementChild);
 	}
 
 	function resolveResult(resultText) {

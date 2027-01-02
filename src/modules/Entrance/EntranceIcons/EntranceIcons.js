@@ -1,3 +1,4 @@
+import { onDispose } from '../../../libs/modules/Lifecycle/Lifecycle.js';
 import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandler.js';
 
 (function () {
@@ -37,8 +38,13 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 					${text ? `<span>${text}</span>` : ''}
 				`;
 
-				button.innerHTML = '';
-				button.appendChild(wrapper);
+				const originalNodes = [...button.childNodes];
+				button.replaceChildren(wrapper);
+				onDispose(() => {
+					if (wrapper.isConnected) {
+						button.replaceChildren(...originalNodes);
+					}
+				});
 				break;
 			}
 		}

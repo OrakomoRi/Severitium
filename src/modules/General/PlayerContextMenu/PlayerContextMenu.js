@@ -1,3 +1,4 @@
+import { own } from '../../../libs/modules/Lifecycle/Lifecycle.js';
 import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandler.js';
 
 (function () {
@@ -27,6 +28,7 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 
 		const clonedModal = modal.cloneNode(true);
 		clonedModal.classList.add('cloned');
+		own(clonedModal);
 
 		const contextMenu = findMenu(clonedModal);
 		const modalId = crypto.randomUUID();

@@ -1,3 +1,4 @@
+import { carried, carry, onDispose, own, signal } from '../../../libs/modules/Lifecycle/Lifecycle.js';
 import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandler.js';
 
 (function () {
@@ -554,6 +555,7 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 
 			const modal = document.createElement('div');
 			modal.className = 'ThemeModalComponentStyle-RootHover';
+			own(modal);
 			modal.innerHTML = `
 				<div class="ThemeModalComponentStyle-container">
 					<h3 class="ThemeModalComponentStyle-title"></h3>
@@ -612,7 +614,7 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 			});
 
 			this._confirmKeydown = handleKeydown;
-			document.addEventListener('keydown', handleKeydown, true);
+			document.addEventListener('keydown', handleKeydown, { capture: true, signal });
 		},
 
 		createThemeContent() {
@@ -625,6 +627,7 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 			const el = document.createElement('div');
 			el.className = 'SettingsComponentStyle-scrollingMenu';
 			el.setAttribute('data-content', 'theme');
+			own(el);
 
 			el.innerHTML = `
 				<div class="ThemeSettingsComponentStyle-settingsTab">
@@ -1268,11 +1271,13 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 			}
 		},
 
+		_delegatedMenus: new WeakSet(),
+
 		addDelegation() {
 			const { menuContainer } = this.getElements();
-			if (!menuContainer || menuContainer.dataset.severitiumDelegation) return;
-			menuContainer.dataset.severitiumDelegation = 'true';
-			menuContainer.addEventListener('click', (e) => this.handleMenuClick(e), true);
+			if (!menuContainer || this._delegatedMenus.has(menuContainer)) return;
+			this._delegatedMenus.add(menuContainer);
+			menuContainer.addEventListener('click', (e) => this.handleMenuClick(e), { capture: true, signal });
 		},
 
 		createMenuItem() {
@@ -1284,6 +1289,7 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 			li.className = 'SettingsMenuComponentStyle-menuItemOptions';
 			li.innerHTML = `<span>${Utils.t('Theme')}</span>`;
 			li.setAttribute('data-module', CONFIG.THEME_MODULE);
+			own(li);
 			menuContainer.appendChild(li);
 		},
 
@@ -1337,6 +1343,42 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 
 	function init() {
 		Observer.setup();
+
+		const restored = carried('theme-tab');
+		if (restored) {
+			carry('theme-tab', null);
+			state.isThemeTabActive = true;
+			state.previousActiveTabText = restored.previousActiveTabText || null;
+		}
+
+		MenuIntegration.initialize();
+
+		if (restored && typeof restored.scrollTop === 'number') {
+			const panel = document.querySelector('.SettingsComponentStyle-scrollingMenu[data-content="theme"]');
+			if (panel) panel.scrollTop = restored.scrollTop;
+		}
+
+		onDispose(() => {
+			if (UI._confirmKeydown) {
+				document.removeEventListener('keydown', UI._confirmKeydown, true);
+				UI._confirmKeydown = null;
+			}
+			if (state.isThemeTabActive) {
+				const panel = document.querySelector('.SettingsComponentStyle-scrollingMenu[data-content="theme"]');
+				carry('theme-tab', {
+					previousActiveTabText: state.previousActiveTabText,
+					scrollTop: panel ? panel.scrollTop : 0,
+				});
+				MenuIntegration.hideThemeContent();
+				const prevTab = MenuIntegration.findTabByText(state.previousActiveTabText);
+				if (prevTab) prevTab.classList.add('SettingsMenuComponentStyle-activeItemOptions');
+			} else {
+				carry('theme-tab', null);
+				window.Coloris?.close?.();
+				UI.selectInstance?.destroy?.();
+				UI.selectInstance = null;
+			}
+		});
 	}
 
 	init();

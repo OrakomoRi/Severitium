@@ -1,12 +1,14 @@
+import { signal } from '../../../libs/modules/Lifecycle/Lifecycle.js';
 import { watchElement } from '../../../libs/modules/MutationHandler/MutationHandler.js';
 
 (function () {
 	const CONTAINER_SELECTOR = '.SuperMissionComponentStyle-descriptionSuperMission';
 	const BUTTON_SELECTOR = `${CONTAINER_SELECTOR} div.SuperMissionComponentStyle-buttonCollect`;
+	const boundContainers = new WeakSet();
 
 	function attachPointerGlow(container) {
-		if (container.dataset.severitiumGlowBound === 'true') return;
-		container.dataset.severitiumGlowBound = 'true';
+		if (boundContainers.has(container)) return;
+		boundContainers.add(container);
 
 		let activeButton = null;
 		let lastX = 0;
@@ -35,7 +37,7 @@ import { watchElement } from '../../../libs/modules/MutationHandler/MutationHand
 					activeButton.style.setProperty('--severitium-superquest-button-y', `${lastY}px`);
 				});
 			}
-		}, { passive: true });
+		}, { passive: true, signal });
 	}
 
 	watchElement(CONTAINER_SELECTOR, attachPointerGlow, { attributeFilter: [] });

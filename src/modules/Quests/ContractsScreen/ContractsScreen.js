@@ -14,6 +14,7 @@ import { RARITY_COLORS } from '../../../libs/modules/constants/RarityColors.js';
 		const rarityBlock = card.querySelector(':scope > div.-backgroundImageContain + div');
 		if (!rarityBlock) return;
 		const bg = rarityBlock.style.getPropertyValue('background');
+		if (!bg && card.hasAttribute('data-rarity')) return;
 		const match = Object.entries(RARITY_COLORS).find(([, colors]) => colors.some(color => bg.includes(color)));
 		card.setAttribute('data-rarity', match ? match[0] : '');
 	}

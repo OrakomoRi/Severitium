@@ -1,3 +1,4 @@
+import { onDispose } from '../../../libs/modules/Lifecycle/Lifecycle.js';
 import { onMutation, watchElement } from '../../../libs/modules/MutationHandler/MutationHandler.js';
 import { bindInsert, createRuleWatcher } from '../../../libs/modules/StyleRuleInterceptor/StyleRuleInterceptor.js';
 import { RARITY_COLORS } from '../../../libs/modules/constants/RarityColors.js';
@@ -176,4 +177,11 @@ import { RARITY_COLORS } from '../../../libs/modules/constants/RarityColors.js';
 			});
 		});
 	}
+
+	if (document.querySelector(containerSelector)) {
+		addEventListeners();
+		updateToZeroState();
+	}
+
+	onDispose(removeEventListeners);
 })();

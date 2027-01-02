@@ -1,3 +1,4 @@
+import { onDispose } from '../../../libs/modules/Lifecycle/Lifecycle.js';
 import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandler.js';
 import { elementHasStyleRule } from '../../../libs/modules/StyleRuleInspector/StyleRuleInspector.js';
 
@@ -121,4 +122,11 @@ import { elementHasStyleRule } from '../../../libs/modules/StyleRuleInspector/St
 			}
 		}
 	});
+
+	if (document.querySelector(REWARDS_MENU_SELECTOR)) {
+		addEventListeners();
+		document.querySelectorAll(BUTTON_SELECTOR).forEach(processElement);
+	}
+
+	onDispose(removeEventListeners);
 })();

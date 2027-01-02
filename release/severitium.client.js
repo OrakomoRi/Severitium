@@ -1,7 +1,7 @@
 (function () {
 	'use strict';
 
-	const CLIENT_VERSION = '1.11.0+build8';
+	const CLIENT_VERSION = '1.11.0+build9';
 
 	const isLogging = false;
 	const BOOT_CURTAIN_ID = 'severitium-boot-curtain';

@@ -1,3 +1,4 @@
+import { onDispose, own } from '../../../libs/modules/Lifecycle/Lifecycle.js';
 import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandler.js';
 
 (function () {
@@ -12,6 +13,7 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 
 	/** Active starfield state of each animated loader (`{ rafId, resizeObserver, canvas, container }`). */
 	const activeLoaders = new WeakMap();
+	const activeLoaderElements = new Set();
 
 	/** Random number in [min, max) rounded to `precision` decimals. */
 	function randomNum(min, max, precision) {
@@ -69,6 +71,7 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 
 		const canvasContainer = document.createElement('div');
 		canvasContainer.className = 'severitium-star-canvas-container';
+		own(canvasContainer);
 
 		backgroundElement.append(canvasContainer);
 		canvasContainer.append(canvas);
@@ -103,6 +106,7 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 
 		const state = { rafId: 0, resizeObserver, canvas, container: canvasContainer };
 		activeLoaders.set(backgroundElement, state);
+		activeLoaderElements.add(backgroundElement);
 
 		let lastTime = performance.now();
 
@@ -131,6 +135,7 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 
 	/** Stop the starfield of a loader and release its canvas backing store. */
 	function animatedBackgroundDelete(backgroundElement) {
+		activeLoaderElements.delete(backgroundElement);
 		const state = activeLoaders.get(backgroundElement);
 		if (state) {
 			cancelAnimationFrame(state.rafId);
@@ -155,6 +160,7 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 
 		const newProgress = document.createElement('div');
 		newProgress.className = 'severitium-progress';
+		own(newProgress);
 		if (element.style.bottom) newProgress.style.bottom = element.style.bottom;
 		newProgress.append(document.createElement('div'));
 		parent.append(newProgress);
@@ -190,4 +196,14 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 
 	document.querySelectorAll(LOADER_SELECTOR).forEach(animatedBackground);
 	document.querySelectorAll(PROGRESS_SELECTOR).forEach(replaceOriginalProgress);
+
+	onDispose(() => {
+		for (const el of [...activeLoaderElements]) {
+			animatedBackgroundDelete(el);
+		}
+		document.querySelectorAll('[data-severitium-progress="1"]').forEach((el) => {
+			delete el.dataset.severitiumProgress;
+			el.classList.remove('severitium-hidden-progress');
+		});
+	});
 })();

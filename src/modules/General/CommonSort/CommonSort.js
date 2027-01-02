@@ -1,3 +1,4 @@
+import { signal } from '../../../libs/modules/Lifecycle/Lifecycle.js';
 import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandler.js';
 
 (function () {
@@ -13,10 +14,15 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 	};
 
 	// The sorted column, kept so a click resets it without querying every header
-	let activeSortElement = null;
+	let activeSortElement = document.querySelector(`${SORT_SELECTOR}[${STATE_ATTRIBUTE}="${SortState.up}"], ${SORT_SELECTOR}[${STATE_ATTRIBUTE}="${SortState.down}"]`);
 
 	/** Read the initial sort state of a column from the color the game gives its arrows. */
 	function initializeSortState(sortElement) {
+		if (sortElement.hasAttribute(STATE_ATTRIBUTE)) {
+			const existing = sortElement.getAttribute(STATE_ATTRIBUTE);
+			if (existing === SortState.up || existing === SortState.down) activeSortElement = sortElement;
+			return;
+		}
 		const arrows = sortElement.querySelectorAll('.TableComponentStyle-sortIndicatorUpDown');
 		if (arrows.length !== 2) return;
 
@@ -60,5 +66,7 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 	document.body.addEventListener('click', ({ target }) => {
 		const sortElement = target.closest('th')?.querySelector(SORT_SELECTOR);
 		if (sortElement) handleSortClick(sortElement);
-	});
+	}, { signal });
+
+	document.querySelectorAll(SORT_SELECTOR).forEach(initializeSortState);
 })();

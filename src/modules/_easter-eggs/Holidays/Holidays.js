@@ -1,3 +1,4 @@
+import { onDispose, signal } from '../../../libs/modules/Lifecycle/Lifecycle.js';
 import { watchElement } from '../../../libs/modules/MutationHandler/MutationHandler.js';
 import { _getHolidays } from '../../../utils/_getPeriod.js';
 import { NEW_YEAR_PRESET } from './presets/newyear.js';
@@ -173,6 +174,7 @@ import { NEW_YEAR_PRESET } from './presets/newyear.js';
 		}
 	}
 
-	window.addEventListener(EVENT_NAME, sync);
+	window.addEventListener(EVENT_NAME, sync, { signal });
+	onDispose(clearDecor);
 	sync();
 })();

@@ -1,3 +1,4 @@
+import { own } from '../../../libs/modules/Lifecycle/Lifecycle.js';
 import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandler.js';
 import { createRuleWatcher } from '../../../libs/modules/StyleRuleInterceptor/StyleRuleInterceptor.js';
 
@@ -22,6 +23,7 @@ import { createRuleWatcher } from '../../../libs/modules/StyleRuleInterceptor/St
 	const existingMirrorStyle = document.querySelector('style[data-severitium="group-slots"]');
 	const mirrorStyle = existingMirrorStyle || document.createElement('style');
 	mirrorStyle.dataset.severitiumMirror = '1';
+	own(mirrorStyle);
 	if (!existingMirrorStyle) {
 		mirrorStyle.setAttribute('data-severitium', 'group-slots');
 		document.head.appendChild(mirrorStyle);

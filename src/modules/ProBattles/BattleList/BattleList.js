@@ -1,3 +1,4 @@
+import { signal } from '../../../libs/modules/Lifecycle/Lifecycle.js';
 import { watchElement } from '../../../libs/modules/MutationHandler/MutationHandler.js';
 import { bindInsert, createRuleWatcher } from '../../../libs/modules/StyleRuleInterceptor/StyleRuleInterceptor.js';
 
@@ -120,12 +121,12 @@ import { bindInsert, createRuleWatcher } from '../../../libs/modules/StyleRuleIn
 			}
 			if (currentRow) pendingRows.add(currentRow);
 			if (pendingRows.size > (currentRow ? 1 : 0)) scheduleCleanup();
-		}, { passive: true });
+		}, { passive: true, signal });
 
 		table.addEventListener('mouseleave', () => {
 			for (const row of pendingRows) releaseRow(row);
 			if (pendingRows.size) scheduleCleanup();
-		}, { passive: true });
+		}, { passive: true, signal });
 
 		const scrollHost = table.closest('.ScrollBarStyle-itemsWrapper, .ProBattlesComponentStyle-scrollBattlePick') || table;
 		const onScroll = () => {
@@ -136,7 +137,7 @@ import { bindInsert, createRuleWatcher } from '../../../libs/modules/StyleRuleIn
 			}
 			if (pendingRows.size) scheduleCleanup();
 		};
-		scrollHost.addEventListener('scroll', onScroll, { capture: true, passive: true });
+		scrollHost.addEventListener('scroll', onScroll, { capture: true, passive: true, signal });
 	}
 
 	watchElement(CARD_SELECTOR, tagCard);

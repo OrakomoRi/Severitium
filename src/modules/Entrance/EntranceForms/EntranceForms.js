@@ -1,3 +1,4 @@
+import { onDispose } from '../../../libs/modules/Lifecycle/Lifecycle.js';
 import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandler.js';
 
 (function () {
@@ -15,20 +16,35 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 
 		if (!checkboxVisuals || !checkboxText) return; // Ensure the required elements exist
 
-		// New custom checkbox visuals
-		const newCheckboxVisuals = `
+		const template = document.createElement('template');
+		template.innerHTML = `
 			<svg class="severitium-checkbox-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 22 22">
 				<rect width="21" height="21" x=".5" y=".5" rx="3" />
 				<path class="tick" fill="none" stroke-linecap="round" stroke-width="4" d="M4 10l5 5 9-9" />
 			</svg>
-			<span class="severitium-checkbox-text">${checkboxText.textContent}</span>
+			<span class="severitium-checkbox-text"></span>
 		`;
+		const svg = template.content.querySelector('.severitium-checkbox-icon');
+		const textSpan = template.content.querySelector('.severitium-checkbox-text');
+		textSpan.textContent = checkboxText.textContent;
 
-		// Replace old checkbox visuals with the new one
-		checkboxVisuals.outerHTML = newCheckboxVisuals;
+		const textParent = checkboxText.parentNode;
+		const textNextSibling = checkboxText.nextSibling;
+
+		// Replace old checkbox visuals with the new nodes
+		checkboxVisuals.replaceWith(svg, textSpan);
 
 		// Remove the old text element
 		checkboxText.remove();
+
+		onDispose(() => {
+			if (!svg.isConnected) return;
+			svg.replaceWith(checkboxVisuals);
+			textSpan.remove();
+			if (textParent && textParent.isConnected) {
+				textParent.insertBefore(checkboxText, textNextSibling && textNextSibling.isConnected ? textNextSibling : null);
+			}
+		});
 	}
 
 	/**
