@@ -9,8 +9,10 @@ const { execFile, execFileSync } = require('child_process');
 const ROOT = path.join(__dirname, '..', '..');
 const SRC_DIR = path.join(ROOT, 'src');
 const DIST_DIR = path.join(ROOT, 'dist');
+const WEBP_DIR = path.join(SRC_DIR, 'assets', 'images', 'webp');
 const IMAGE_MODULES_FILE = path.join(SRC_DIR, 'assets', 'preload', 'ImageModules.json');
-const ROLLUP_BIN = require.resolve('rollup/dist/bin/rollup', { paths: [ROOT] });
+const BUILD_JS_SCRIPT = path.join(ROOT, 'scripts', 'build-js', 'build-js.mjs');
+const PAGES_WEBP_PREFIX = 'https://orakomori.github.io/Severitium/src/assets/images/webp/';
 
 function parsePort() {
 	const arg = process.argv.find(a => a.startsWith('--port='));
@@ -30,6 +32,10 @@ const CONTENT_TYPES = {
 	'.css': 'text/css; charset=utf-8',
 	'.json': 'application/json; charset=utf-8',
 	'.map': 'application/json; charset=utf-8',
+	'.webp': 'image/webp',
+	'.png': 'image/png',
+	'.jpg': 'image/jpeg',
+	'.svg': 'image/svg+xml',
 };
 
 const BUILDERS = {
@@ -46,8 +52,8 @@ const BUILDERS = {
 		args: [path.join(ROOT, 'scripts', 'build-icons', 'build-icons.cjs')],
 	},
 	js: {
-		label: 'JS (rollup)',
-		args: [ROLLUP_BIN, '-c'],
+		label: 'JS (vite)',
+		args: [BUILD_JS_SCRIPT],
 	},
 };
 
@@ -121,12 +127,57 @@ function sendFile(res, filePath) {
 	fs.createReadStream(filePath).pipe(res);
 }
 
+function hashImageTarget(relPosixPath) {
+	const hasher = crypto.createHash('sha256');
+	if (relPosixPath.includes('SEASON_PLACEHOLDER')) {
+		const dirRel = path.posix.dirname(relPosixPath);
+		const dirAbs = path.resolve(WEBP_DIR, dirRel);
+		if (!dirAbs.startsWith(WEBP_DIR + path.sep) && dirAbs !== WEBP_DIR) return 'missing';
+		try {
+			const entries = fs.readdirSync(dirAbs)
+				.filter(name => name.toLowerCase().endsWith('.webp'))
+				.sort();
+			for (const name of entries) {
+				hasher.update(name);
+				hasher.update(fs.readFileSync(path.join(dirAbs, name)));
+			}
+			return hasher.digest('hex').slice(0, 12);
+		} catch {
+			return 'missing';
+		}
+	}
+
+	const fileAbs = path.resolve(WEBP_DIR, relPosixPath);
+	if (!fileAbs.startsWith(WEBP_DIR + path.sep)) return 'missing';
+	return hashFile(fileAbs) || 'missing';
+}
+
+function buildDevImageManifest(req) {
+	const raw = fs.readFileSync(IMAGE_MODULES_FILE, 'utf8');
+	const list = JSON.parse(raw);
+	const rawHost = typeof req.headers.host === 'string' ? req.headers.host : '';
+	const host = /^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(rawHost) ? rawHost : `localhost:${PORT}`;
+	const base = `http://${host}/__img/`;
+
+	return list.map(item => {
+		if (typeof item?.url !== 'string' || !item.url.startsWith(PAGES_WEBP_PREFIX)) {
+			return item;
+		}
+		const relPosix = item.url.slice(PAGES_WEBP_PREFIX.length).replace(/^\/+/, '');
+		const hash = hashImageTarget(relPosix);
+		return {
+			...item,
+			url: `${base}${hash}/${relPosix}`,
+		};
+	});
+}
+
 function classifyChange(relativePath) {
 	const normalized = relativePath.replace(/\\/g, '/').toLowerCase();
 	if (normalized === 'modules/_variables/variables.css') return 'vars';
 	if (normalized.endsWith('.css') && !normalized.endsWith('.min.css')) return 'css';
 	if (normalized.startsWith('assets/images/svg/') && normalized.endsWith('.svg')) return 'icons';
-	if (normalized.endsWith('.js')) return 'js';
+	if ((normalized.endsWith('.js') || normalized.endsWith('.ts')) && !normalized.endsWith('.d.ts')) return 'js';
 	return null;
 }
 
@@ -187,7 +238,45 @@ function main() {
 		}
 
 		if (pathname === '/ImageModules.json') {
-			sendFile(res, IMAGE_MODULES_FILE);
+			try {
+				const manifest = buildDevImageManifest(req);
+				res.writeHead(200, {
+					'Content-Type': 'application/json; charset=utf-8',
+					'Cache-Control': 'no-store',
+					'Access-Control-Allow-Origin': '*',
+				});
+				res.end(JSON.stringify(manifest));
+			} catch (error) {
+				res.writeHead(500, {
+					'Content-Type': 'text/plain; charset=utf-8',
+					'Cache-Control': 'no-store',
+					'Access-Control-Allow-Origin': '*',
+				});
+				res.end(`Failed to build dev image manifest: ${error.message}`);
+			}
+			return;
+		}
+
+		if (pathname.startsWith('/__img/')) {
+			const rest = pathname.slice('/__img/'.length);
+			const slashIdx = rest.indexOf('/');
+			if (slashIdx === -1) {
+				res.writeHead(404, {
+					'Content-Type': 'text/plain; charset=utf-8',
+					'Cache-Control': 'no-store',
+					'Access-Control-Allow-Origin': '*',
+				});
+				res.end('Not found');
+				return;
+			}
+			const relImg = path.normalize(rest.slice(slashIdx + 1)).replace(/^(\.\.[/\\])+/, '').replace(/^[/\\]+/, '');
+			const imgTarget = path.resolve(WEBP_DIR, relImg);
+			if (!imgTarget.startsWith(WEBP_DIR + path.sep)) {
+				res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
+				res.end('Forbidden');
+				return;
+			}
+			sendFile(res, imgTarget);
 			return;
 		}
 
@@ -211,7 +300,7 @@ function main() {
 	server.listen(PORT, '127.0.0.1', () => {
 		console.log(`[dev] Serving Severitium dist/ at http://localhost:${PORT}/`);
 		console.log(`[dev] Manifest: http://localhost:${PORT}/__dev-manifest.json`);
-		console.log('[dev] Watching src/ for CSS, variables, SVG icons, and JS changes...');
+		console.log('[dev] Watching src/ for CSS, variables, SVG icons, and JS/TS changes...');
 	});
 
 	function shutdown() {
