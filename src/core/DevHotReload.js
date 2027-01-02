@@ -1,17 +1,21 @@
 import { Bridge } from './Bridge.js';
+import { DevStatusBanner } from './DevRuntime.js';
 
 export class DevHotReload {
-	constructor(source, severitium, injector, logger, intervalMs = 700) {
+	constructor(source, severitium, injector, logger, intervalMs = 700, runtime = null) {
 		this.source = source.endsWith('/') ? source : `${source}/`;
 		this.severitium = severitium;
 		this.injector = injector;
 		this.logger = logger;
 		this.intervalMs = intervalMs;
+		this.runtime = runtime;
+		this.status = new DevStatusBanner();
 		this._timer = null;
 		this._inFlight = false;
 		this._stopped = false;
 		this._tokens = null;
 		this._offline = false;
+		this._lastBuildError = null;
 	}
 
 	start() {
@@ -36,12 +40,47 @@ export class DevHotReload {
 		}
 	}
 
+	_reportJsSwap(result) {
+		if (result.error) {
+			const msg = result.error?.message || String(result.error);
+			console.error('[DevHotReload] JS hot-reload error:', result.error);
+			if (result.restored) {
+				this.status.sticky(`JS error: ${msg}\nPrevious version restored.`, 'err');
+				this.logger.log(`[DevHotReload] JS error (${msg}) — previous version restored`, 'error');
+			} else {
+				this.status.sticky(`JS error: ${msg}\nSeveritium JS is off until next save.`, 'err');
+				this.logger.log(`[DevHotReload] JS error (${msg}) — rollback unavailable`, 'error');
+			}
+			return;
+		}
+
+		this.status.clearSticky();
+		if (result.warnings.length > 0) {
+			console.warn('[DevHotReload] JS cleanup warnings:', result.warnings);
+			this.status.flash(`JS reloaded in ${result.ms} ms (${result.warnings.length} cleanup warnings)`, 'warn', 3000);
+			this.logger.log(`[DevHotReload] JS reloaded in ${result.ms}ms (${result.warnings.length} warnings)`, 'warn');
+		} else {
+			this.status.flash(`JS reloaded in ${result.ms} ms`, 'ok', 2000);
+			this.logger.log(`[DevHotReload] JS reloaded in ${result.ms}ms`, 'success');
+		}
+	}
+
 	async _poll() {
 		if (this._inFlight || this._stopped) return;
 		this._inFlight = true;
 
 		try {
-			const manifest = await Bridge.fetch(`${this.source}__dev-manifest.json?t=${Date.now()}`, 'json', 5000);
+			let manifest;
+			try {
+				manifest = await Bridge.fetch(`${this.source}__dev-manifest.json?t=${Date.now()}`, 'json', 5000);
+			} catch {
+				if (!this._offline) {
+					this._offline = true;
+					this.logger.log('[DevHotReload] Dev server unreachable, waiting...', 'warn');
+				}
+				return;
+			}
+
 			if (this._stopped || !manifest || typeof manifest !== 'object' || Array.isArray(manifest)) return;
 
 			if (this._offline) {
@@ -49,8 +88,26 @@ export class DevHotReload {
 				this.logger.log('[DevHotReload] Reconnected to dev server', 'info');
 			}
 
+			const jsBuildError = manifest.errors?.js || null;
+			if (jsBuildError !== this._lastBuildError) {
+				this._lastBuildError = jsBuildError;
+				if (jsBuildError) {
+					const firstLine = String(jsBuildError).split(/\r?\n/)[0];
+					this.status.sticky(`Build failed: ${firstLine}`, 'err');
+					this.logger.log(`[DevHotReload] Build failed: ${firstLine}`, 'error');
+				} else if (!this._tokens || manifest.js === this._tokens.js) {
+					this.status.clearSticky();
+				}
+			}
+
 			if (!this._tokens) {
-				this._tokens = { ...manifest };
+				this._tokens = {
+					css: manifest.css,
+					icons: manifest.icons,
+					variables: manifest.variables,
+					js: manifest.js,
+					loader: manifest.loader,
+				};
 				return;
 			}
 
@@ -71,19 +128,39 @@ export class DevHotReload {
 				if (this._stopped) return;
 				this._tokens.variables = manifest.variables;
 			}
-			if ((manifest.js && manifest.js !== prev.js) || (manifest.loader && manifest.loader !== prev.loader)) {
-				this._tokens.js = manifest.js;
+			if (manifest.js && manifest.js !== prev.js) {
+				await this._reloadJS(manifest.js);
+				if (this._stopped) return;
+			}
+			if (manifest.loader && manifest.loader !== prev.loader) {
 				this._tokens.loader = manifest.loader;
-				this.logger.log('[DevHotReload] JS/loader changed — reload the page (F5) to apply', 'warn');
+				this.status.sticky('Loader changed. Press F5 to apply.', 'warn');
+				this.logger.log('[DevHotReload] Loader changed — press F5 to apply', 'warn');
 			}
-		} catch {
-			if (!this._offline) {
-				this._offline = true;
-				this.logger.log('[DevHotReload] Dev server unreachable, waiting...', 'warn');
-			}
+		} catch (error) {
+			this.logger.log(`[DevHotReload] Update error: ${error?.message || error}`, 'error');
 		} finally {
 			this._inFlight = false;
 		}
+	}
+
+	async _reloadJS(nextToken) {
+		if (!this.runtime) {
+			this._tokens.js = nextToken;
+			this.status.sticky('JS changed. Press F5 to apply.', 'warn');
+			this.logger.log('[DevHotReload] JS changed — reload the page (F5) to apply', 'warn');
+			return;
+		}
+
+		const url = `${this.source}script.release.min.js?t=${Date.now()}`;
+		const source = await Bridge.fetch(url, 'text', 10000);
+		if (this._stopped) return;
+		this._assertNotHTML(source, url);
+
+		// Commit token before execution so a broken bundle runs once instead of retrying every 700ms
+		this._tokens.js = nextToken;
+		this.severitium.JS['main'] = source;
+		this._reportJsSwap(this.runtime.swap(source));
 	}
 
 	async _reloadCSS() {

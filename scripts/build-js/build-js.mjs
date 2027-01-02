@@ -8,10 +8,6 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.
 const SRC_DIR = path.join(ROOT, 'src');
 const DIST_DIR = path.join(ROOT, 'dist');
 
-const WATCH = process.argv.includes('--watch');
-const ENTRY_ARG = process.argv.find(a => a.startsWith('--entry='));
-const ENTRY_FILTER = ENTRY_ARG ? ENTRY_ARG.slice('--entry='.length) : null;
-
 const ENTRIES = [
 	{
 		id: 'loader',
@@ -49,7 +45,7 @@ function expandPatternForTs(pattern) {
 	return pattern.endsWith('.js') ? `${pattern.slice(0, -3)}.{js,ts}` : pattern;
 }
 
-function severitiumGlobImport() {
+function severitiumGlobImport({ quiet = false } = {}) {
 	return {
 		name: 'severitium-glob-import',
 		enforce: 'pre',
@@ -93,24 +89,30 @@ function severitiumGlobImport() {
 				return ka < kb ? -1 : ka > kb ? 1 : 0;
 			});
 
-			console.log(`[build-js] ${rawPattern} -> ${matched.length} modules`);
+			if (!quiet) {
+				console.log(`[build-js] ${rawPattern} -> ${matched.length} modules`);
+			}
 			return matched.map(f => `import ${JSON.stringify(f)};`).join('\n');
 		},
 	};
 }
 
-function configFor(target) {
+function configFor(target, { watch = false, devHmr = false, write = true, quiet = false } = {}) {
 	return {
 		configFile: false,
 		root: ROOT,
 		publicDir: false,
 		envDir: false,
-		logLevel: 'warn',
-		plugins: [severitiumGlobImport()],
+		logLevel: quiet ? 'silent' : 'warn',
+		define: {
+			__SEVERITIUM_DEV_HMR__: JSON.stringify(Boolean(devHmr)),
+		},
+		plugins: [severitiumGlobImport({ quiet })],
 		build: {
 			outDir: DIST_DIR,
 			emptyOutDir: false,
 			copyPublicDir: false,
+			write,
 			target: BROWSER_TARGETS,
 			minify: 'terser',
 			terserOptions: {
@@ -125,21 +127,48 @@ function configFor(target) {
 				formats: ['iife'],
 				fileName: () => target.fileName,
 			},
-			watch: WATCH ? {} : null,
+			watch: watch ? {} : null,
 		},
 	};
 }
 
-async function main() {
-	const selected = ENTRY_FILTER
-		? ENTRIES.filter(e => e.id === ENTRY_FILTER)
+/**
+ * Build one entry in memory (no disk writes), used by contract tests.
+ *
+ * @param {'loader'|'modules'} entryId
+ * @param {{ devHmr?: boolean }} [options]
+ * @returns {Promise<string>}
+ */
+export async function buildBundleInMemory(entryId, { devHmr = false } = {}) {
+	const target = ENTRIES.find(e => e.id === entryId);
+	if (!target) {
+		throw new Error(`[build-js] Unknown entry id: ${entryId}`);
+	}
+	const output = await build(configFor(target, { devHmr, write: false, quiet: true }));
+	const list = Array.isArray(output) ? output : [output];
+	for (const bundle of list) {
+		if (!bundle?.output) continue;
+		const chunk = bundle.output.find(item => item.type === 'chunk');
+		if (chunk) return chunk.code;
+	}
+	throw new Error(`[build-js] No chunk emitted for ${entryId}`);
+}
+
+async function runCli() {
+	const watch = process.argv.includes('--watch');
+	const devHmr = process.argv.includes('--dev-hmr');
+	const entryArg = process.argv.find(a => a.startsWith('--entry='));
+	const entryFilter = entryArg ? entryArg.slice('--entry='.length) : null;
+
+	const selected = entryFilter
+		? ENTRIES.filter(e => e.id === entryFilter)
 		: ENTRIES;
 
 	if (selected.length === 0) {
-		throw new Error(`[build-js] Unknown --entry value: ${ENTRY_FILTER}`);
+		throw new Error(`[build-js] Unknown --entry value: ${entryFilter}`);
 	}
 
-	if (!WATCH) {
+	if (!watch) {
 		for (const target of selected) {
 			const outPath = path.join(DIST_DIR, target.fileName);
 			if (fs.existsSync(outPath)) {
@@ -150,8 +179,8 @@ async function main() {
 
 	for (const target of selected) {
 		const start = Date.now();
-		await build(configFor(target));
-		if (!WATCH) {
+		await build(configFor(target, { watch, devHmr, write: true }));
+		if (!watch) {
 			const outPath = path.join(DIST_DIR, target.fileName);
 			const size = fs.statSync(outPath).size;
 			console.log(`[build-js] Built dist/${target.fileName} (${size} B) in ${Date.now() - start}ms`);
@@ -159,7 +188,10 @@ async function main() {
 	}
 }
 
-main().catch((error) => {
-	console.error(error);
-	process.exit(1);
-});
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isMain) {
+	runCli().catch((error) => {
+		console.error(error);
+		process.exit(1);
+	});
+}

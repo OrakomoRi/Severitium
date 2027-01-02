@@ -53,9 +53,28 @@ const BUILDERS = {
 	},
 	js: {
 		label: 'JS (vite)',
-		args: [BUILD_JS_SCRIPT],
+		args: [BUILD_JS_SCRIPT, '--dev-hmr'],
 	},
 };
+
+const buildErrors = {};
+let cachedManifest = null;
+
+function refreshManifest() {
+	const errors = {};
+	for (const [k, v] of Object.entries(buildErrors)) {
+		if (v) errors[k] = v;
+	}
+	cachedManifest = {
+		css: hashFile(path.join(DIST_DIR, 'style.release.min.css')),
+		icons: hashFile(path.join(DIST_DIR, 'icons.release.min.css')),
+		variables: hashFile(path.join(DIST_DIR, 'variables.json')),
+		js: hashFile(path.join(DIST_DIR, 'script.release.min.js')),
+		loader: hashFile(path.join(DIST_DIR, 'loader.min.js')),
+		...(Object.keys(errors).length > 0 ? { errors } : {}),
+	};
+	return cachedManifest;
+}
 
 function runBuilderSync(key) {
 	const builder = BUILDERS[key];
@@ -65,6 +84,7 @@ function runBuilderSync(key) {
 		stdio: 'inherit',
 		windowsHide: true,
 	});
+	buildErrors[key] = null;
 }
 
 function runBuilderAsync(key) {
@@ -79,8 +99,11 @@ function runBuilderAsync(key) {
 			if (stdout) process.stdout.write(stdout);
 			if (stderr) process.stderr.write(stderr);
 			if (error) {
+				const summary = (stderr || error.message || 'Build failed').trim();
+				buildErrors[key] = summary;
 				console.error(`[dev] ${builder.label} build failed: ${error.message}`);
 			} else {
+				buildErrors[key] = null;
 				console.log(`[dev] ${builder.label} ready`);
 			}
 			resolve();
@@ -98,13 +121,7 @@ function hashFile(filePath) {
 }
 
 function readManifest() {
-	return {
-		css: hashFile(path.join(DIST_DIR, 'style.release.min.css')),
-		icons: hashFile(path.join(DIST_DIR, 'icons.release.min.css')),
-		variables: hashFile(path.join(DIST_DIR, 'variables.json')),
-		js: hashFile(path.join(DIST_DIR, 'script.release.min.js')),
-		loader: hashFile(path.join(DIST_DIR, 'loader.min.js')),
-	};
+	return cachedManifest || refreshManifest();
 }
 
 function sendFile(res, filePath) {
@@ -195,6 +212,7 @@ async function drainQueue() {
 		await runBuilderAsync(key);
 	}
 
+	refreshManifest();
 	building = false;
 	if (pending.size > 0) drainQueue();
 }
@@ -212,6 +230,7 @@ function main() {
 	runBuilderSync('css');
 	runBuilderSync('icons');
 	runBuilderSync('js');
+	refreshManifest();
 
 	const server = http.createServer((req, res) => {
 		if (req.method === 'OPTIONS') {

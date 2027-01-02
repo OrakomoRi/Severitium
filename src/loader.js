@@ -4,6 +4,7 @@ import './libs/loader/**/*.js';
 // Core modules
 import { Bridge } from './core/Bridge.js';
 import { DevHotReload } from './core/DevHotReload.js';
+import { DevRuntime } from './core/DevRuntime.js';
 import { Logger } from './core/Logger.js';
 import { ResourceLoader } from './core/ResourceLoader.js';
 import { SeveritiumInjector } from './core/SeveritiumInjector.js';
@@ -30,6 +31,7 @@ import { CONFIG } from './config/config.js';
 
 	const currentSeason = _getPeriod();
 	let hotReload = null;
+	const devRuntime = (__SEVERITIUM_DEV_HMR__ && CONFIG.HOT_RELOAD_ENABLED) ? new DevRuntime() : null;
 	const resourceLoader = new ResourceLoader(CONFIG.SCRIPT_VERSION, currentSeason, logger);
 
 	try {
@@ -43,7 +45,16 @@ import { CONFIG } from './config/config.js';
 		if (severitium.CSS['main']) injector.applyCSS('main');
 		if (severitium.icons['main']) injector.applyIcons('main');
 		if (severitium.theme) injector.applyTheme();
-		if (severitium.JS['main']) injector.applyJS('main');
+		if (severitium.JS['main']) {
+			if (devRuntime) {
+				const initResult = devRuntime.swap(severitium.JS['main']);
+				if (initResult.error) {
+					logger.log(`[DevRuntime] Initial module load error: ${initResult.error}`, 'error');
+				}
+			} else {
+				injector.applyJS('main');
+			}
+		}
 
 		const imageLinks = resourceLoader.getImageLinks();
 		const validImages = imageLinks.filter(el => severitium.images[el.url]);
@@ -54,8 +65,8 @@ import { CONFIG } from './config/config.js';
 			logger.log('No valid images to apply', 'warn');
 		}
 
-		if (CONFIG.HOT_RELOAD_ENABLED) {
-			hotReload = new DevHotReload(CONFIG.DEVELOPMENT_SOURCE, severitium, injector, logger);
+		if (__SEVERITIUM_DEV_HMR__ && CONFIG.HOT_RELOAD_ENABLED) {
+			hotReload = new DevHotReload(CONFIG.DEVELOPMENT_SOURCE, severitium, injector, logger, 700, devRuntime);
 			hotReload.start();
 		}
 
