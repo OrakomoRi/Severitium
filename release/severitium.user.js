@@ -2,7 +2,7 @@
 
 // @name			Severitium
 // @namespace		TankiOnline
-// @version			1.11.0+build11
+// @version			1.12.0
 // @description		Custom theme for Tanki Online
 // @author			OrakomoRi
 

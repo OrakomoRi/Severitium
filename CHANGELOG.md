@@ -1,5 +1,31 @@
 # CHANGELOG
 
+## [1.12.0] - 2027-01-02
+
+### Added
+
+- Live JS hot-reload without reloading the page in local development (`DevRuntime`, `Lifecycle`, and automatic rollback on errors)
+- TypeScript support (`tsconfig.json`, `npm run typecheck`, and `.ts` support in the test harness)
+- Local WebP image serving in `npm run dev` (replaces remote image URLs in dev so updated assets apply immediately)
+- Contract tests for built bundles (`bundle-smoke.test.js`) and Live JS hot-reload (`hot-reload.test.js`)
+
+### Changed
+
+- Migrated JavaScript bundling from Rollup to Vite (`scripts/build-js/build-js.mjs`) with deterministic module order and smaller production bundles
+- Reworked `scripts/dev/dev-server.cjs` to rebuild JS bundles in memory and only rebuild the changed entry (`loader` or `modules`)
+- Updated stateful modules to clean up listeners, timers, observers, and DOM nodes during dev hot-reload
+- Updated `scripts/README.md` and `tests/README.md` for Vite and TypeScript
+
+### Fixed
+
+- Entrance
+  - EntranceIcons (switched button labels from `innerHTML` to `textContent`)
+- Guarded `CSSStyleSheet.prototype.deleteRule` hook callbacks against subscriber exceptions
+
+### Removed
+
+- Rollup bundler (`rollup.config.js`, `rollup`, `@rollup/plugin-terser`)
+
 ## [1.11.0] - 2026-12-30
 
 ### Added
