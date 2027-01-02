@@ -2,7 +2,7 @@ import { Bridge } from './Bridge.js';
 import { DevStatusBanner } from './DevRuntime.js';
 
 export class DevHotReload {
-	constructor(source, severitium, injector, logger, intervalMs = 700, runtime = null) {
+	constructor(source, severitium, injector, logger, intervalMs = 700, runtime = null, initialManifest = null, initialSwapResult = null) {
 		this.source = source.endsWith('/') ? source : `${source}/`;
 		this.severitium = severitium;
 		this.injector = injector;
@@ -13,14 +13,28 @@ export class DevHotReload {
 		this._timer = null;
 		this._inFlight = false;
 		this._stopped = false;
-		this._tokens = null;
+		this._tokens = initialManifest && typeof initialManifest === 'object' && !Array.isArray(initialManifest)
+			? {
+				css: initialManifest.css,
+				icons: initialManifest.icons,
+				variables: initialManifest.variables,
+				js: initialManifest.js,
+				loader: initialManifest.loader,
+			}
+			: null;
+		this._initialSwapResult = initialSwapResult;
 		this._offline = false;
 		this._lastBuildError = null;
+		this._loaderStale = false;
 	}
 
 	start() {
 		if (this._timer) return;
 		this._stopped = false;
+		if (this._initialSwapResult?.error) {
+			this._reportJsSwap(this._initialSwapResult);
+		}
+		this._initialSwapResult = null;
 		this._poll();
 		this._timer = setInterval(() => this._poll(), this.intervalMs);
 		this.logger.log(`[DevHotReload] Watching ${this.source}`, 'info');
@@ -35,8 +49,16 @@ export class DevHotReload {
 
 	_assertNotHTML(content, url) {
 		const trimmed = content.trimStart();
-		if (trimmed.startsWith('<') || trimmed.startsWith('The page could not be found') || trimmed.includes('NOT_FOUND')) {
+		if (trimmed.startsWith('<') || trimmed.startsWith('The page could not be found') || trimmed.startsWith('NOT_FOUND')) {
 			throw new Error(`Received error page instead of resource: ${url}`);
+		}
+	}
+
+	_clearOrRestoreLoaderSticky() {
+		if (this._loaderStale) {
+			this.status.sticky('Loader changed. Press F5 to apply.', 'warn');
+		} else {
+			this.status.clearSticky();
 		}
 	}
 
@@ -54,7 +76,7 @@ export class DevHotReload {
 			return;
 		}
 
-		this.status.clearSticky();
+		this._clearOrRestoreLoaderSticky();
 		if (result.warnings.length > 0) {
 			console.warn('[DevHotReload] JS cleanup warnings:', result.warnings);
 			this.status.flash(`JS reloaded in ${result.ms} ms (${result.warnings.length} cleanup warnings)`, 'warn', 3000);
@@ -88,15 +110,23 @@ export class DevHotReload {
 				this.logger.log('[DevHotReload] Reconnected to dev server', 'info');
 			}
 
-			const jsBuildError = manifest.errors?.js || null;
-			if (jsBuildError !== this._lastBuildError) {
-				this._lastBuildError = jsBuildError;
-				if (jsBuildError) {
-					const firstLine = String(jsBuildError).split(/\r?\n/)[0];
-					this.status.sticky(`Build failed: ${firstLine}`, 'err');
-					this.logger.log(`[DevHotReload] Build failed: ${firstLine}`, 'error');
+			const errorEntries = manifest.errors && typeof manifest.errors === 'object'
+				? Object.entries(manifest.errors).filter(([, msg]) => Boolean(msg))
+				: [];
+			const buildErrorText = errorEntries.length > 0
+				? errorEntries.map(([k, msg]) => {
+					const lines = String(msg).split(/\r?\n/).filter(Boolean).slice(0, 3).join('\n');
+					return `[${k}] ${lines}`;
+				}).join('\n')
+				: null;
+
+			if (buildErrorText !== this._lastBuildError) {
+				this._lastBuildError = buildErrorText;
+				if (buildErrorText) {
+					this.status.sticky(`Build failed:\n${buildErrorText}`, 'err');
+					this.logger.log(`[DevHotReload] Build failed: ${buildErrorText}`, 'error');
 				} else if (!this._tokens || manifest.js === this._tokens.js) {
-					this.status.clearSticky();
+					this._clearOrRestoreLoaderSticky();
 				}
 			}
 
@@ -134,6 +164,7 @@ export class DevHotReload {
 			}
 			if (manifest.loader && manifest.loader !== prev.loader) {
 				this._tokens.loader = manifest.loader;
+				this._loaderStale = true;
 				this.status.sticky('Loader changed. Press F5 to apply.', 'warn');
 				this.logger.log('[DevHotReload] Loader changed — press F5 to apply', 'warn');
 			}
@@ -159,8 +190,11 @@ export class DevHotReload {
 
 		// Commit token before execution so a broken bundle runs once instead of retrying every 700ms
 		this._tokens.js = nextToken;
-		this.severitium.JS['main'] = source;
-		this._reportJsSwap(this.runtime.swap(source));
+		const swapResult = this.runtime.swap(source);
+		if (!swapResult.error) {
+			this.severitium.JS['main'] = source;
+		}
+		this._reportJsSwap(swapResult);
 	}
 
 	async _reloadCSS() {

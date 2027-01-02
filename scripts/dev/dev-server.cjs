@@ -4,7 +4,9 @@ const crypto = require('crypto');
 const fs = require('fs');
 const http = require('http');
 const path = require('path');
-const { execFile, execFileSync } = require('child_process');
+const { pathToFileURL } = require('url');
+const { stripVTControlCharacters } = require('util');
+const { execFile } = require('child_process');
 
 const ROOT = path.join(__dirname, '..', '..');
 const SRC_DIR = path.join(ROOT, 'src');
@@ -38,7 +40,7 @@ const CONTENT_TYPES = {
 	'.svg': 'image/svg+xml',
 };
 
-const BUILDERS = {
+const CHILD_BUILDERS = {
 	vars: {
 		label: 'variables',
 		args: [path.join(ROOT, 'scripts', 'build-variables', 'build-variables.cjs')],
@@ -51,14 +53,43 @@ const BUILDERS = {
 		label: 'icons',
 		args: [path.join(ROOT, 'scripts', 'build-icons', 'build-icons.cjs')],
 	},
-	js: {
-		label: 'JS (vite)',
-		args: [BUILD_JS_SCRIPT, '--dev-hmr'],
-	},
 };
 
 const buildErrors = {};
+const jsOutput = { loader: null, modules: null };
+const jsGraphs = { loader: new Set(), modules: new Set() };
+const jsHashes = { loader: null, modules: null };
+const imgHashCache = new Map();
 let cachedManifest = null;
+let buildBundleWithGraph = null;
+
+function cleanErrorText(raw) {
+	const text = stripVTControlCharacters(String(raw || 'Build failed'));
+	const lines = text
+		.split(/\r?\n/)
+		.map(l => l.trimEnd())
+		.filter(l => l.trim() && !/Build failed in \d+ms/i.test(l));
+	return (lines.length > 0 ? lines.slice(0, 8).join('\n') : text.trim()) || 'Build failed';
+}
+
+function hashBuffer(buf) {
+	return crypto.createHash('sha256').update(buf).digest('hex').slice(0, 12);
+}
+
+function hashFile(filePath) {
+	try {
+		return hashBuffer(fs.readFileSync(filePath));
+	} catch {
+		return null;
+	}
+}
+
+function writeAtomic(filePath, content) {
+	fs.mkdirSync(path.dirname(filePath), { recursive: true });
+	const tmpPath = `${filePath}.${process.pid}.tmp`;
+	fs.writeFileSync(tmpPath, content, 'utf8');
+	fs.renameSync(tmpPath, filePath);
+}
 
 function refreshManifest() {
 	const errors = {};
@@ -69,28 +100,17 @@ function refreshManifest() {
 		css: hashFile(path.join(DIST_DIR, 'style.release.min.css')),
 		icons: hashFile(path.join(DIST_DIR, 'icons.release.min.css')),
 		variables: hashFile(path.join(DIST_DIR, 'variables.json')),
-		js: hashFile(path.join(DIST_DIR, 'script.release.min.js')),
-		loader: hashFile(path.join(DIST_DIR, 'loader.min.js')),
+		js: jsHashes.modules || hashFile(path.join(DIST_DIR, 'script.release.min.js')),
+		loader: jsHashes.loader || hashFile(path.join(DIST_DIR, 'loader.min.js')),
 		...(Object.keys(errors).length > 0 ? { errors } : {}),
 	};
 	return cachedManifest;
 }
 
-function runBuilderSync(key) {
-	const builder = BUILDERS[key];
-	console.log(`[dev] Building ${builder.label}...`);
-	execFileSync(process.execPath, builder.args, {
-		cwd: ROOT,
-		stdio: 'inherit',
-		windowsHide: true,
-	});
-	buildErrors[key] = null;
-}
-
-function runBuilderAsync(key) {
-	const builder = BUILDERS[key];
+function runChildBuilder(key) {
+	const builder = CHILD_BUILDERS[key];
 	return new Promise((resolve) => {
-		console.log(`[dev] Rebuilding ${builder.label}...`);
+		console.log(`[dev] Building ${builder.label}...`);
 		execFile(process.execPath, builder.args, {
 			cwd: ROOT,
 			windowsHide: true,
@@ -99,8 +119,7 @@ function runBuilderAsync(key) {
 			if (stdout) process.stdout.write(stdout);
 			if (stderr) process.stderr.write(stderr);
 			if (error) {
-				const summary = (stderr || error.message || 'Build failed').trim();
-				buildErrors[key] = summary;
+				buildErrors[key] = cleanErrorText(stderr || error.message);
 				console.error(`[dev] ${builder.label} build failed: ${error.message}`);
 			} else {
 				buildErrors[key] = null;
@@ -111,41 +130,79 @@ function runBuilderAsync(key) {
 	});
 }
 
-function hashFile(filePath) {
-	try {
-		const buf = fs.readFileSync(filePath);
-		return crypto.createHash('sha256').update(buf).digest('hex').slice(0, 12);
-	} catch {
-		return null;
+async function runJsBuilder(entryIds) {
+	const targets = entryIds && entryIds.length > 0 ? entryIds : ['loader', 'modules'];
+	const errs = [];
+	for (const entryId of targets) {
+		const start = Date.now();
+		try {
+			const { code, moduleIds, fileName } = await buildBundleWithGraph(entryId, { devHmr: true, quiet: true });
+			const buf = Buffer.from(code, 'utf8');
+			jsOutput[entryId] = buf;
+			jsGraphs[entryId] = moduleIds;
+			jsHashes[entryId] = hashBuffer(buf);
+			try {
+				writeAtomic(path.join(DIST_DIR, fileName), code);
+			} catch (writeErr) {
+				console.warn(`[dev] Warning: failed to mirror ${fileName} to dist/: ${writeErr.message}`);
+			}
+			console.log(`[dev] JS (${entryId}) ready (${buf.byteLength} B) in ${Date.now() - start}ms`);
+		} catch (error) {
+			const msg = cleanErrorText(error?.stack || error?.message || String(error));
+			errs.push(`[${entryId}] ${msg}`);
+			console.error(`[dev] JS (${entryId}) build failed:\n${msg}`);
+		}
 	}
+	buildErrors.js = errs.length > 0 ? errs.join('\n') : null;
 }
 
 function readManifest() {
 	return cachedManifest || refreshManifest();
 }
 
-function sendFile(res, filePath) {
-	if (!fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) {
-		res.writeHead(404, {
-			'Content-Type': 'text/plain; charset=utf-8',
-			'Cache-Control': 'no-store',
-			'Access-Control-Allow-Origin': '*',
-		});
-		res.end('Not found');
-		return;
-	}
-
-	const ext = path.extname(filePath).toLowerCase();
+function sendBuffer(res, buf, contentType) {
 	res.writeHead(200, {
-		'Content-Type': CONTENT_TYPES[ext] || 'application/octet-stream',
+		'Content-Type': contentType,
+		'Content-Length': buf.byteLength,
 		'Cache-Control': 'no-store',
 		'Access-Control-Allow-Origin': '*',
 	});
-	fs.createReadStream(filePath).pipe(res);
+	res.end(buf);
+}
+
+function sendFile(res, filePath) {
+	fs.readFile(filePath, (err, data) => {
+		if (err) {
+			res.writeHead(404, {
+				'Content-Type': 'text/plain; charset=utf-8',
+				'Cache-Control': 'no-store',
+				'Access-Control-Allow-Origin': '*',
+			});
+			res.end('Not found');
+			return;
+		}
+		const ext = path.extname(filePath).toLowerCase();
+		sendBuffer(res, data, CONTENT_TYPES[ext] || 'application/octet-stream');
+	});
+}
+
+function hashFileCached(fileAbs) {
+	try {
+		const stat = fs.statSync(fileAbs);
+		if (!stat.isFile()) return null;
+		const sig = `${stat.mtimeMs}:${stat.size}`;
+		const cached = imgHashCache.get(fileAbs);
+		if (cached && cached.sig === sig) return cached.hash;
+		const hash = hashBuffer(fs.readFileSync(fileAbs));
+		imgHashCache.set(fileAbs, { sig, hash });
+		return hash;
+	} catch {
+		imgHashCache.delete(fileAbs);
+		return null;
+	}
 }
 
 function hashImageTarget(relPosixPath) {
-	const hasher = crypto.createHash('sha256');
 	if (relPosixPath.includes('SEASON_PLACEHOLDER')) {
 		const dirRel = path.posix.dirname(relPosixPath);
 		const dirAbs = path.resolve(WEBP_DIR, dirRel);
@@ -154,9 +211,13 @@ function hashImageTarget(relPosixPath) {
 			const entries = fs.readdirSync(dirAbs)
 				.filter(name => name.toLowerCase().endsWith('.webp'))
 				.sort();
+			const hasher = crypto.createHash('sha256');
 			for (const name of entries) {
-				hasher.update(name);
-				hasher.update(fs.readFileSync(path.join(dirAbs, name)));
+				const subHash = hashFileCached(path.join(dirAbs, name));
+				if (subHash) {
+					hasher.update(name);
+					hasher.update(subHash);
+				}
 			}
 			return hasher.digest('hex').slice(0, 12);
 		} catch {
@@ -166,7 +227,7 @@ function hashImageTarget(relPosixPath) {
 
 	const fileAbs = path.resolve(WEBP_DIR, relPosixPath);
 	if (!fileAbs.startsWith(WEBP_DIR + path.sep)) return 'missing';
-	return hashFile(fileAbs) || 'missing';
+	return hashFileCached(fileAbs) || 'missing';
 }
 
 function buildDevImageManifest(req) {
@@ -199,37 +260,68 @@ function classifyChange(relativePath) {
 }
 
 const pending = new Set();
+const pendingJsFiles = new Set();
 let debounceTimer = null;
 let building = false;
+
+function resolveAffectedJsEntries(changedFiles) {
+	if (changedFiles.size === 0 || (jsGraphs.loader.size === 0 && jsGraphs.modules.size === 0)) {
+		return ['loader', 'modules'];
+	}
+	const affected = new Set();
+	for (const filePosix of changedFiles) {
+		const inLoader = jsGraphs.loader.has(filePosix);
+		const inModules = jsGraphs.modules.has(filePosix);
+		if (!inLoader && !inModules) {
+			// New, deleted, or untracked file: rebuild both so globs pick it up
+			return ['loader', 'modules'];
+		}
+		if (inLoader) affected.add('loader');
+		if (inModules) affected.add('modules');
+	}
+	return [...affected];
+}
 
 async function drainQueue() {
 	if (building || pending.size === 0) return;
 	building = true;
 	const tasks = [...pending];
 	pending.clear();
+	const changedJs = new Set(pendingJsFiles);
+	pendingJsFiles.clear();
 
 	for (const key of tasks) {
-		await runBuilderAsync(key);
+		if (key === 'js') {
+			await runJsBuilder(resolveAffectedJsEntries(changedJs));
+		} else {
+			await runChildBuilder(key);
+		}
+		refreshManifest();
 	}
 
-	refreshManifest();
 	building = false;
 	if (pending.size > 0) drainQueue();
 }
 
-function scheduleRebuild(key) {
+function scheduleRebuild(key, absPosixPath) {
 	pending.add(key);
+	if (key === 'js' && absPosixPath) {
+		pendingJsFiles.add(absPosixPath);
+	}
 	clearTimeout(debounceTimer);
 	debounceTimer = setTimeout(() => {
 		drainQueue();
 	}, 150);
 }
 
-function main() {
-	runBuilderSync('vars');
-	runBuilderSync('css');
-	runBuilderSync('icons');
-	runBuilderSync('js');
+async function main() {
+	const mod = await import(pathToFileURL(BUILD_JS_SCRIPT).href);
+	buildBundleWithGraph = mod.buildBundleWithGraph;
+
+	await runChildBuilder('vars');
+	await runChildBuilder('css');
+	await runChildBuilder('icons');
+	await runJsBuilder(['loader', 'modules']);
 	refreshManifest();
 
 	const server = http.createServer((req, res) => {
@@ -253,6 +345,16 @@ function main() {
 				'Access-Control-Allow-Origin': '*',
 			});
 			res.end(JSON.stringify(readManifest()));
+			return;
+		}
+
+		if (pathname === '/loader.min.js' && jsOutput.loader) {
+			sendBuffer(res, jsOutput.loader, CONTENT_TYPES['.js']);
+			return;
+		}
+
+		if (pathname === '/script.release.min.js' && jsOutput.modules) {
+			sendBuffer(res, jsOutput.modules, CONTENT_TYPES['.js']);
 			return;
 		}
 
@@ -310,16 +412,32 @@ function main() {
 		sendFile(res, target);
 	});
 
+	server.on('error', (error) => {
+		if (error.code === 'EADDRINUSE') {
+			console.error(`[dev] Port ${PORT} is already in use. Stop the other server or pass --port=<N>.`);
+		} else {
+			console.error(`[dev] Server error: ${error.message}`);
+		}
+		process.exit(1);
+	});
+
 	const watcher = fs.watch(SRC_DIR, { recursive: true }, (_eventType, filename) => {
 		if (!filename) return;
-		const key = classifyChange(String(filename));
-		if (key) scheduleRebuild(key);
+		const rel = String(filename);
+		const key = classifyChange(rel);
+		if (key) {
+			const absPosix = path.resolve(SRC_DIR, rel).replace(/\\/g, '/');
+			scheduleRebuild(key, absPosix);
+		}
+	});
+	watcher.on('error', (error) => {
+		console.error(`[dev] File watcher error: ${error.message}`);
 	});
 
 	server.listen(PORT, '127.0.0.1', () => {
 		console.log(`[dev] Serving Severitium dist/ at http://localhost:${PORT}/`);
 		console.log(`[dev] Manifest: http://localhost:${PORT}/__dev-manifest.json`);
-		console.log('[dev] Watching src/ for CSS, variables, SVG icons, and JS/TS changes...');
+		console.log('[dev] Watching src/ for CSS, variables, SVG icons, and JS/TS changes (in-memory Vite HMR)...');
 	});
 
 	function shutdown() {
@@ -332,4 +450,7 @@ function main() {
 	process.on('SIGTERM', shutdown);
 }
 
-main();
+main().catch((error) => {
+	console.error(`[dev] Fatal startup error: ${error?.stack || error}`);
+	process.exit(1);
+});

@@ -24,6 +24,9 @@ describe('Built IIFE bundles — smoke contracts', () => {
 		const loaderCode = fs.readFileSync(LOADER_PATH, 'utf8');
 		const modulesCode = fs.readFileSync(MODULES_PATH, 'utf8');
 
+		assert.match(loaderCode, /^"use strict";/, 'dist/loader.min.js must emit strict mode');
+		assert.match(modulesCode, /^"use strict";/, 'dist/script.release.min.js must emit strict mode');
+
 		await withSandbox(async (sandbox) => {
 			const result = await sandbox.evaluate(async (loaderSrc, modulesSrc) => {
 				const store = new Map([

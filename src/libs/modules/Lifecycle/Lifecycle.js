@@ -1,10 +1,13 @@
-/* global __svScope */
+/* global __svScope, __SEVERITIUM_DEV_HMR__ */
+
+const HMR = typeof __SEVERITIUM_DEV_HMR__ === 'undefined' || __SEVERITIUM_DEV_HMR__;
 
 /**
  * Dev hot-reload lifecycle scope for the current modules bundle run.
- * In production builds `__svScope` is undefined and all helpers are zero-cost no-ops.
+ * In production builds `__SEVERITIUM_DEV_HMR__` is `false`, so `scope` folds to `null`
+ * and all HMR bookkeeping is dead-code-eliminated.
  */
-export const scope = typeof __svScope === 'undefined' ? null : __svScope;
+export const scope = HMR && typeof __svScope !== 'undefined' ? __svScope : null;
 
 /** Aborted when a dev hot-reload replaces this run; `undefined` in production. */
 export const signal = scope?.signal;

@@ -18,28 +18,34 @@ export function installRuleHook(sink) {
 	// `rule` only keeps the native `length` of 1; `arguments` passes the call through exactly as made
 	proto.insertRule = function insertRule(rule) {
 		const insertedIndex = _insert.apply(this, arguments);
-		if (sink.active() && this.ownerNode?.dataset?.severitiumMirror !== '1') {
-			try {
+		try {
+			if (sink.active() && this.ownerNode?.dataset?.severitiumMirror !== '1') {
 				const cssRule = this.cssRules[insertedIndex];
 				if (cssRule?.selectorText && cssRule.style) sink.inserted(cssRule);
-			} catch (e) {
-				console.error('[Severitium]', e);
 			}
+		} catch (e) {
+			console.error('[Severitium]', e);
 		}
 		return insertedIndex;
 	};
 
 	proto.deleteRule = function deleteRule(index) {
 		let cssRule = null;
-		if (sink.active()) {
-			try {
+		try {
+			if (sink.active()) {
 				cssRule = this.cssRules[index] ?? null;
+			}
+		} catch (e) {
+			console.error('[Severitium]', e);
+		}
+		const result = _delete.apply(this, arguments);
+		if (cssRule?.selectorText) {
+			try {
+				sink.deleted(cssRule);
 			} catch (e) {
 				console.error('[Severitium]', e);
 			}
 		}
-		const result = _delete.apply(this, arguments);
-		if (cssRule?.selectorText) sink.deleted(cssRule);
 		return result;
 	};
 }

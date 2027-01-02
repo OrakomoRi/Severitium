@@ -42,7 +42,7 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 			svg.replaceWith(checkboxVisuals);
 			textSpan.remove();
 			if (textParent && textParent.isConnected) {
-				textParent.insertBefore(checkboxText, textNextSibling && textNextSibling.isConnected ? textNextSibling : null);
+				textParent.insertBefore(checkboxText, textNextSibling && textNextSibling.parentNode === textParent ? textNextSibling : null);
 			}
 		});
 	}

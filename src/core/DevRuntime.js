@@ -1,7 +1,7 @@
 import { installRuleHook } from './ruleHook.js';
 
 function wrapBundleSource(source, runId) {
-	return `(function(__svScope){"use strict";__svScope.started=true;const{setTimeout,clearTimeout,setInterval,clearInterval,requestAnimationFrame,cancelAnimationFrame,queueMicrotask,MutationObserver,ResizeObserver}=__svScope.globals;try{\n${source}\n}catch(e){__svScope.error=e}__svScope.completed=true})(document.currentScript.__svScope);\n//# sourceURL=severitium-modules-${runId}.js`;
+	return `(function(__svScope){"use strict";__svScope.started=true;const{setTimeout,clearTimeout,setInterval,clearInterval,requestAnimationFrame,cancelAnimationFrame,queueMicrotask,MutationObserver,ResizeObserver}=__svScope.globals;try{\n${source}\n__svScope.completed=true;}catch(e){__svScope.error=e;}})(document.currentScript.__svScope);\n//# sourceURL=severitium-modules-${runId}.js`;
 }
 
 function createScope(carried, setRuleSink) {
@@ -25,9 +25,9 @@ function createScope(carried, setRuleSink) {
 
 	class TrackedMutationObserver {
 		constructor(callback) {
-			this._inner = new NativeMutationObserver((records, obs) => {
+			this._inner = new NativeMutationObserver((records) => {
 				if (!active) return;
-				callback(records, obs);
+				callback.call(this, records, this);
 			});
 			observers.add(this._inner);
 		}
@@ -47,9 +47,9 @@ function createScope(carried, setRuleSink) {
 
 	class TrackedResizeObserver {
 		constructor(callback) {
-			this._inner = new NativeResizeObserver((entries, obs) => {
+			this._inner = new NativeResizeObserver((entries) => {
 				if (!active) return;
-				callback(entries, obs);
+				callback.call(this, entries, this);
 			});
 			observers.add(this._inner);
 		}
@@ -282,8 +282,13 @@ export class DevRuntime {
 		(document.body || document.documentElement).appendChild(script);
 		window.removeEventListener('error', onError, true);
 
-		const error = scope.error ?? parseError ?? (scope.completed ? null : new Error('Bundle did not complete'));
-		if (error) {
+		const failed = !scope.completed;
+		const error = failed
+			? (scope.error !== null && scope.error !== undefined
+				? scope.error
+				: (parseError ?? new Error('Bundle did not complete')))
+			: null;
+		if (failed) {
 			scope.dispose();
 		} else {
 			this._scope = scope;

@@ -8,7 +8,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.
 const SRC_DIR = path.join(ROOT, 'src');
 const DIST_DIR = path.join(ROOT, 'dist');
 
-const ENTRIES = [
+export const ENTRIES = [
 	{
 		id: 'loader',
 		entry: 'src/loader.js',
@@ -59,12 +59,14 @@ function severitiumGlobImport({ quiet = false } = {}) {
 			if (!id.startsWith(GLOB_PREFIX)) return null;
 
 			const rawPattern = id.slice(GLOB_PREFIX.length);
-			const basePattern = rawPattern.startsWith('./')
-				? path.join(SRC_DIR, rawPattern.slice(2))
-				: rawPattern;
-			const searchPattern = expandPatternForTs(basePattern);
+			const relPattern = rawPattern.startsWith('./') ? rawPattern.slice(2) : rawPattern;
+			const searchPattern = expandPatternForTs(relPattern);
 
-			const matched = glob.sync(searchPattern, { windowsPathsNoEscape: true })
+			const matched = glob.sync(searchPattern, {
+				cwd: SRC_DIR,
+				absolute: true,
+				windowsPathsNoEscape: true,
+			})
 				.filter(isIncludedModule)
 				.map(toPosix);
 
@@ -119,6 +121,11 @@ function configFor(target, { watch = false, devHmr = false, write = true, quiet 
 				safari10: false,
 				format: { comments: false },
 			},
+			rolldownOptions: {
+				output: {
+					strict: true,
+				},
+			},
 			sourcemap: false,
 			reportCompressedSize: false,
 			lib: {
@@ -133,6 +140,37 @@ function configFor(target, { watch = false, devHmr = false, write = true, quiet 
 }
 
 /**
+ * Build one entry in memory (no disk writes) and return both the bundle code and its
+ * resolved source module IDs (normalized POSIX paths).
+ *
+ * @param {'loader'|'modules'} entryId
+ * @param {{ devHmr?: boolean, quiet?: boolean }} [options]
+ * @returns {Promise<{ code: string, moduleIds: Set<string>, fileName: string }>}
+ */
+export async function buildBundleWithGraph(entryId, { devHmr = false, quiet = true } = {}) {
+	const target = ENTRIES.find(e => e.id === entryId);
+	if (!target) {
+		throw new Error(`[build-js] Unknown entry id: ${entryId}`);
+	}
+	const output = await build(configFor(target, { devHmr, write: false, quiet }));
+	const list = Array.isArray(output) ? output : [output];
+	for (const bundle of list) {
+		if (!bundle?.output) continue;
+		const chunk = bundle.output.find(item => item.type === 'chunk');
+		if (chunk) {
+			const moduleIds = new Set();
+			for (const modId of Object.keys(chunk.modules || {})) {
+				if (modId && !modId.startsWith('\0')) {
+					moduleIds.add(toPosix(modId));
+				}
+			}
+			return { code: chunk.code, moduleIds, fileName: target.fileName };
+		}
+	}
+	throw new Error(`[build-js] No chunk emitted for ${entryId}`);
+}
+
+/**
  * Build one entry in memory (no disk writes), used by contract tests.
  *
  * @param {'loader'|'modules'} entryId
@@ -140,18 +178,15 @@ function configFor(target, { watch = false, devHmr = false, write = true, quiet 
  * @returns {Promise<string>}
  */
 export async function buildBundleInMemory(entryId, { devHmr = false } = {}) {
-	const target = ENTRIES.find(e => e.id === entryId);
-	if (!target) {
-		throw new Error(`[build-js] Unknown entry id: ${entryId}`);
-	}
-	const output = await build(configFor(target, { devHmr, write: false, quiet: true }));
-	const list = Array.isArray(output) ? output : [output];
-	for (const bundle of list) {
-		if (!bundle?.output) continue;
-		const chunk = bundle.output.find(item => item.type === 'chunk');
-		if (chunk) return chunk.code;
-	}
-	throw new Error(`[build-js] No chunk emitted for ${entryId}`);
+	const { code } = await buildBundleWithGraph(entryId, { devHmr, quiet: true });
+	return code;
+}
+
+function writeAtomic(filePath, content) {
+	fs.mkdirSync(path.dirname(filePath), { recursive: true });
+	const tmpPath = `${filePath}.${process.pid}.tmp`;
+	fs.writeFileSync(tmpPath, content, 'utf8');
+	fs.renameSync(tmpPath, filePath);
 }
 
 async function runCli() {
@@ -168,23 +203,20 @@ async function runCli() {
 		throw new Error(`[build-js] Unknown --entry value: ${entryFilter}`);
 	}
 
-	if (!watch) {
+	if (watch) {
 		for (const target of selected) {
-			const outPath = path.join(DIST_DIR, target.fileName);
-			if (fs.existsSync(outPath)) {
-				fs.unlinkSync(outPath);
-			}
+			await build(configFor(target, { watch: true, devHmr, write: true }));
 		}
+		return;
 	}
 
 	for (const target of selected) {
 		const start = Date.now();
-		await build(configFor(target, { watch, devHmr, write: true }));
-		if (!watch) {
-			const outPath = path.join(DIST_DIR, target.fileName);
-			const size = fs.statSync(outPath).size;
-			console.log(`[build-js] Built dist/${target.fileName} (${size} B) in ${Date.now() - start}ms`);
-		}
+		const { code } = await buildBundleWithGraph(target.id, { devHmr, quiet: false });
+		const outPath = path.join(DIST_DIR, target.fileName);
+		writeAtomic(outPath, code);
+		const size = Buffer.byteLength(code, 'utf8');
+		console.log(`[build-js] Built dist/${target.fileName} (${size} B) in ${Date.now() - start}ms`);
 	}
 }
 

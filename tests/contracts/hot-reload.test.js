@@ -7,14 +7,22 @@ import { setupSuite } from './helpers.js';
 
 const { config, getRefInfo, requireModule, withSandbox } = setupSuite();
 
-let cachedModulesBundle = null;
+let cachedDevModulesBundle = null;
+let cachedProdModulesBundle = null;
 let cachedProdLoaderBundle = null;
 
-async function getModulesBundle() {
-	if (!cachedModulesBundle) {
-		cachedModulesBundle = await buildBundleInMemory('modules', { devHmr: true });
+async function getDevModulesBundle() {
+	if (!cachedDevModulesBundle) {
+		cachedDevModulesBundle = await buildBundleInMemory('modules', { devHmr: true });
 	}
-	return cachedModulesBundle;
+	return cachedDevModulesBundle;
+}
+
+async function getProdModulesBundle() {
+	if (!cachedProdModulesBundle) {
+		cachedProdModulesBundle = await buildBundleInMemory('modules', { devHmr: false });
+	}
+	return cachedProdModulesBundle;
 }
 
 async function getProdLoaderBundle() {
@@ -45,7 +53,7 @@ describe('Live JS hot-reload — DevRuntime & module teardown contracts', () => 
 
 		const devRuntimeUrl = requireModule(t, 'src/core/DevRuntime.js');
 		if (!devRuntimeUrl) return;
-		const modulesCode = await getModulesBundle();
+		const modulesCode = await getDevModulesBundle();
 
 		await withSandbox(async (sandbox) => {
 			// Mount rich fixture representing stateful modules across the game
@@ -266,7 +274,7 @@ describe('Live JS hot-reload — DevRuntime & module teardown contracts', () => 
 		}
 		const devRuntimeUrl = requireModule(t, 'src/core/DevRuntime.js');
 		if (!devRuntimeUrl) return;
-		const modulesCode = await getModulesBundle();
+		const modulesCode = await getDevModulesBundle();
 
 		await withSandbox(async (sandbox) => {
 			const res = await sandbox.evaluate(async (rtUrl, code) => {
@@ -274,27 +282,55 @@ describe('Live JS hot-reload — DevRuntime & module teardown contracts', () => 
 				const rt = new DevRuntime();
 				const r1 = rt.swap(code);
 				const r2 = rt.swap(`${code}\nthrow new Error("deliberate-hmr-boom");`);
-				const hasBreeziumAfterRollback = typeof window.BreeziumSelect === 'function';
+				const hasBreeziumAfterThrow = typeof window.BreeziumSelect === 'function';
+				const rFalsy = rt.swap(`${code}\nthrow undefined;`);
+				const rSyntax = rt.swap(`${code}\nfunction (`);
 				const r3 = rt.swap(code);
+
+				// Verify shadowed timers and rAF are cancelled on dispose
+				let timerFired = false;
+				let rafFired = false;
+				const rTimers = rt.swap(`
+					setTimeout(() => { window.__svTimerFired = true; }, 20);
+					requestAnimationFrame(() => { window.__svRafFired = true; });
+				`);
 				rt.dispose();
+				await new Promise(r => setTimeout(r, 80));
+				timerFired = Boolean(window.__svTimerFired);
+				rafFired = Boolean(window.__svRafFired);
+
 				return {
 					r1Error: r1.error,
 					r2Error: r2.error?.message || null,
 					r2Restored: r2.restored,
-					hasBreeziumAfterRollback,
+					hasBreeziumAfterThrow,
+					rFalsyFailed: rFalsy.error !== null,
+					rFalsyRestored: rFalsy.restored,
+					rSyntaxFailed: rSyntax.error !== null,
+					rSyntaxRestored: rSyntax.restored,
 					r3Error: r3.error,
+					rTimersError: rTimers.error,
+					timerFired,
+					rafFired,
 				};
 			}, devRuntimeUrl, modulesCode);
 
 			assert.equal(res.r1Error, null);
 			assert.equal(res.r2Error, 'deliberate-hmr-boom');
 			assert.equal(res.r2Restored, true);
-			assert.equal(res.hasBreeziumAfterRollback, true);
+			assert.equal(res.hasBreeziumAfterThrow, true);
+			assert.equal(res.rFalsyFailed, true, 'throw undefined must be detected as a failure');
+			assert.equal(res.rFalsyRestored, true, 'throw undefined must roll back to previous good bundle');
+			assert.equal(res.rSyntaxFailed, true, 'Syntax error must be detected as a failure');
+			assert.equal(res.rSyntaxRestored, true, 'Syntax error must roll back to previous good bundle');
 			assert.equal(res.r3Error, null);
+			assert.equal(res.rTimersError, null);
+			assert.equal(res.timerFired, false, 'Shadowed setTimeout must not fire after dispose()');
+			assert.equal(res.rafFired, false, 'Shadowed requestAnimationFrame must not fire after dispose()');
 		});
 	});
 
-	it('keeps production builds free of dev HMR code and data-sv-owned markers', async (t) => {
+	it('keeps production builds strict and free of dev HMR code and data-sv-owned markers', async (t) => {
 		const refInfo = getRefInfo();
 		if (refInfo.ref !== 'worktree') {
 			t.skip(`Production build checks inspect worktree only (got ${refInfo.label})`);
@@ -302,27 +338,33 @@ describe('Live JS hot-reload — DevRuntime & module teardown contracts', () => 
 		}
 
 		const prodLoader = await getProdLoaderBundle();
+		assert.match(prodLoader, /^"use strict";/, 'Production loader must emit strict mode');
 		assert.equal(prodLoader.includes('__dev-manifest'), false, 'Production loader must not contain __dev-manifest');
 		assert.equal(prodLoader.includes('__svScope'), false, 'Production loader must not contain __svScope');
+		assert.equal(prodLoader.includes('severitium-dev-status'), false, 'Production loader must not contain DevStatusBanner');
 
-		const modulesCode = await getModulesBundle();
+		const prodModules = await getProdModulesBundle();
+		assert.match(prodModules, /^"use strict";/, 'Production modules bundle must emit strict mode');
+		assert.equal(prodModules.includes('__svScope'), false, 'Production modules bundle must dead-code-eliminate __svScope');
+		assert.equal(prodModules.includes('svOwned'), false, 'Production modules bundle must dead-code-eliminate svOwned');
+
 		await withSandbox(async (sandbox) => {
 			const ownedCount = await sandbox.evaluate((code) => {
 				const script = document.createElement('script');
 				script.textContent = code;
 				document.body.appendChild(script);
 				return document.querySelectorAll('[data-sv-owned]').length;
-			}, modulesCode);
+			}, prodModules);
 			assert.equal(ownedCount, 0, 'Production execution without __svScope must not write data-sv-owned');
 		});
 	});
 
-	it('forbids window-qualified timers/observers that would bypass DevRuntime shadowing in src/modules', () => {
+	it('forbids window/globalThis/self-qualified or unshadowed timers/observers in src/modules', () => {
 		const roots = [
 			path.join(config.repoRoot, 'src', 'modules'),
 			path.join(config.repoRoot, 'src', 'libs', 'modules'),
 		];
-		const forbiddenRe = /\b(?:window|globalThis)\.(?:setTimeout|setInterval|requestAnimationFrame|queueMicrotask|MutationObserver|ResizeObserver)\b/;
+		const forbiddenRe = /\b(?:window|globalThis|self)\.(?:setTimeout|setInterval|requestAnimationFrame|queueMicrotask|MutationObserver|ResizeObserver)\b|\b(?:IntersectionObserver|requestIdleCallback)\b/;
 		const offenders = [];
 		for (const root of roots) {
 			for (const file of walkJsFiles(root)) {
@@ -332,6 +374,6 @@ describe('Live JS hot-reload — DevRuntime & module teardown contracts', () => 
 				}
 			}
 		}
-		assert.deepEqual(offenders, [], `Found window-qualified timer/observer calls: ${offenders.join(', ')}`);
+		assert.deepEqual(offenders, [], `Found bypassed/unshadowed timer or observer calls: ${offenders.join(', ')}`);
 	});
 });

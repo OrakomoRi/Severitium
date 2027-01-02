@@ -6,10 +6,9 @@ All checks run against isolated synthetic DOM and CSSOM fixtures in real Chromiu
 
 ## Requirements
 
-- **Node.js 22+** (uses native `node:test`, `node:assert/strict`, and global `WebSocket`)
+- **Node.js 22.12+** (uses native `node:test`, `node:assert/strict`, `node:module` `stripTypeScriptTypes`, and global `WebSocket`; run `npm ci` first so Vite is available for bundle/hot-reload contracts)
 - Any locally installed Chromium-based browser (Chrome, Chromium, Edge, or Brave)
-
-No extra npm dependencies are required.
+- Run `npm run build` before `npm test` so `dist/` bundles exist for `bundle-smoke.test.js`
 
 ## Architecture
 
@@ -22,6 +21,8 @@ Fast isolated `BrowserContext` tests executed via `node --test`:
 - `inline-style-remover.test.js` — `singleClearAllInlineStyle`, `continuousClearInlineStyle`, `continuousClearAllInlineStyle`, observer cleanup, and GC checks.
 - `style-rule-interceptor.test.js` — pre-existing rule scanning, dynamic `CSSStyleSheet.insertRule` interception, duplicate suppression, `properties`/`scope` filtering, `destroy()`, the host contract under a throwing subscriber (return value, native exceptions, `length`), `deleteRule` eviction, `values` priority across rules, interaction-only/pseudo-element rules ignored, and `bindInsert`.
 - `style-rule-inspector.test.js` — `elementHasStyleRule` (`like`/`exact`/case sensitivity) and `findElementsByStyleRule` uniqueness/scope rules.
+- `bundle-smoke.test.js` — built `dist/loader.min.js` + `dist/script.release.min.js` strict-mode and Chromium boot smoke contract.
+- `hot-reload.test.js` — Live JS hot-reload (`DevRuntime` 5-swap leak/listener/observer invariance, throw/falsy/syntax rollback, timer/rAF disposal, production dead-code elimination, and unshadowed API guard).
 
 ### Layer 2 — Synthetic Performance & Memory Benchmarks (`tests/benchmarks/`)
 

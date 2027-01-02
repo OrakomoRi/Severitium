@@ -1,4 +1,4 @@
-import { onDispose, signal } from '../../../libs/modules/Lifecycle/Lifecycle.js';
+import { carried, carry, onDispose, signal } from '../../../libs/modules/Lifecycle/Lifecycle.js';
 import { watchElement } from '../../../libs/modules/MutationHandler/MutationHandler.js';
 import { _getHolidays } from '../../../utils/_getPeriod.js';
 import { NEW_YEAR_PRESET } from './presets/newyear.js';
@@ -156,7 +156,9 @@ import { NEW_YEAR_PRESET } from './presets/newyear.js';
 
 		if (presetChanged) {
 			document.querySelectorAll(`[${SLOT_ATTR}]`).forEach(node => node.remove());
-			sessionAssets = pickSessionAssets(next);
+			const saved = carried(`holidays:${next.id}`);
+			sessionAssets = saved instanceof Map ? saved : pickSessionAssets(next);
+			carry(`holidays:${next.id}`, sessionAssets);
 		}
 
 		const garageAsset = sessionAssets.get('garage-description');

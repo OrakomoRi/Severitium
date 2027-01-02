@@ -35,6 +35,12 @@ import { CONFIG } from './config/config.js';
 	const resourceLoader = new ResourceLoader(CONFIG.SCRIPT_VERSION, currentSeason, logger);
 
 	try {
+		let initialManifest = null;
+		if (__SEVERITIUM_DEV_HMR__ && CONFIG.HOT_RELOAD_ENABLED && CONFIG.DEVELOPMENT_SOURCE) {
+			const devBase = CONFIG.DEVELOPMENT_SOURCE.endsWith('/') ? CONFIG.DEVELOPMENT_SOURCE : `${CONFIG.DEVELOPMENT_SOURCE}/`;
+			initialManifest = await Bridge.fetch(`${devBase}__dev-manifest.json?t=${Date.now()}`, 'json', 3000).catch(() => null);
+		}
+
 		const severitium = await resourceLoader.load();
 
 		const injector = new SeveritiumInjector(severitium, currentSeason);
@@ -45,11 +51,12 @@ import { CONFIG } from './config/config.js';
 		if (severitium.CSS['main']) injector.applyCSS('main');
 		if (severitium.icons['main']) injector.applyIcons('main');
 		if (severitium.theme) injector.applyTheme();
+		let initialSwapResult = null;
 		if (severitium.JS['main']) {
 			if (devRuntime) {
-				const initResult = devRuntime.swap(severitium.JS['main']);
-				if (initResult.error) {
-					logger.log(`[DevRuntime] Initial module load error: ${initResult.error}`, 'error');
+				initialSwapResult = devRuntime.swap(severitium.JS['main']);
+				if (initialSwapResult.error) {
+					logger.log(`[DevRuntime] Initial module load error: ${initialSwapResult.error}`, 'error');
 				}
 			} else {
 				injector.applyJS('main');
@@ -66,7 +73,16 @@ import { CONFIG } from './config/config.js';
 		}
 
 		if (__SEVERITIUM_DEV_HMR__ && CONFIG.HOT_RELOAD_ENABLED) {
-			hotReload = new DevHotReload(CONFIG.DEVELOPMENT_SOURCE, severitium, injector, logger, 700, devRuntime);
+			hotReload = new DevHotReload(
+				CONFIG.DEVELOPMENT_SOURCE,
+				severitium,
+				injector,
+				logger,
+				700,
+				devRuntime,
+				initialManifest,
+				initialSwapResult
+			);
 			hotReload.start();
 		}
 

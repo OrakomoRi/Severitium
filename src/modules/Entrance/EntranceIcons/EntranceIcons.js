@@ -35,8 +35,12 @@ import { onMutation } from '../../../libs/modules/MutationHandler/MutationHandle
 						</svg>
 						${SVGs[key]}
 					</div>
-					${text ? `<span>${text}</span>` : ''}
 				`;
+				if (text) {
+					const label = document.createElement('span');
+					label.textContent = text;
+					wrapper.appendChild(label);
+				}
 
 				const originalNodes = [...button.childNodes];
 				button.replaceChildren(wrapper);
