@@ -20,12 +20,19 @@ function globImport() {
 				? path.join(__dirname, 'src', id.slice(2))
 				: id;
 
-			const files = glob.sync(pattern, { windowsPathsNoEscape: true }).filter(f => f.endsWith('.js'));
+			const toPosix = (p) => path.resolve(p).replace(/\\/g, '/');
+			const stripExt = (p) => p.replace(/\.(js|ts)$/, '');
 
-			const imports = files.map(f => {
-				const absolutePath = path.resolve(f);
-				return `import '${absolutePath.replace(/\\/g, '/')}';`;
-			});
+			const files = glob.sync(pattern, { windowsPathsNoEscape: true })
+				.filter(f => f.endsWith('.js'))
+				.map(toPosix)
+				.sort((a, b) => {
+					const ka = stripExt(a);
+					const kb = stripExt(b);
+					return ka < kb ? -1 : ka > kb ? 1 : 0;
+				});
+
+			const imports = files.map(f => `import '${f}';`);
 
 			return imports.join('\n');
 		}
