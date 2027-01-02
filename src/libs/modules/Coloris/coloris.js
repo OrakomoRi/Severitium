@@ -4,6 +4,8 @@
 * https://github.com/mdbassit/Coloris
 */
 
+import { onDispose, own, signal } from '../Lifecycle/Lifecycle.js';
+
 if (typeof window.Coloris === 'undefined') {
 	(function (window, document, Math, undefined) {
 		var ctx = document.createElement('canvas').getContext('2d');
@@ -1025,6 +1027,7 @@ if (typeof window.Coloris === 'undefined') {
 						settings.a11y.swatch + "</span>");
 
 			// Append the color picker to the DOM
+			own(picker);
 			document.body.appendChild(picker);
 
 			// Reference the UI elements
@@ -1057,7 +1060,7 @@ if (typeof window.Coloris === 'undefined') {
 			});
 
 			addListener(colorArea, 'touchstart', function (event) {
-				document.addEventListener('touchmove', moveMarker, { passive: false });
+				document.addEventListener('touchmove', moveMarker, { passive: false, signal });
 			});
 
 			addListener(colorMarker, 'mousedown', function (event) {
@@ -1065,7 +1068,7 @@ if (typeof window.Coloris === 'undefined') {
 			});
 
 			addListener(colorMarker, 'touchstart', function (event) {
-				document.addEventListener('touchmove', moveMarker, { passive: false });
+				document.addEventListener('touchmove', moveMarker, { passive: false, signal });
 			});
 
 			addListener(colorValue, 'change', function (event) {
@@ -1215,6 +1218,7 @@ if (typeof window.Coloris === 'undefined') {
 		 */
 		function addListener(context, type, selector, fn) {
 			var matches = Element.prototype.matches || Element.prototype.msMatchesSelector;
+			var listenerOpts = signal ? { signal } : undefined;
 
 			// Delegate event to the target of the selector
 			if (typeof selector === 'string') {
@@ -1222,13 +1226,13 @@ if (typeof window.Coloris === 'undefined') {
 					if (matches.call(event.target, selector)) {
 						fn.call(event.target, event);
 					}
-				});
+				}, listenerOpts);
 
 				// If the selector is not a string then it's a function
 				// in which case we need a regular event listener
 			} else {
 				fn = selector;
-				context.addEventListener(type, fn);
+				context.addEventListener(type, fn, listenerOpts);
 			}
 		}
 
@@ -1245,7 +1249,7 @@ if (typeof window.Coloris === 'undefined') {
 			} else {
 				document.addEventListener('DOMContentLoaded', function () {
 					fn.apply(void 0, args);
-				});
+				}, signal ? { signal } : undefined);
 			}
 		}
 
@@ -1255,7 +1259,7 @@ if (typeof window.Coloris === 'undefined') {
 		}
 
 		// Expose the color picker to the global scope
-		window.Coloris = function () {
+		var exportedColoris = function () {
 			var methods = {
 				set: configure,
 				wrap: wrapFields,
@@ -1290,6 +1294,13 @@ if (typeof window.Coloris === 'undefined') {
 
 			return Coloris;
 		}();
+
+		window.Coloris = exportedColoris;
+		onDispose(function () {
+			if (window.Coloris === exportedColoris) {
+				delete window.Coloris;
+			}
+		});
 
 		// Init the color picker when the DOM is ready
 		DOMReady(init);

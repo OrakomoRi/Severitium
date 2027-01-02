@@ -1,3 +1,5 @@
+import { onDispose, signal } from '../Lifecycle/Lifecycle.js';
+
 if (typeof window.BreeziumSelect === 'undefined') {
 	/**
 	 * Lightweight custom select with zero dependencies.
@@ -143,9 +145,9 @@ if (typeof window.BreeziumSelect === 'undefined') {
 		_attachGlobalListeners() {
 			if (this._listenersAttached) return;
 			this._listenersAttached = true;
-			document.addEventListener('click', this._onDocClick, { capture: true });
-			window.addEventListener('resize', this._onRecalc, { passive: true });
-			window.addEventListener('scroll', this._onRecalc, { passive: true });
+			document.addEventListener('click', this._onDocClick, { capture: true, signal });
+			window.addEventListener('resize', this._onRecalc, { passive: true, signal });
+			window.addEventListener('scroll', this._onRecalc, { passive: true, signal });
 		}
 
 		_detachGlobalListeners() {
@@ -258,4 +260,9 @@ if (typeof window.BreeziumSelect === 'undefined') {
 	}
 
 	window.BreeziumSelect = BreeziumSelect;
+	onDispose(() => {
+		if (window.BreeziumSelect === BreeziumSelect) {
+			delete window.BreeziumSelect;
+		}
+	});
 }

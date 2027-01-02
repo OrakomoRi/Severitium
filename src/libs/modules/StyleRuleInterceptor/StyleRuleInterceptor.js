@@ -1,4 +1,7 @@
-﻿/** `.a`, or `.a.a.a` doubled for specificity: either matches exactly the elements carrying class `a`. */
+﻿import { installRuleHook } from '../../../core/ruleHook.js';
+import { scope } from '../Lifecycle/Lifecycle.js';
+
+/** `.a`, or `.a.a.a` doubled for specificity: either matches exactly the elements carrying class `a`. */
 const _simpleClassRe = /^\.([\w-]+)(?:\.\1)*$/;
 /** Interaction-only and pseudo-element rules: they never describe the state of the element itself. */
 const _transientSelectorRe = /::|:(?:hover|active|focus|focus-visible|focus-within|before|after)\b/i;
@@ -46,37 +49,17 @@ function _installProxy() {
 	if (_proxyInstalled) return;
 	_proxyInstalled = true;
 
-	const proto = CSSStyleSheet.prototype;
-	const _insert = proto.insertRule;
-	const _delete = proto.deleteRule;
-
-	// `rule` only keeps the native `length` of 1; `arguments` passes the call through exactly as made
-	proto.insertRule = function insertRule(rule) {
-		const insertedIndex = _insert.apply(this, arguments);
-		if (_watchers.size > 0 && this.ownerNode?.dataset?.severitiumMirror !== '1') {
-			try {
-				const cssRule = this.cssRules[insertedIndex];
-				if (cssRule?.selectorText && cssRule.style) _forEachWatcher('_process', cssRule);
-			} catch (e) {
-				console.error('[Severitium]', e);
-			}
-		}
-		return insertedIndex;
+	const sink = {
+		active: () => _watchers.size > 0,
+		inserted: rule => _forEachWatcher('_process', rule),
+		deleted: rule => _forEachWatcher('_evict', rule),
 	};
 
-	proto.deleteRule = function deleteRule(index) {
-		let cssRule = null;
-		if (_watchers.size > 0) {
-			try {
-				cssRule = this.cssRules[index] ?? null;
-			} catch (e) {
-				console.error('[Severitium]', e);
-			}
-		}
-		const result = _delete.apply(this, arguments);
-		if (cssRule?.selectorText) _forEachWatcher('_evict', cssRule);
-		return result;
-	};
+	if (scope) {
+		scope.setRuleSink(sink);
+	} else {
+		installRuleHook(sink);
+	}
 }
 
 /**

@@ -1,6 +1,27 @@
 export {};
 
 declare global {
+	interface SeveritiumRuleSink {
+		active(): boolean;
+		inserted(rule: CSSStyleRule): void;
+		deleted(rule: CSSStyleRule): void;
+	}
+
+	interface SeveritiumDevScope {
+		readonly signal: AbortSignal;
+		readonly carried: Map<string, unknown>;
+		readonly globals: Record<string, unknown>;
+		started: boolean;
+		completed: boolean;
+		error: unknown;
+		onDispose(fn: () => void): void;
+		setRuleSink(sink: SeveritiumRuleSink): void;
+		dispose(): unknown[];
+	}
+
+	const __svScope: SeveritiumDevScope | undefined;
+	const __SEVERITIUM_DEV_HMR__: boolean;
+
 	interface SeveritiumHostInfo {
 		readonly version: string | null;
 		readonly bridgeAck?: true;
