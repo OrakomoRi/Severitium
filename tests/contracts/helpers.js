@@ -33,6 +33,9 @@ export function setupSuite(argv = process.argv.slice(2)) {
 
 	function requireModule(t, relPath) {
 		if (!server.hasModule(config.ref, relPath)) {
+			if (refInfo.ref === 'worktree') {
+				assert.fail(`Required module ${relPath} is missing in worktree`);
+			}
 			t.skip(`Module ${relPath} does not exist at ${refInfo.label}`);
 			return null;
 		}

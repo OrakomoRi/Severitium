@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import http from 'node:http';
+import { stripTypeScriptTypes } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { REPO_ROOT } from './config.js';
@@ -10,6 +11,7 @@ const RUNTIME_DIR = path.resolve(fileURLToPath(new URL('./runtime', import.meta.
 const CONTENT_TYPES = {
 	'.js': 'application/javascript; charset=utf-8',
 	'.mjs': 'application/javascript; charset=utf-8',
+	'.ts': 'application/javascript; charset=utf-8',
 	'.css': 'text/css; charset=utf-8',
 	'.json': 'application/json; charset=utf-8',
 	'.html': 'text/html; charset=utf-8',
@@ -87,11 +89,20 @@ export async function startModuleServer({ repoRoot = REPO_ROOT } = {}) {
 			}
 
 			try {
-				if (!sourceProvider.hasFile(ref, relPath)) {
+				const resolved = sourceProvider.resolveSourcePath(ref, relPath);
+				if (!resolved) {
 					sendResponse(res, 404, 'text/plain; charset=utf-8', 'Not found');
 					return;
 				}
-				const body = sourceProvider.readFile(ref, relPath);
+				let body = sourceProvider.readFile(ref, relPath);
+				if (resolved.isTypeScript) {
+					body = stripTypeScriptTypes(body.toString('utf8'), {
+						mode: 'strip',
+						sourceUrl: resolved.path,
+					});
+					sendResponse(res, 200, CONTENT_TYPES['.js'], body);
+					return;
+				}
 				const ext = path.extname(relPath).toLowerCase();
 				sendResponse(res, 200, CONTENT_TYPES[ext] || 'application/octet-stream', body);
 			} catch {

@@ -81,14 +81,11 @@ export function createSourceProvider(repoRoot = REPO_ROOT) {
 		return info;
 	}
 
-	function hasFile(rawRef, relPath) {
-		const ref = normalizeRef(rawRef);
-		const posixPath = normalizeRelPath(relPath);
-
+	function hasExactFile(ref, posixPath) {
 		if (ref === 'worktree') {
 			const absPath = path.resolve(resolvedRoot, posixPath);
 			if (!absPath.startsWith(resolvedRoot + path.sep)) {
-				throw new Error(`Path escapes repository root: "${relPath}"`);
+				throw new Error(`Path escapes repository root: "${posixPath}"`);
 			}
 			try {
 				return fs.statSync(absPath).isFile();
@@ -116,9 +113,31 @@ export function createSourceProvider(repoRoot = REPO_ROOT) {
 		return present;
 	}
 
-	function readFile(rawRef, relPath) {
+	function resolveSourcePath(rawRef, relPath) {
 		const ref = normalizeRef(rawRef);
 		const posixPath = normalizeRelPath(relPath);
+		if (hasExactFile(ref, posixPath)) {
+			return { ref, path: posixPath, isTypeScript: posixPath.endsWith('.ts') };
+		}
+		if (posixPath.endsWith('.js')) {
+			const tsPath = `${posixPath.slice(0, -3)}.ts`;
+			if (hasExactFile(ref, tsPath)) {
+				return { ref, path: tsPath, isTypeScript: true };
+			}
+		}
+		return null;
+	}
+
+	function hasFile(rawRef, relPath) {
+		return resolveSourcePath(rawRef, relPath) !== null;
+	}
+
+	function readFile(rawRef, relPath) {
+		const resolved = resolveSourcePath(rawRef, relPath);
+		if (!resolved) {
+			throw new Error(`File not found at ${normalizeRef(rawRef)}: "${relPath}"`);
+		}
+		const { ref, path: posixPath } = resolved;
 
 		if (ref === 'worktree') {
 			const absPath = path.resolve(resolvedRoot, posixPath);
@@ -149,6 +168,7 @@ export function createSourceProvider(repoRoot = REPO_ROOT) {
 		repoRoot: resolvedRoot,
 		normalizeRef,
 		resolveRefInfo,
+		resolveSourcePath,
 		hasFile,
 		readFile,
 	};
