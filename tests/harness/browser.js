@@ -257,8 +257,38 @@ export async function launchBrowser({
 				await evaluate(() => new Promise(resolve => setTimeout(resolve, 0)));
 			}
 
+			async function listenerCounts(expressions) {
+				const counts = {};
+				for (const [label, expr] of Object.entries(expressions)) {
+					const evalRes = await page.send('Runtime.evaluate', {
+						expression: expr,
+						returnByValue: false,
+					}, timeoutMs);
+					const objectId = evalRes.result?.objectId;
+					if (!objectId) {
+						counts[label] = 0;
+						continue;
+					}
+					try {
+						const { listeners } = await page.send('DOMDebugger.getEventListeners', { objectId }, timeoutMs);
+						counts[label] = Array.isArray(listeners) ? listeners.length : 0;
+					} finally {
+						try {
+							await page.send('Runtime.releaseObject', { objectId }, timeoutMs);
+						} catch {
+							// ignore
+						}
+					}
+				}
+				return counts;
+			}
+
 			function getErrors() {
 				return [...errors];
+			}
+
+			function clearErrors() {
+				errors.length = 0;
 			}
 
 			async function close() {
@@ -286,7 +316,9 @@ export async function launchBrowser({
 				evaluate,
 				getMetrics,
 				collectGarbage,
+				listenerCounts,
 				getErrors,
+				clearErrors,
 				close,
 			};
 		} catch (err) {
